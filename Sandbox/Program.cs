@@ -6,10 +6,14 @@ Console.OutputEncoding = Encoding.UTF8;
 
 var config = new GameConfig
 {
-    Title = "Sandbox - engine on BRUTAL (stage 1)",
-    Width = 1280,
+    Title = "Sandbox - engine on BRUTAL",
+    Width = 1280,           // виртуальное разрешение игры (и стартовый размер окна)
     Height = 720,
-    VSync = true,
+    Resizable = true,       // окно можно тянуть мышью, игра впишется с полосами
+    IntegerScaling = false, // true — только целый масштаб, для чёткого пиксель-арта
+    VSync = false,          // без привязки к частоте монитора (V в игре — включить)
+    MaxFps = 100,           // не больше 100 кадров в секунду
+    SaveFolder = "OneOwlStep/Sandbox", // сохранения: %AppData%\OneOwlStep\Sandbox
 };
 
 new SandboxGame(config).Run();

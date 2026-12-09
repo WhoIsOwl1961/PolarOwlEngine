@@ -2,166 +2,184 @@ using System.Numerics;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
+using Engine.UI;
 
 namespace Sandbox;
 
 /// <summary>
-/// Тестовая сцена этапа 1: персонаж ходит по полю из тайлов, камера плавно едет за ним,
-/// вокруг крутятся «монетки», в углу полоска выносливости.
-/// Проверяет: окно, игровой цикл, ввод, загрузку PNG, спрайты, камеру, прозрачность.
+/// Песочница движка. Сама игра почти пустая: грузит общие ресурсы, переключает сцены,
+/// держит меню паузы (Esc), музыку и настройки игрока, рисует статистику поверх любой сцены.
+/// Вся логика — в сценах (папка Scenes) и компонентах (папка Components).
 /// </summary>
 public sealed class SandboxGame : Game
 {
-    private const float TileSize = 64f;
-    private const int FieldRadius = 12;   // поле (2R+1)×(2R+1) тайлов
-    private const float WalkSpeed = 260f;
-    private const float SprintSpeed = 480f;
-    private const float PlayerScale = 4f; // пиксель-арт 16×16 → 64×64 на экране
-
-    private readonly Camera2D _camera = new();
-
-    private Texture _player = null!;
-    private Texture _tile = null!;
-    private Texture _coin = null!;
-
-    private Vector2 _playerPosition;
-    private Vector2 _playerPreviousPosition;
-    private bool _facingLeft;
-    private float _stamina = 1f;
     private float _statsTimer;
+    private string _statsText = "";
+    private PauseMenu _menu = null!;
 
     public SandboxGame(GameConfig config) : base(config)
     {
     }
 
-    // Позиция для отрисовки: плавно между двумя фиксированными шагами.
-    private Vector2 RenderPlayerPosition => Vector2.Lerp(_playerPreviousPosition, _playerPosition, Time.Alpha);
+    /// <summary>Показывать панель статистики (F3).</summary>
+    public bool ShowStats { get; set; } = true;
+
+    /// <summary>Имя игрока из меню паузы (сохраняется в настройках).</summary>
+    public string PlayerName { get; set; } = "Игрок";
 
     protected override void Load()
     {
-        ClearColor = new Color(0.07f, 0.08f, 0.11f);
+        LetterboxColor = new Color(0.02f, 0.02f, 0.03f);
+        SandboxAssets.Load(Content);
 
-        // Первый запуск: покажет в консоли, какие клавиши приходят из BRUTAL и с какими кодами.
-        Keyboard.DebugLog = true;
+        // Звук нажатия для всех кнопок и переключателей интерфейса.
+        UITheme.Default.ClickSound = SandboxAssets.Click;
 
-        _player = LoadOrFallback("Assets/player.png", () => Texture.CreateCircle(16, Color.Blue));
-        _tile = LoadOrFallback("Assets/tile.png",
-            () => Texture.CreateChecker(16, 2, Color.FromHex(0x2E4A3A), Color.FromHex(0x35563F)));
-        _coin = Texture.CreateCircle(32, Color.White);
+        LoadSettings();
+        _menu = new PauseMenu(this);
+        Audio.PlayMusic(SandboxAssets.Music, volume: 0.6f, fade: 2f);
+        LoadScene(new PlaygroundScene());
 
-        Console.WriteLine("Управление: WASD или стрелки — ходить, Shift — бег, Q/E — зум, R — сброс зума, Esc — выход.");
+        Console.WriteLine("Общие клавиши: Esc — меню паузы, Tab — следующая сцена, F3 — статистика, F11 или Alt+Enter — полный экран, V — VSync, M — звук вкл/выкл.");
+        Console.WriteLine($"Сохранения и настройки: {Saves.FolderPath}");
+        if (!Audio.IsAvailable)
+            Console.WriteLine("[!] Звук недоступен: игра работает без него.");
+#if DEBUG
+        Console.WriteLine("[!] Сборка Debug: код не оптимизирован, замеры скорости занижены. Для честного замера: Release + Ctrl+F5.");
+#endif
+        if (System.Diagnostics.Debugger.IsAttached)
+            Console.WriteLine("[!] Запущено под отладчиком (F5): это тоже замедляет игру. Для замера скорости запускай через Ctrl+F5.");
     }
 
-    protected override void FixedUpdate(float dt)
+    /// <summary>Следующая сцена по кругу: Площадка → Мячики → Деревня → Физика.</summary>
+    public void NextScene()
     {
-        _playerPreviousPosition = _playerPosition;
+        LoadScene(Scene switch
+        {
+            PlaygroundScene => new BallsScene(),
+            BallsScene => new VillageScene(),
+            VillageScene => new PhysicsScene(),
+            _ => new PlaygroundScene(),
+        });
+    }
 
-        var direction = new Vector2(
-            Keyboard.Axis(Key.A, Key.D) + Keyboard.Axis(Key.Left, Key.Right),
-            Keyboard.Axis(Key.W, Key.S) + Keyboard.Axis(Key.Up, Key.Down));
-        if (direction.LengthSquared() > 1f)
-            direction = Vector2.Normalize(direction);
+    public void SetFullscreen(bool fullscreen)
+    {
+        Window.SetFullscreen(fullscreen);
+        Prefs.SetBool("fullscreen", fullscreen);
+    }
 
-        bool moving = direction != Vector2.Zero;
-        bool sprinting = moving && Keyboard.IsDown(Key.LeftShift) && _stamina > 0f;
-        _stamina = sprinting
-            ? MathF.Max(0f, _stamina - dt * 0.5f)
-            : MathF.Min(1f, _stamina + dt * 0.25f);
+    public void SetVSync(bool vsync)
+    {
+        Window.VSync = vsync;
+        Prefs.SetBool("vsync", vsync);
+    }
 
-        _playerPosition += direction * (sprinting ? SprintSpeed : WalkSpeed) * dt;
+    public void SetShowStats(bool show)
+    {
+        ShowStats = show;
+        Prefs.SetBool("stats", show);
+    }
 
-        float limit = FieldRadius * TileSize;
-        _playerPosition = Vector2.Clamp(_playerPosition, new Vector2(-limit), new Vector2(limit));
+    public void SetPlayerName(string name)
+    {
+        PlayerName = string.IsNullOrWhiteSpace(name) ? "Игрок" : name.Trim();
+        Prefs.SetString("playerName", PlayerName);
+    }
 
-        if (direction.X != 0f)
-            _facingLeft = direction.X < 0f;
+    /// <summary>Громкость по имени настройки: master, music, sfx (0..1).</summary>
+    public void SetVolume(string channel, float value)
+    {
+        switch (channel)
+        {
+            case "master":
+                Audio.MasterVolume = value;
+                break;
+            case "music":
+                Audio.MusicVolume = value;
+                break;
+            default:
+                Audio.SfxVolume = value;
+                break;
+        }
+        Prefs.SetFloat("volume." + channel, value);
+    }
+
+    private void LoadSettings()
+    {
+        // Настройки из прошлого запуска (%AppData%\...\preferences.cfg). Нет файла — значения по умолчанию.
+        Audio.MasterVolume = Prefs.GetFloat("volume.master", 0.8f);
+        Audio.MusicVolume = Prefs.GetFloat("volume.music", 0.7f);
+        Audio.SfxVolume = Prefs.GetFloat("volume.sfx", 0.9f);
+        ShowStats = Prefs.GetBool("stats", true);
+        PlayerName = Prefs.GetString("playerName", "Игрок");
+        if (Prefs.HasKey("vsync"))
+            Window.VSync = Prefs.GetBool("vsync");
+        if (Prefs.GetBool("fullscreen"))
+            Window.SetFullscreen(true);
     }
 
     protected override void Update(float dt)
     {
         if (Keyboard.WasPressed(Key.Escape))
-            Quit();
+            _menu.Toggle();
 
-        if (Keyboard.IsDown(Key.Q))
-            _camera.Zoom *= MathF.Exp(-dt);
-        if (Keyboard.IsDown(Key.E))
-            _camera.Zoom *= MathF.Exp(dt);
-        if (Keyboard.WasPressed(Key.R))
-            _camera.Zoom = 1f;
-        _camera.Zoom = Math.Clamp(_camera.Zoom, 0.35f, 3f);
+        bool altEnter = Keyboard.WasPressed(Key.Enter) && (Keyboard.IsDown(Key.LeftAlt) || Keyboard.IsDown(Key.RightAlt));
+        if (Keyboard.WasPressed(Key.F11) || altEnter)
+            SetFullscreen(!Window.IsFullscreen);
 
-        // Камера догоняет игрока плавно и одинаково при любом FPS.
-        _camera.Position = Vector2.Lerp(_camera.Position, RenderPlayerPosition, 1f - MathF.Exp(-8f * dt));
+        if (Keyboard.WasPressed(Key.V))
+        {
+            SetVSync(!Window.VSync);
+            Console.WriteLine($"VSync {(Window.VSync ? "включён" : "выключен")}");
+        }
+
+        if (Keyboard.WasPressed(Key.M))
+            Audio.Muted = !Audio.Muted;
+
+        if (Keyboard.WasPressed(Key.F3))
+            SetShowStats(!ShowStats);
+
+        if (Keyboard.WasPressed(Key.Tab) && !Paused)
+            NextScene();
 
         _statsTimer += dt;
         if (_statsTimer >= 1f)
         {
             _statsTimer = 0f;
-            Console.WriteLine($"FPS {Time.Fps:0} | спрайтов {Sprites.SpritesDrawn} | вызовов отрисовки {Sprites.DrawCalls}");
+            UpdateStatsText();
         }
     }
 
+    private void UpdateStatsText()
+    {
+        _statsText =
+            $"FPS {Time.Fps:0}{(Window.VSync ? " (VSync)" : MaxFps > 0 ? $" (лимит {MaxFps})" : "")}\n" +
+            $"логика {Time.UpdateMs:0.0} мс · отрисовка {Time.RenderMs:0.0} мс\n" +
+            $"объектов {Scene?.ObjectCount ?? 0} · спрайтов {Sprites.SpritesDrawn} · вызовов {Sprites.DrawCalls}";
+        if (Scene is { HasPhysics: true } scene)
+        {
+            var physics = scene.Physics;
+            _statsText += $"\nфизика: тел {physics.BodyCount} (не спят {physics.AwakeBodyCount}) · шаг {physics.StepMs:0.00} мс";
+        }
+        if (Audio.IsAvailable)
+            _statsText += $"\nзвуков {Audio.ActiveVoices}{(Audio.Muted ? " · звук выключен (M)" : "")}";
+        Console.WriteLine(_statsText.Replace('\n', ' ').Replace(" · ", " | "));
+    }
+
+    // Рисуется поверх любой сцены (но под меню паузы).
     protected override void Draw()
     {
-        float t = (float)Time.TotalTime;
+        if (!ShowStats || _statsText.Length == 0)
+            return;
 
-        Sprites.Begin(_camera);
+        var font = Content.DefaultFont;
+        Vector2 size = font.MeasureString(_statsText);
+        var position = new Vector2(ScreenWidth - size.X - 16f, 12f);
 
-        // Пол: одна текстура на все тайлы → один вызов отрисовки.
-        float tileScale = TileSize / _tile.Width;
-        var tileOrigin = new Vector2(_tile.Width / 2f, _tile.Height / 2f);
-        for (int y = -FieldRadius; y <= FieldRadius; y++)
-        {
-            for (int x = -FieldRadius; x <= FieldRadius; x++)
-            {
-                var tint = ((x + y) & 1) == 0 ? Color.White : new Color(0.88f, 0.88f, 0.92f);
-                Sprites.Draw(_tile, new Vector2(x, y) * TileSize, null, tint, 0f, tileOrigin, new Vector2(tileScale));
-            }
-        }
-
-        // «Монетки» по кругу: поворот, масштаб и цвет меняются каждый кадр.
-        const int coinCount = 12;
-        var coinOrigin = new Vector2(_coin.Width / 2f, _coin.Height / 2f);
-        for (int i = 0; i < coinCount; i++)
-        {
-            float angle = t * 0.6f + i * MathF.Tau / coinCount;
-            var position = new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * 300f;
-            float pulse = 0.7f + 0.15f * MathF.Sin(t * 4f + i);
-            var color = Color.Lerp(Color.Gold, Color.Red, 0.5f + 0.5f * MathF.Sin(t + i));
-            Sprites.Draw(_coin, position, null, color, t * 2f, coinOrigin, new Vector2(pulse, pulse * 0.6f));
-        }
-
-        // Персонаж: отражаем по горизонтали отрицательным масштабом, когда идёт влево.
-        var playerScale = new Vector2(_facingLeft ? -PlayerScale : PlayerScale, PlayerScale);
-        var playerOrigin = new Vector2(_player.Width / 2f, _player.Height / 2f);
-        Sprites.Draw(_player, RenderPlayerPosition, null, Color.White, 0f, playerOrigin, playerScale);
-
-        Sprites.End();
-
-        // Интерфейс поверх мира: Begin() без камеры = экранные пиксели.
         Sprites.Begin();
-        Sprites.DrawRect(new Vector2(20f, 20f), new Vector2(208f, 24f), Color.Black.WithAlpha(0.55f));
-        Sprites.DrawRect(new Vector2(24f, 24f), new Vector2(200f * _stamina, 16f), Color.Lerp(Color.Red, Color.Green, _stamina));
+        Sprites.DrawRect(position - new Vector2(8f, 6f), size + new Vector2(16f, 12f), Color.Black.WithAlpha(0.5f));
+        Sprites.DrawString(font, _statsText, position, Color.White, align: TextAlign.Right);
         Sprites.End();
-    }
-
-    protected override void Unload()
-    {
-        _player.Dispose();
-        _tile.Dispose();
-        _coin.Dispose();
-    }
-
-    private static Texture LoadOrFallback(string relativePath, Func<Texture> fallback)
-    {
-        try
-        {
-            return Texture.Load(ContentPath.Get(relativePath), pixelArt: true);
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"[Assets] {relativePath}: {e.Message} Беру запасную текстуру.");
-            return fallback();
-        }
     }
 }

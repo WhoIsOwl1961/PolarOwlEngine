@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Brutal.OpenGlApi;
 
 namespace Engine.Graphics;
@@ -6,30 +7,25 @@ namespace Engine.Graphics;
 /// <summary>
 /// Пакетный рендер 2D-спрайтов: копит спрайты и рисует их одним вызовом на каждую смену текстуры.
 /// Использование: Begin(камера) → Draw(...) много раз → End().
-/// Begin() без камеры — экранные координаты (для интерфейса).
+/// Begin() без камеры — экранные координаты игры (для интерфейса).
 /// </summary>
 public sealed class SpriteBatch : IDisposable
 {
     /// <summary>Сколько спрайтов помещается в один вызов отрисовки.</summary>
-    public const int MaxSprites = 4096;
+    public const int MaxSprites = 8192;
 
-    private const int FloatsPerVertex = 8;     // x, y, u, v, r, g, b, a
-    private const int VerticesPerSprite = 6;   // два треугольника
-    private const int FloatsPerSprite = FloatsPerVertex * VerticesPerSprite;
-    private const int SmallestBucket = 64;     // спрайтов
+    // 4 вершины на спрайт + общий буфер индексов (0,1,2, 0,2,3), а не 6 отдельных вершин.
+    private const int VerticesPerSprite = 4;
+    private const int IndicesPerSprite = 6;
 
-    private readonly float[] _vertices = new float[MaxSprites * FloatsPerSprite];
+    private readonly SpriteVertex[] _vertices = new SpriteVertex[MaxSprites * VerticesPerSprite];
 
-    // Буферы на 64, 128, ... 4096 спрайтов: отправляем в видеокарту массив подходящего
-    // размера, а не всегда максимальный, и при этом ничего не выделяем каждый кадр.
-    private readonly float[][] _uploadBuckets;
-
-    // Объекты OpenGL из BRUTAL живут внутри замыканий: так код не зависит от точных
-    // имён их типов. Когда освоишься с API, можно заменить замыкания на обычные поля.
-    private readonly Action _bindPipeline;
-    private readonly Action<float[]> _upload;
-    private readonly Action<int> _draw;
-    private readonly Action _destroy;
+    private readonly GlShader _vertexShader;
+    private readonly GlShader _fragmentShader;
+    private readonly GlProgram _program;
+    private readonly GlVertexArray _vertexArray;
+    private readonly GlBuffer _vertexBuffer;
+    private readonly GlBuffer _indexBuffer;
 
     private Texture? _texture;
     private int _spriteCount;
@@ -42,46 +38,42 @@ public sealed class SpriteBatch : IDisposable
         ScreenWidth = screenWidth;
         ScreenHeight = screenHeight;
 
-        var buckets = new List<float[]>();
-        for (int sprites = SmallestBucket; sprites <= MaxSprites; sprites *= 2)
-            buckets.Add(new float[sprites * FloatsPerSprite]);
-        _uploadBuckets = buckets.ToArray();
+        _vertexShader = OpenGl.CreateShader(GlShaderType.Vertex).SetSource(Shaders.SpriteVertex).Compile();
+        _fragmentShader = OpenGl.CreateShader(GlShaderType.Fragment).SetSource(Shaders.SpriteFragment).Compile();
+        _program = OpenGl.CreateProgram().Attach(_vertexShader, _fragmentShader).Link();
 
-        var vertexShader = OpenGl.CreateShader(GlShaderType.Vertex).SetSource(Shaders.SpriteVertex).Compile();
-        var fragmentShader = OpenGl.CreateShader(GlShaderType.Fragment).SetSource(Shaders.SpriteFragment).Compile();
-        var program = OpenGl.CreateProgram().Attach(vertexShader, fragmentShader).Link();
+        _vertexArray = OpenGl.GenVertexArray();
+        _vertexArray.Bind();
 
-        var vao = OpenGl.GenVertexArray();
-        vao.Bind();
-        var vbo = OpenGl.GenBuffer();
-        vbo.Bind(GlBindTarget.ArrayBuffer);
-        OpenGl.BufferData(GlBindTarget.ArrayBuffer, _uploadBuckets[0], GlBufferUsage.DynamicDraw);
+        _vertexBuffer = OpenGl.GenBuffer();
+        _vertexBuffer.Bind(GlBindTarget.ArrayBuffer);
+        OpenGl.BufferData<SpriteVertex>(GlBindTarget.ArrayBuffer,
+            new ReadOnlySpan<SpriteVertex>(_vertices, 0, VerticesPerSprite), GlBufferUsage.DynamicDraw);
 
-        // Формат вершины: позиция (2), UV (2), цвет (4).
-        const int stride = FloatsPerVertex * sizeof(float);
+        // Формат вершины (20 байт): позиция (2 float), UV (2 float), цвет (4 байта, 0..255 → 0..1).
+        const int stride = 20;
         OpenGl.VertexAttribute(new GlAttribute(0, 2, OpenGl.GL_FLOAT, GlScaling.Float, stride, 0));
         OpenGl.EnableVertexAttribArray(0);
-        OpenGl.VertexAttribute(new GlAttribute(1, 2, OpenGl.GL_FLOAT, GlScaling.Float, stride, 2 * sizeof(float)));
+        OpenGl.VertexAttribute(new GlAttribute(1, 2, OpenGl.GL_FLOAT, GlScaling.Float, stride, 8));
         OpenGl.EnableVertexAttribArray(1);
-        OpenGl.VertexAttribute(new GlAttribute(2, 4, OpenGl.GL_FLOAT, GlScaling.Float, stride, 4 * sizeof(float)));
+        OpenGl.VertexAttribute(new GlAttribute(2, 4, OpenGl.GL_UNSIGNED_BYTE, GlScaling.Normalized, stride, 16));
         OpenGl.EnableVertexAttribArray(2);
 
-        _bindPipeline = () =>
+        // Индексы не меняются: создаём один раз на все спрайты.
+        var indices = new ushort[MaxSprites * IndicesPerSprite];
+        for (int sprite = 0, i = 0; sprite < MaxSprites; sprite++)
         {
-            program.Use();
-            vao.Bind();
-            vbo.Bind(GlBindTarget.ArrayBuffer);
-        };
-        _upload = data => OpenGl.BufferData(GlBindTarget.ArrayBuffer, data, GlBufferUsage.DynamicDraw);
-        _draw = vertexCount => OpenGl.Draw(GlTopology.Triangles, vertexCount, 1, 0, 0);
-        _destroy = () =>
-        {
-            OpenGl.DeleteVertexArrays([vao]);
-            OpenGl.DeleteBuffers([vbo]);
-            program.Dispose();
-            fragmentShader.Dispose();
-            vertexShader.Dispose();
-        };
+            ushort v = (ushort)(sprite * VerticesPerSprite);
+            indices[i++] = v;
+            indices[i++] = (ushort)(v + 1);
+            indices[i++] = (ushort)(v + 2);
+            indices[i++] = v;
+            indices[i++] = (ushort)(v + 2);
+            indices[i++] = (ushort)(v + 3);
+        }
+        _indexBuffer = OpenGl.GenBuffer();
+        _indexBuffer.Bind(GlBindTarget.ElementArrayBuffer);
+        OpenGl.BufferData<ushort>(GlBindTarget.ElementArrayBuffer, new ReadOnlySpan<ushort>(indices), GlBufferUsage.StaticDraw);
 
         Pixel = Texture.CreateSolid(Color.White);
     }
@@ -89,8 +81,10 @@ public sealed class SpriteBatch : IDisposable
     /// <summary>Белый пиксель 1×1: из него рисуются прямоугольники.</summary>
     public Texture Pixel { get; }
 
+    /// <summary>Ширина экрана игры в виртуальных пикселях.</summary>
     public int ScreenWidth { get; }
 
+    /// <summary>Высота экрана игры в виртуальных пикселях.</summary>
     public int ScreenHeight { get; }
 
     /// <summary>Вызовов отрисовки за прошлый кадр. Чем меньше, тем лучше.</summary>
@@ -99,14 +93,25 @@ public sealed class SpriteBatch : IDisposable
     /// <summary>Спрайтов за прошлый кадр.</summary>
     public int SpritesDrawn { get; private set; }
 
+    /// <summary>
+    /// Видимая область в координатах текущего Begin (мир с камерой или экран без неё).
+    /// По ней рисующие компоненты пропускают то, что за краем экрана.
+    /// </summary>
+    public RectF ViewBounds { get; private set; }
+
+    /// <summary>Виден ли круг с таким центром и радиусом (грубая, но быстрая проверка).</summary>
+    public bool IsVisible(Vector2 center, float radius) => ViewBounds.IntersectsCircle(center, radius);
+
     public void Begin(Camera2D? camera = null)
     {
         if (_active)
             throw new InvalidOperationException("SpriteBatch.Begin вызван второй раз без End.");
         _active = true;
 
+        ViewBounds = camera is null ? new RectF(0f, 0f, ScreenWidth, ScreenHeight) : GetWorldBounds(camera);
+
         Matrix3x2 view = camera?.GetViewMatrix(ScreenWidth, ScreenHeight) ?? Matrix3x2.Identity;
-        // Экранные пиксели (0..W, 0..H, Y вниз) → clip space OpenGL (-1..1, Y вверх).
+        // Экранные пиксели игры (0..W, 0..H, Y вниз) → clip space OpenGL (-1..1, Y вверх).
         Matrix3x2 screenToClip =
             Matrix3x2.CreateScale(2f / ScreenWidth, -2f / ScreenHeight) *
             Matrix3x2.CreateTranslation(-1f, 1f);
@@ -143,21 +148,25 @@ public sealed class SpriteBatch : IDisposable
 
         RectInt src = source ?? new RectInt(0, 0, texture.Width, texture.Height);
 
-        // Поворот вокруг origin → перенос в позицию → камера → clip space.
-        Matrix3x2 transform =
-            Matrix3x2.CreateRotation(rotation) *
-            Matrix3x2.CreateTranslation(position) *
-            _worldToClip;
-
         float left = -origin.X * scale.X;
         float top = -origin.Y * scale.Y;
-        float right = left + src.Width * scale.X;
-        float bottom = top + src.Height * scale.Y;
+        float width = src.Width * scale.X;
+        float height = src.Height * scale.Y;
 
-        Vector2 topLeft = Vector2.Transform(new Vector2(left, top), transform);
-        Vector2 topRight = Vector2.Transform(new Vector2(right, top), transform);
-        Vector2 bottomRight = Vector2.Transform(new Vector2(right, bottom), transform);
-        Vector2 bottomLeft = Vector2.Transform(new Vector2(left, bottom), transform);
+        float cos = 1f;
+        float sin = 0f;
+        if (rotation != 0f)
+            (sin, cos) = MathF.SinCos(rotation);
+
+        // Левый верхний угол и две стороны спрайта в мире (с учётом поворота вокруг origin).
+        var corner = position + new Vector2(left * cos - top * sin, left * sin + top * cos);
+        var side = new Vector2(width * cos, width * sin);
+        var down = new Vector2(-height * sin, height * cos);
+
+        // В clip space переводим одну точку и два вектора, а не четыре точки.
+        Vector2 p0 = Vector2.Transform(corner, _worldToClip);
+        Vector2 ax = Vector2.TransformNormal(side, _worldToClip);
+        Vector2 ay = Vector2.TransformNormal(down, _worldToClip);
 
         float invWidth = 1f / texture.Width;
         float invHeight = 1f / texture.Height;
@@ -165,14 +174,14 @@ public sealed class SpriteBatch : IDisposable
         float v0 = src.Y * invHeight;
         float u1 = src.Right * invWidth;
         float v1 = src.Bottom * invHeight;
+        uint packed = PackColor(color);
 
-        int i = _spriteCount * FloatsPerSprite;
-        PutVertex(ref i, topLeft, u0, v0, color);
-        PutVertex(ref i, topRight, u1, v0, color);
-        PutVertex(ref i, bottomRight, u1, v1, color);
-        PutVertex(ref i, topLeft, u0, v0, color);
-        PutVertex(ref i, bottomRight, u1, v1, color);
-        PutVertex(ref i, bottomLeft, u0, v1, color);
+        int i = _spriteCount * VerticesPerSprite;
+        SpriteVertex[] vertices = _vertices;
+        vertices[i] = new SpriteVertex(p0, u0, v0, packed);
+        vertices[i + 1] = new SpriteVertex(p0 + ax, u1, v0, packed);
+        vertices[i + 2] = new SpriteVertex(p0 + ax + ay, u1, v1, packed);
+        vertices[i + 3] = new SpriteVertex(p0 + ay, u0, v1, packed);
 
         _spriteCount++;
         SpritesDrawn++;
@@ -181,6 +190,111 @@ public sealed class SpriteBatch : IDisposable
     /// <summary>Залитый прямоугольник (например, полоска здоровья).</summary>
     public void DrawRect(Vector2 position, Vector2 size, Color color) =>
         Draw(Pixel, position, null, color, 0f, Vector2.Zero, size);
+
+    /// <summary>Залитый прямоугольник.</summary>
+    public void DrawRect(RectF rect, Color color) =>
+        Draw(Pixel, new Vector2(rect.X, rect.Y), null, color, 0f, Vector2.Zero, new Vector2(rect.Width, rect.Height));
+
+    /// <summary>
+    /// «Девять кусков»: углы текстуры рисуются без растяжения, края тянутся в одну сторону,
+    /// середина — в обе. Так рамки и скруглённые панели любого размера не искажаются.
+    /// border — ширина угла в пикселях текстуры, cornerSize — его размер на экране (по умолчанию = border).
+    /// </summary>
+    public void DrawNineSlice(Texture texture, RectF rect, int border, Color color, float cornerSize = -1f)
+    {
+        if (rect.Width <= 0f || rect.Height <= 0f)
+            return;
+
+        float corner = cornerSize < 0f ? border : cornerSize;
+        // Маленький прямоугольник: углы не могут быть больше половины стороны.
+        float cornerX = MathF.Min(corner, rect.Width / 2f);
+        float cornerY = MathF.Min(corner, rect.Height / 2f);
+        int middleWidth = texture.Width - border * 2;
+        int middleHeight = texture.Height - border * 2;
+
+        // Три колонки и три строки: (позиция на экране, ширина на экране, кусок текстуры).
+        float x0 = rect.X, x1 = rect.X + cornerX, x2 = rect.Right - cornerX;
+        float y0 = rect.Y, y1 = rect.Y + cornerY, y2 = rect.Bottom - cornerY;
+        float midW = x2 - x1, midH = y2 - y1;
+
+        for (int row = 0; row < 3; row++)
+        {
+            float y = row == 0 ? y0 : row == 1 ? y1 : y2;
+            float h = row == 1 ? midH : cornerY;
+            int srcY = row == 0 ? 0 : row == 1 ? border : border + middleHeight;
+            int srcH = row == 1 ? middleHeight : border;
+            if (h <= 0f || srcH <= 0)
+                continue;
+
+            for (int column = 0; column < 3; column++)
+            {
+                float x = column == 0 ? x0 : column == 1 ? x1 : x2;
+                float w = column == 1 ? midW : cornerX;
+                int srcX = column == 0 ? 0 : column == 1 ? border : border + middleWidth;
+                int srcW = column == 1 ? middleWidth : border;
+                if (w <= 0f || srcW <= 0)
+                    continue;
+
+                Draw(texture, new Vector2(x, y), new RectInt(srcX, srcY, srcW, srcH), color, 0f, Vector2.Zero,
+                    new Vector2(w / srcW, h / srcH));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Текст. position — левый верхний угол блока; \n переносит строку.
+    /// align выравнивает строки внутри блока (по самой длинной строке).
+    /// </summary>
+    public void DrawString(Font font, string text, Vector2 position, Color color, float scale = 1f,
+        TextAlign align = TextAlign.Left)
+    {
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        float blockWidth = align == TextAlign.Left ? 0f : font.MeasureString(text, scale).X;
+        float lineHeight = font.LineHeight * scale;
+        var glyphScale = new Vector2(scale);
+        float y = position.Y;
+        int lineStart = 0;
+
+        while (lineStart <= text.Length)
+        {
+            float x = position.X + AlignOffset(font, text, lineStart, scale, blockWidth, align);
+            int i = lineStart;
+            for (; i < text.Length && text[i] != '\n'; i++)
+            {
+                if (text[i] == '\r')
+                    continue;
+                var glyph = font.GetGlyph(text[i]);
+                if (glyph.Source.Width > 0)
+                {
+                    var glyphPosition = new Vector2(x + glyph.OffsetX * scale, y + glyph.OffsetY * scale);
+                    Draw(font.Texture, glyphPosition, glyph.Source, color, 0f, Vector2.Zero, glyphScale);
+                }
+                x += glyph.Advance * scale;
+            }
+            lineStart = i + 1;
+            y += lineHeight;
+        }
+    }
+
+    private static float AlignOffset(Font font, string text, int lineStart, float scale, float blockWidth, TextAlign align)
+    {
+        if (align == TextAlign.Left)
+            return 0f;
+        float free = blockWidth - font.MeasureLine(text, lineStart, scale);
+        return align == TextAlign.Center ? free / 2f : free;
+    }
+
+    private RectF GetWorldBounds(Camera2D camera)
+    {
+        // Углы экрана в мире; при повёрнутой камере берём охватывающий прямоугольник.
+        Vector2 a = camera.ScreenToWorld(Vector2.Zero, ScreenWidth, ScreenHeight);
+        Vector2 b = camera.ScreenToWorld(new Vector2(ScreenWidth, 0f), ScreenWidth, ScreenHeight);
+        Vector2 c = camera.ScreenToWorld(new Vector2(0f, ScreenHeight), ScreenWidth, ScreenHeight);
+        Vector2 d = camera.ScreenToWorld(new Vector2(ScreenWidth, ScreenHeight), ScreenWidth, ScreenHeight);
+        return RectF.FromMinMax(Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d)));
+    }
 
     public void End()
     {
@@ -197,7 +311,11 @@ public sealed class SpriteBatch : IDisposable
             return;
         _disposed = true;
         Pixel.Dispose();
-        _destroy();
+        OpenGl.DeleteVertexArrays([_vertexArray]);
+        OpenGl.DeleteBuffers([_vertexBuffer, _indexBuffer]);
+        _program.Dispose();
+        _fragmentShader.Dispose();
+        _vertexShader.Dispose();
     }
 
     internal void ResetStats()
@@ -211,40 +329,41 @@ public sealed class SpriteBatch : IDisposable
         if (_spriteCount == 0 || _texture is null)
             return;
 
-        int floatCount = _spriteCount * FloatsPerSprite;
-        float[] bucket = PickBucket(floatCount);
-        Array.Copy(_vertices, bucket, floatCount);
-
-        _bindPipeline();
+        _program.Use();
+        _vertexArray.Bind();
+        _vertexBuffer.Bind(GlBindTarget.ArrayBuffer);
         _texture.Bind();
-        _upload(bucket);
-        _draw(_spriteCount * VerticesPerSprite);
+
+        // Отправляем в видеокарту ровно столько вершин, сколько накопили.
+        OpenGl.BufferData<SpriteVertex>(GlBindTarget.ArrayBuffer,
+            new ReadOnlySpan<SpriteVertex>(_vertices, 0, _spriteCount * VerticesPerSprite), GlBufferUsage.DynamicDraw);
+        OpenGl.DrawIndexed(GlTopology.Triangles, GlIndexType.UShort, _spriteCount * IndicesPerSprite, 1, 0, 0, 0);
 
         DrawCalls++;
         _spriteCount = 0;
     }
 
-    private float[] PickBucket(int floatCount)
-    {
-        foreach (float[] bucket in _uploadBuckets)
-        {
-            if (bucket.Length >= floatCount)
-                return bucket;
-        }
-        return _uploadBuckets[^1];
-    }
+    private static uint PackColor(Color color) =>
+        ToByte(color.R) | (ToByte(color.G) << 8) | (ToByte(color.B) << 16) | (ToByte(color.A) << 24);
 
-    private void PutVertex(ref int index, Vector2 position, float u, float v, Color color)
+    private static uint ToByte(float value) => (uint)(Math.Clamp(value, 0f, 1f) * 255f + 0.5f);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private readonly struct SpriteVertex
     {
-        float[] data = _vertices;
-        data[index] = position.X;
-        data[index + 1] = position.Y;
-        data[index + 2] = u;
-        data[index + 3] = v;
-        data[index + 4] = color.R;
-        data[index + 5] = color.G;
-        data[index + 6] = color.B;
-        data[index + 7] = color.A;
-        index += FloatsPerVertex;
+        public readonly float X;
+        public readonly float Y;
+        public readonly float U;
+        public readonly float V;
+        public readonly uint Color; // R, G, B, A по байту
+
+        public SpriteVertex(Vector2 position, float u, float v, uint color)
+        {
+            X = position.X;
+            Y = position.Y;
+            U = u;
+            V = v;
+            Color = color;
+        }
     }
 }

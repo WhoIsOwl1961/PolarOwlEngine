@@ -10,14 +10,6 @@ namespace Engine.Graphics;
 /// </summary>
 public sealed class Texture : IDisposable
 {
-    // Значения констант OpenGL из спецификации. Используем числа, чтобы не зависеть
-    // от того, есть ли эти имена в биндингах BRUTAL.
-    private const int GlNearest = 0x2600;
-    private const int GlLinear = 0x2601;
-    private const int GlTextureWrapS = 0x2802;
-    private const int GlTextureWrapT = 0x2803;
-    private const int GlClampToEdge = 0x812F;
-
     private readonly GlTexture[] _handle = new GlTexture[1];
     private bool _disposed;
 
@@ -41,6 +33,20 @@ public sealed class Texture : IDisposable
             throw new FileNotFoundException($"Текстура не найдена: {path}", path);
 
         using var image = Stb.Load(path);
+        return FromStbImage(image, pixelArt);
+    }
+
+    /// <summary>
+    /// Загрузить картинку из байтов файла (PNG, JPG...) — например, из ресурса внутри .dll или из архива.
+    /// </summary>
+    public static Texture LoadFromMemory(ReadOnlySpan<byte> fileBytes, bool pixelArt = false)
+    {
+        using var image = Stb.LoadFromMemory(fileBytes, 0);
+        return FromStbImage(image, pixelArt);
+    }
+
+    private static Texture FromStbImage(StbImage8 image, bool pixelArt)
+    {
         int width = (int)image.Width;
         int height = (int)image.Height;
         int channels = (int)image.Channels;
@@ -98,6 +104,33 @@ public sealed class Texture : IDisposable
         return FromPixels(pixels, diameter, diameter);
     }
 
+    /// <summary>
+    /// Белый прямоугольник со скруглёнными углами радиусом radius пикселей (сторона 2·radius + 2).
+    /// Рисуется через SpriteBatch.DrawNineSlice с border = radius: углы не растягиваются.
+    /// </summary>
+    public static Texture CreateRoundedRect(int radius)
+    {
+        radius = Math.Max(1, radius);
+        int size = radius * 2 + 2;
+        var pixels = new byte[size * size * 4];
+        float half = size / 2f;
+        float inner = half - radius; // полуразмер прямой части
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                // Расстояние до скруглённого прямоугольника (SDF): < 0 внутри, > 0 снаружи.
+                float qx = MathF.Abs(x + 0.5f - half) - inner;
+                float qy = MathF.Abs(y + 0.5f - half) - inner;
+                float outside = MathF.Sqrt(MathF.Max(qx, 0f) * MathF.Max(qx, 0f) + MathF.Max(qy, 0f) * MathF.Max(qy, 0f));
+                float distance = outside + MathF.Min(MathF.Max(qx, qy), 0f) - radius;
+                float coverage = Math.Clamp(0.5f - distance, 0f, 1f);
+                WritePixel(pixels, (y * size + x) * 4, Color.White, coverage);
+            }
+        }
+        return FromPixels(pixels, size, size);
+    }
+
     /// <summary>Шахматная клетка: удобна как заглушка для тайлов.</summary>
     public static Texture CreateChecker(int size, int cells, Color a, Color b)
     {
@@ -135,14 +168,14 @@ public sealed class Texture : IDisposable
                 OpenGl.GL_RGBA, OpenGl.GL_UNSIGNED_BYTE, data);
         }
 
-        // В BRUTAL TexParameterFloat на деле принимает int и вызывает glTexParameteri
-        // (так написано в примере DemoTexturedQuad).
-        int filter = pixelArt ? GlNearest : GlLinear;
+        // У TexParameterFloat в BRUTAL есть перегрузка с int: она вызывает glTexParameteri.
+        int filter = (int)(pixelArt ? OpenGl.GL_NEAREST : OpenGl.GL_LINEAR);
+        int clamp = (int)OpenGl.GL_CLAMP_TO_EDGE;
         OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_MAX_LEVEL, 0);
         OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_MIN_FILTER, filter);
         OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_MAG_FILTER, filter);
-        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, GlTextureWrapS, GlClampToEdge);
-        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, GlTextureWrapT, GlClampToEdge);
+        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_WRAP_S, clamp);
+        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_WRAP_T, clamp);
     }
 
     private static void WritePixel(byte[] pixels, int offset, Color color, float coverage)

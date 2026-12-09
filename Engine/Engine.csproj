@@ -16,6 +16,16 @@
     <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.4" />
     <PackageReference Include="Ahwoo.BRUTAL.OpenGl" Version="2026.10.2" />
     <PackageReference Include="Ahwoo.BRUTAL.Stb" Version="2026.10.3" />
+    <PackageReference Include="Ahwoo.BRUTAL.Box2D" Version="2026.10.2" />
+    <PackageReference Include="Ahwoo.BRUTAL.OpenAl" Version="2026.10.3" />
+  </ItemGroup>
+
+  <!-- Встроенный шрифт движка (DejaVu Sans, латиница + кириллица) — зашит прямо в Engine.dll. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\DefaultFont20.json" LogicalName="Engine.Resources.DefaultFont20.json" />
+    <EmbeddedResource Include="Resources\DefaultFont20.png" LogicalName="Engine.Resources.DefaultFont20.png" />
+    <EmbeddedResource Include="Resources\DefaultFont40.json" LogicalName="Engine.Resources.DefaultFont40.json" />
+    <EmbeddedResource Include="Resources\DefaultFont40.png" LogicalName="Engine.Resources.DefaultFont40.png" />
   </ItemGroup>
 
 </Project>
