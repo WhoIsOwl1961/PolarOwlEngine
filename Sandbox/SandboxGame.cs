@@ -2,6 +2,7 @@ using System.Numerics;
 using Engine;
 using Engine.Graphics;
 using Engine.Input;
+using Engine.Serialization;
 using Engine.UI;
 
 namespace Sandbox;
@@ -41,6 +42,8 @@ public sealed class SandboxGame : Game
         LoadScene(new PlaygroundScene());
 
         Console.WriteLine("Общие клавиши: Esc — меню паузы, Tab — следующая сцена, F3 — статистика, F11 или Alt+Enter — полный экран, V — VSync, M — звук вкл/выкл.");
+        if (Editor is not null)
+            Console.WriteLine("F1 — редактор сцен (Dear ImGui).");
         Console.WriteLine($"Сохранения и настройки: {Saves.FolderPath}");
         if (!Audio.IsAvailable)
             Console.WriteLine("[!] Звук недоступен: игра работает без него.");
@@ -51,7 +54,10 @@ public sealed class SandboxGame : Game
             Console.WriteLine("[!] Запущено под отладчиком (F5): это тоже замедляет игру. Для замера скорости запускай через Ctrl+F5.");
     }
 
-    /// <summary>Следующая сцена по кругу: Площадка → Мячики → Деревня → Физика.</summary>
+    /// <summary>Сцена из файла: собрана в редакторе (F1) и сохранена в JSON.</summary>
+    public const string DemoScenePath = "Scenes/demo.scene";
+
+    /// <summary>Следующая сцена по кругу: Площадка → Мячики → Деревня → Физика → Unity → Сцена из файла.</summary>
     public void NextScene()
     {
         LoadScene(Scene switch
@@ -59,6 +65,8 @@ public sealed class SandboxGame : Game
             PlaygroundScene => new BallsScene(),
             BallsScene => new VillageScene(),
             VillageScene => new PhysicsScene(),
+            PhysicsScene => new UnityDemoScene(),
+            UnityDemoScene => new FileScene(DemoScenePath),
             _ => new PlaygroundScene(),
         });
     }

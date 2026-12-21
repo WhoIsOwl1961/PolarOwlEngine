@@ -14,11 +14,7 @@ public sealed class SpriteBatch : IDisposable
     /// <summary>Сколько спрайтов помещается в один вызов отрисовки.</summary>
     public const int MaxSprites = 8192;
 
-    // 4 вершины на спрайт + общий буфер индексов (0,1,2, 0,2,3), а не 6 отдельных вершин.
-    private const int VerticesPerSprite = 4;
-    private const int IndicesPerSprite = 6;
-
-    private readonly SpriteVertex[] _vertices = new SpriteVertex[MaxSprites * VerticesPerSprite];
+    private readonly SpriteInstance[] _instances = new SpriteInstance[MaxSprites];
 
     private readonly GlShader _vertexShader;
     private readonly GlShader _fragmentShader;
@@ -33,7 +29,7 @@ public sealed class SpriteBatch : IDisposable
     private bool _active;
     private bool _disposed;
 
-    internal SpriteBatch(int screenWidth, int screenHeight)
+    internal unsafe SpriteBatch(int screenWidth, int screenHeight)
     {
         ScreenWidth = screenWidth;
         ScreenHeight = screenHeight;
@@ -47,30 +43,16 @@ public sealed class SpriteBatch : IDisposable
 
         _vertexBuffer = OpenGl.GenBuffer();
         _vertexBuffer.Bind(GlBindTarget.ArrayBuffer);
-        OpenGl.BufferData<SpriteVertex>(GlBindTarget.ArrayBuffer,
-            new ReadOnlySpan<SpriteVertex>(_vertices, 0, VerticesPerSprite), GlBufferUsage.DynamicDraw);
-
-        // Формат вершины (20 байт): позиция (2 float), UV (2 float), цвет (4 байта, 0..255 → 0..1).
-        const int stride = 20;
-        OpenGl.VertexAttribute(new GlAttribute(0, 2, OpenGl.GL_FLOAT, GlScaling.Float, stride, 0));
-        OpenGl.EnableVertexAttribArray(0);
-        OpenGl.VertexAttribute(new GlAttribute(1, 2, OpenGl.GL_FLOAT, GlScaling.Float, stride, 8));
-        OpenGl.EnableVertexAttribArray(1);
-        OpenGl.VertexAttribute(new GlAttribute(2, 4, OpenGl.GL_UNSIGNED_BYTE, GlScaling.Normalized, stride, 16));
-        OpenGl.EnableVertexAttribArray(2);
-
-        // Индексы не меняются: создаём один раз на все спрайты.
-        var indices = new ushort[MaxSprites * IndicesPerSprite];
-        for (int sprite = 0, i = 0; sprite < MaxSprites; sprite++)
+        // Origin, two edges, UV rectangle and RGBA8. One record per quad.
+        for (uint i = 0; i < 5; i++)
         {
-            ushort v = (ushort)(sprite * VerticesPerSprite);
-            indices[i++] = v;
-            indices[i++] = (ushort)(v + 1);
-            indices[i++] = (ushort)(v + 2);
-            indices[i++] = v;
-            indices[i++] = (ushort)(v + 2);
-            indices[i++] = (ushort)(v + 3);
+            OpenGl.VertexAttribute(i == 4
+                ? new GlAttribute(i, 4, OpenGl.GL_UNSIGNED_BYTE, GlScaling.Normalized, 44, 40)
+                : new GlAttribute(i, i == 3 ? 4 : 2, OpenGl.GL_FLOAT, GlScaling.Float, 44, (int)i*8));
+            OpenGl.EnableVertexAttribArray(i);
+            OpenGl.Native.glVertexAttribDivisor(i, 1);
         }
+        ushort[] indices = [0,1,2,0,2,3];
         _indexBuffer = OpenGl.GenBuffer();
         _indexBuffer.Bind(GlBindTarget.ElementArrayBuffer);
         OpenGl.BufferData<ushort>(GlBindTarget.ElementArrayBuffer, new ReadOnlySpan<ushort>(indices), GlBufferUsage.StaticDraw);
@@ -82,10 +64,19 @@ public sealed class SpriteBatch : IDisposable
     public Texture Pixel { get; }
 
     /// <summary>Ширина экрана игры в виртуальных пикселях.</summary>
-    public int ScreenWidth { get; }
+    public int ScreenWidth { get; private set; }
 
     /// <summary>Высота экрана игры в виртуальных пикселях.</summary>
-    public int ScreenHeight { get; }
+    public int ScreenHeight { get; private set; }
+
+    /// <summary>Редактор: рисовать в область другого размера (окно «Сцена»). Потом верни размер игры.</summary>
+    internal void SetScreenSize(int width, int height)
+    {
+        if (_active)
+            throw new InvalidOperationException("Размер меняется только между Begin и End.");
+        ScreenWidth = Math.Max(1, width);
+        ScreenHeight = Math.Max(1, height);
+    }
 
     /// <summary>Вызовов отрисовки за прошлый кадр. Чем меньше, тем лучше.</summary>
     public int DrawCalls { get; private set; }
@@ -112,6 +103,35 @@ public sealed class SpriteBatch : IDisposable
 
         Matrix3x2 view = camera?.GetViewMatrix(ScreenWidth, ScreenHeight) ?? Matrix3x2.Identity;
         // Экранные пиксели игры (0..W, 0..H, Y вниз) → clip space OpenGL (-1..1, Y вверх).
+        Matrix3x2 screenToClip =
+            Matrix3x2.CreateScale(2f / ScreenWidth, -2f / ScreenHeight) *
+            Matrix3x2.CreateTranslation(-1f, 1f);
+        _worldToClip = view * screenToClip;
+    }
+
+    /// <summary>
+    /// Редактор: Begin со своей матрицей «мир → пиксели области рисования» (камера окна «Сцена»).
+    /// </summary>
+    internal void Begin(Matrix3x2 view)
+    {
+        if (_active)
+            throw new InvalidOperationException("SpriteBatch.Begin вызван второй раз без End.");
+        _active = true;
+
+        // Видимая область: углы области рисования, переведённые обратно в мир.
+        if (Matrix3x2.Invert(view, out var inverse))
+        {
+            Vector2 a = Vector2.Transform(Vector2.Zero, inverse);
+            Vector2 b = Vector2.Transform(new Vector2(ScreenWidth, 0f), inverse);
+            Vector2 c = Vector2.Transform(new Vector2(0f, ScreenHeight), inverse);
+            Vector2 d = Vector2.Transform(new Vector2(ScreenWidth, ScreenHeight), inverse);
+            ViewBounds = RectF.FromMinMax(Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d)));
+        }
+        else
+        {
+            ViewBounds = new RectF(0f, 0f, ScreenWidth, ScreenHeight);
+        }
+
         Matrix3x2 screenToClip =
             Matrix3x2.CreateScale(2f / ScreenWidth, -2f / ScreenHeight) *
             Matrix3x2.CreateTranslation(-1f, 1f);
@@ -176,14 +196,7 @@ public sealed class SpriteBatch : IDisposable
         float v1 = src.Bottom * invHeight;
         uint packed = PackColor(color);
 
-        int i = _spriteCount * VerticesPerSprite;
-        SpriteVertex[] vertices = _vertices;
-        vertices[i] = new SpriteVertex(p0, u0, v0, packed);
-        vertices[i + 1] = new SpriteVertex(p0 + ax, u1, v0, packed);
-        vertices[i + 2] = new SpriteVertex(p0 + ax + ay, u1, v1, packed);
-        vertices[i + 3] = new SpriteVertex(p0 + ay, u0, v1, packed);
-
-        _spriteCount++;
+        _instances[_spriteCount++] = new(p0, ax, ay, new(u0,v0,u1,v1), packed);
         SpritesDrawn++;
     }
 
@@ -296,6 +309,16 @@ public sealed class SpriteBatch : IDisposable
         return RectF.FromMinMax(Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d)));
     }
 
+    public void DrawParticles(GpuParticles particles, Texture texture, int tick)
+    {
+        if (!_active) throw new InvalidOperationException("Сначала вызови SpriteBatch.Begin.");
+        Flush();
+        using var profile = CpuProfiler.Scope("Render.2D.GpuParticlesSubmit");
+        particles.Draw(texture, _worldToClip, tick);
+        DrawCalls++;
+        SpritesDrawn += particles.Count;
+    }
+
     public void End()
     {
         if (!_active)
@@ -328,16 +351,16 @@ public sealed class SpriteBatch : IDisposable
     {
         if (_spriteCount == 0 || _texture is null)
             return;
+        using var profile = CpuProfiler.Scope("Render.2D.SpriteBatchFlush");
 
         _program.Use();
         _vertexArray.Bind();
         _vertexBuffer.Bind(GlBindTarget.ArrayBuffer);
         _texture.Bind();
 
-        // Отправляем в видеокарту ровно столько вершин, сколько накопили.
-        OpenGl.BufferData<SpriteVertex>(GlBindTarget.ArrayBuffer,
-            new ReadOnlySpan<SpriteVertex>(_vertices, 0, _spriteCount * VerticesPerSprite), GlBufferUsage.DynamicDraw);
-        OpenGl.DrawIndexed(GlTopology.Triangles, GlIndexType.UShort, _spriteCount * IndicesPerSprite, 1, 0, 0, 0);
+        OpenGl.BufferData<SpriteInstance>(GlBindTarget.ArrayBuffer,
+            _instances.AsSpan(0, _spriteCount), GlBufferUsage.DynamicDraw);
+        OpenGl.DrawIndexed(GlTopology.Triangles, GlIndexType.UShort, 6, _spriteCount, 0, 0, 0);
 
         DrawCalls++;
         _spriteCount = 0;
@@ -349,21 +372,5 @@ public sealed class SpriteBatch : IDisposable
     private static uint ToByte(float value) => (uint)(Math.Clamp(value, 0f, 1f) * 255f + 0.5f);
 
     [StructLayout(LayoutKind.Sequential)]
-    private readonly struct SpriteVertex
-    {
-        public readonly float X;
-        public readonly float Y;
-        public readonly float U;
-        public readonly float V;
-        public readonly uint Color; // R, G, B, A по байту
-
-        public SpriteVertex(Vector2 position, float u, float v, uint color)
-        {
-            X = position.X;
-            Y = position.Y;
-            U = u;
-            V = v;
-            Color = color;
-        }
-    }
+    private readonly record struct SpriteInstance(Vector2 Origin, Vector2 X, Vector2 Y, Vector4 UV, uint Color);
 }

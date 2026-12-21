@@ -66,7 +66,41 @@ public sealed class PauseMenu
         _name = window.Add(new TextBox { Placeholder = "Как тебя зовут?", MaxLength = 20 });
         _name.Submitted += text => _game.SetPlayerName(text);
 
+        window.Add(new Button("Титры", ShowCredits));
         window.Add(new Button("Выйти из игры", game.Quit) { Background = Color.FromHex(0x8A2F3A) });
+
+        // Титры: копирайт BRUTAL обязан быть в титрах игры (лицензия BRUTAL, пункт 2.1).
+        _credits = _overlay.Add(new StackPanel
+        {
+            Anchor = new Vector2(0.5f, 0.5f),
+            Pivot = new Vector2(0.5f, 0.5f),
+            ShowBackground = true,
+            Padding = 24f,
+            Spacing = 6f,
+            Visible = false,
+        });
+        _credits.Add(new Label("Титры") { Font = game.Content.DefaultFontLarge, Align = TextAlign.Center });
+        _credits.Add(new Label("Sandbox — песочница движка. Студия One Owl Step.") { Align = TextAlign.Center });
+        _credits.Add(new Label("Звуки и музыка синтезированы для песочницы.") { Align = TextAlign.Center, Color = UITheme.Default.TextMuted });
+        _credits.Add(new UIElement { Size = new Vector2(0f, 8f), BlocksMouse = false });
+        foreach (string line in EngineCredits.Lines)
+            _credits.Add(new Label(line) { FontScale = 0.8f, Align = TextAlign.Center });
+        _credits.Add(new UIElement { Size = new Vector2(0f, 8f), BlocksMouse = false });
+        _credits.Add(new Button("Назад", () =>
+        {
+            _credits.Visible = false;
+            window.Visible = true;
+        }));
+        _window = window;
+    }
+
+    private readonly StackPanel _credits;
+    private readonly StackPanel _window;
+
+    private void ShowCredits()
+    {
+        _window.Visible = false;
+        _credits.Visible = true;
     }
 
     public bool IsOpen => _overlay.Visible;
@@ -90,6 +124,8 @@ public sealed class PauseMenu
         _sfx.Value = _game.Audio.SfxVolume * 100f;
         _name.Text = _game.PlayerName;
 
+        _window.Visible = true;
+        _credits.Visible = false;
         _overlay.Visible = true;
         _game.Paused = true;
         _game.Audio.Play(SandboxAssets.Click, 0.6f);

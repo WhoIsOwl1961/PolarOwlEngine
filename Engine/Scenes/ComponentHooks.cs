@@ -20,6 +20,9 @@ internal static class ComponentHooks
 
     private static readonly Dictionary<Type, Hooks> Cache = new();
 
+    /// <summary>Забыть всё (редактор перезагрузил скрипты — старые типы больше не нужны).</summary>
+    public static void Clear() => Cache.Clear();
+
     public static Hooks Get(Type type)
     {
         if (!Cache.TryGetValue(type, out var hooks))

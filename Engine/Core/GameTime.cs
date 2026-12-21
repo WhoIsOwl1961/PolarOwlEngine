@@ -17,18 +17,18 @@ public sealed class GameTime
     /// <summary>Номер кадра с начала игры.</summary>
     public long FrameCount { get; internal set; }
 
-    /// <summary>Кадров в секунду (пересчитывается раз в секунду).</summary>
+    /// <summary>Кадров в секунду по реальному времени кадра, включая ожидание; обновляется примерно раз в секунду.</summary>
     public float Fps { get; internal set; }
 
     /// <summary>
-    /// Сколько миллисекунд процессора в среднем уходит на логику кадра (FixedUpdate + Update игры и сцены).
-    /// Пересчитывается раз в секунду. Не зависит от VSync — честная цена кадра.
+    /// Среднее время выполнения логики кадра на CPU (включая UI, FixedUpdate и Update).
+    /// Измеряется по часам, не включает явное ожидание VSync или ограничителя FPS.
     /// </summary>
     public float UpdateMs { get; internal set; }
 
     /// <summary>
-    /// Сколько миллисекунд процессора в среднем уходит на подготовку отрисовки (сбор, сортировка, спрайты).
-    /// Пересчитывается раз в секунду. Ожидание VSync и работа видеокарты сюда не входят.
+    /// Среднее время подготовки и отправки отрисовки на CPU. Может включать ожидание драйвера.
+    /// Не включает SwapBuffers; это не измерение времени GPU.
     /// </summary>
     public float RenderMs { get; internal set; }
 
@@ -37,4 +37,43 @@ public sealed class GameTime
     /// Нужен для плавной отрисовки: Vector2.Lerp(предыдущая, текущая, Alpha).
     /// </summary>
     public float Alpha { get; internal set; }
+
+    private double _timingSeconds, _timingUpdate, _timingRender;
+    private int _timingFrames;
+
+    // Ограничиваем только шаг симуляции, никогда не время измеренного кадра.
+    internal static double ClampSimulationDelta(double elapsedSeconds, double maximum) =>
+        double.IsFinite(elapsedSeconds) ? Math.Clamp(elapsedSeconds, 0, maximum) : 0;
+
+    internal void RecordFrameTiming(double wallSeconds, double updateMs, double renderMs, bool singleFrame = false)
+    {
+        if (!double.IsFinite(wallSeconds) || wallSeconds <= 0) return;
+        if (singleFrame) ClearTimingWindow();
+        _timingSeconds += wallSeconds;
+        _timingUpdate += updateMs;
+        _timingRender += renderMs;
+        _timingFrames++;
+
+        // Первая запись доступна сразу, затем — среднее примерно за секунду.
+        // На паузе не смешиваем одиночный шаг с обычными кадрами.
+        if (Fps == 0 || _timingSeconds >= 1 || singleFrame)
+        {
+            Fps = (float)(_timingFrames / _timingSeconds);
+            UpdateMs = (float)(_timingUpdate / _timingFrames);
+            RenderMs = (float)(_timingRender / _timingFrames);
+        }
+        if (_timingSeconds >= 1 || singleFrame) ClearTimingWindow();
+    }
+
+    internal void ResetFrameTiming()
+    {
+        ClearTimingWindow();
+        Fps = UpdateMs = RenderMs = 0;
+    }
+
+    private void ClearTimingWindow()
+    {
+        _timingSeconds = _timingUpdate = _timingRender = 0;
+        _timingFrames = 0;
+    }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using Engine.Serialization;
 using System.Numerics;
 using Engine.Graphics;
 using Engine.Scenes;
@@ -9,7 +11,7 @@ namespace Engine.Components;
 /// Рисует только клетки, попавшие на экран, поэтому карта может быть очень большой.
 /// Позиция объекта — левый верхний угол клетки (0, 0). Поворот и масштаб объекта не учитываются.
 /// </summary>
-public sealed class Tilemap : Component, IRenderable
+public sealed class Tilemap : Component, IRenderable, ICustomSerialization
 {
     public const int Empty = -1;
 
@@ -82,6 +84,51 @@ public sealed class Tilemap : Component, IRenderable
         if (frames.Length == 0 || fps <= 0f)
             throw new ArgumentException("Нужен хотя бы один кадр и скорость больше нуля.");
         _animations[tile] = new TileAnimation(frames, fps);
+    }
+
+    void ICustomSerialization.SaveData(JsonObject data)
+    {
+        data["width"] = Width;
+        data["height"] = Height;
+        data["tiles"] = new JsonArray(_tiles.Select(t => (JsonNode?)t).ToArray());
+        if (_animations.Count > 0)
+        {
+            var animations = new JsonArray();
+            foreach (var (tile, animation) in _animations)
+            {
+                animations.Add(new JsonObject
+                {
+                    ["tile"] = tile,
+                    ["frames"] = new JsonArray(animation.Frames.Select(f => (JsonNode?)f).ToArray()),
+                    ["fps"] = animation.Fps,
+                });
+            }
+            data["tileAnimations"] = animations;
+        }
+    }
+
+    void ICustomSerialization.LoadData(JsonObject data)
+    {
+        int width = data["width"]?.GetValue<int>() ?? 0;
+        int height = data["height"]?.GetValue<int>() ?? 0;
+        Resize(width, height);
+        if (data["tiles"] is JsonArray tiles)
+        {
+            for (int i = 0; i < tiles.Count && i < _tiles.Length; i++)
+                _tiles[i] = tiles[i]?.GetValue<int>() ?? Empty;
+        }
+        if (data["tileAnimations"] is JsonArray animations)
+        {
+            foreach (var node in animations)
+            {
+                if (node is not JsonObject animation)
+                    continue;
+                int[] frames = (animation["frames"] as JsonArray)?.Select(f => f!.GetValue<int>()).ToArray() ?? [];
+                float fps = animation["fps"]?.GetValue<float>() ?? 4f;
+                if (frames.Length > 0 && fps > 0f)
+                    AnimateTile(animation["tile"]?.GetValue<int>() ?? 0, frames, fps);
+            }
+        }
     }
 
     /// <summary>Клетка, в которой находится точка мира.</summary>

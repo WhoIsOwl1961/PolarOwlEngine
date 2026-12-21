@@ -14,6 +14,11 @@ var config = new GameConfig
     VSync = false,          // без привязки к частоте монитора (V в игре — включить)
     MaxFps = 100,           // не больше 100 кадров в секунду
     SaveFolder = "OneOwlStep/Sandbox", // сохранения: %AppData%\OneOwlStep\Sandbox
+    StudioName = "One Owl Step",       // заставка студии после логотипа BRUTAL
+    Icon = "icon.png",                 // значок окна (Assets/icon.png); значок .exe — в Sandbox.csproj
+#if DEBUG
+    EnableEditor = true,               // F1 — редактор сцен (только в Debug, в выпуск не попадает)
+#endif
 };
 
 new SandboxGame(config).Run();

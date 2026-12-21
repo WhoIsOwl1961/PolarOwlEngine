@@ -14,13 +14,15 @@ namespace Engine;
 public abstract class Game
 {
     private Scene? _pendingScene;
+    private bool _runtimeClosed;
 
     protected Game(GameConfig config)
     {
         Config = config;
         Time.FixedDeltaTime = (float)config.FixedStep;
         MaxFps = config.MaxFps;
-        Saves = new SaveSystem(config.SaveFolder ?? config.Title);
+        Saves = new SaveSystem(config.SaveFolder ?? config.Title,
+            config.IsEditorPlay ? Path.Combine(Path.GetTempPath(), "NightOwlEngine", "EditorPlay") : null);
         Prefs = new Preferences(Saves.FolderPath);
         Content.Audio = Audio;
     }
@@ -104,27 +106,133 @@ public abstract class Game
         _pendingScene = scene;
     }
 
+    internal Scene? PendingScene => _pendingScene;
+
     internal void ApplyPendingScene()
     {
         if (_pendingScene is null)
             return;
+        using var profile = CpuProfiler.Scope("Scene.Transition");
         var next = _pendingScene;
         _pendingScene = null;
         Scene?.UnloadInternal();
+        using var activation = CpuProfiler.Scope("Scene.Activate");
         Scene = next;
         next.LoadInternal(this);
+        using var notification = CpuProfiler.Scope("Scene.NotifyLoaded");
+        SceneLoaded?.Invoke(next);
+    }
+
+    /// <summary>Сцена загружена (после её OnLoad). Нужно слою совместимости с Unity.</summary>
+    internal event Action<Scene>? SceneLoaded;
+
+    /// <summary>Игра закрывается (до выгрузки сцены). Нужно слою совместимости с Unity.</summary>
+    internal event Action? Quitting;
+
+    internal event Action? RuntimeUnloading;
+
+    /// <summary>Сообщить о выходе из игры: хост — после цикла, редактор — по «Стоп».</summary>
+    internal void RaiseQuitting()
+    {
+        try
+        {
+            Quitting?.Invoke();
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"Ошибка при выходе из игры: {exception}");
+        }
     }
 
     internal void UnloadScene()
     {
-        Scene?.UnloadInternal();
-        Scene = null;
-        _pendingScene = null;
+        try { Scene?.UnloadInternal(); }
+        finally
+        {
+            Scene = null;
+            _pendingScene = null;
+        }
     }
 
-    internal void UpdateOverlayUI(float dt) => _overlay?.Update(dt);
+    /// <summary>Редактор сцен (F1), если включён GameConfig.EnableEditor, иначе null.</summary>
+    public Editor.SceneEditor? Editor { get; internal set; }
 
-    internal void DrawOverlayUI(SpriteBatch sprites) => _overlay?.Draw(sprites);
+    /// <summary>Сцена стоит: пауза игры (Paused) или открытый редактор без «Играть».</summary>
+    internal bool SceneFrozen => Paused || (Editor?.PausesScene ?? false);
+
+    /// <summary>Перед первой сценой показать заставки (она загрузится после них).</summary>
+    internal void StartSplash() => _pendingScene = new Boot.SplashScene(_pendingScene);
+
+    internal void UpdateOverlayUI(float dt)
+    {
+        if (_overlay is null) return;
+        using var profile = CpuProfiler.Scope("UI.Overlay.Update");
+        _overlay.Update(dt);
+    }
+
+    /// <summary>Общая симуляция кадра для standalone и режима Play редактора. UI и рендеринг остаются у хостов.</summary>
+    internal void AdvanceSimulation(double frameTime, ref double accumulator)
+    {
+        using var profile = CpuProfiler.Scope("Game.Simulation");
+        double frame = double.IsFinite(frameTime) ? Math.Clamp(frameTime, 0, Config.MaxFrameTime) : 0;
+        double step = Config.FixedStep;
+        accumulator += frame;
+        int steps = 0;
+        while (accumulator >= step && steps < Config.MaxFixedStepsPerFrame)
+        {
+            using (CpuProfiler.Scope(this, "FixedUpdate", "Game")) FixedUpdate((float)step);
+            if (!SceneFrozen)
+                Scene?.FixedUpdateInternal((float)step);
+            accumulator -= step;
+            steps++;
+        }
+        // После долгой задержки оставляем только долю шага, не бесконечный долг симуляции.
+        if (accumulator >= step)
+            accumulator %= step;
+
+        Time.DeltaTime = (float)frame;
+        Time.TotalTime += frame;
+        Time.Alpha = (float)(accumulator / step);
+        using (CpuProfiler.Scope(this, "Update", "Game")) Update(Time.DeltaTime);
+        if (!SceneFrozen)
+            Scene?.UpdateInternal(Time.DeltaTime);
+        using (CpuProfiler.Scope("Audio.Update")) Audio.Update(Time.DeltaTime);
+    }
+
+    /// <summary>Освободить ресурсы до разрушения контекстов. Ошибка одного этапа не отменяет остальные.</summary>
+    internal void CloseRuntime(Action? afterScene = null)
+    {
+        if (_runtimeClosed)
+            return;
+        _runtimeClosed = true;
+        Cleanup(RaiseQuitting);
+        Cleanup(UnloadScene);
+        Cleanup(Unload);
+        Cleanup(() => RuntimeUnloading?.Invoke());
+        RuntimeUnloading = null;
+        if (afterScene is not null)
+            Cleanup(afterScene);
+        Cleanup(Prefs.SaveIfChanged);
+        Cleanup(Audio.StopAllSounds);
+        Cleanup(Content.Unload);
+        Cleanup(Audio.Dispose);
+        Cleanup(() => _overlay?.Shutdown());
+        _overlay = null;
+        Cleanup(() => Editor?.Dispose());
+    }
+
+    private static void Cleanup(Action action)
+    {
+        try { action(); }
+        catch (Exception exception) { Console.Error.WriteLine($"[Game] Ошибка при завершении: {exception}"); }
+    }
+
+    internal void DrawOverlayUI(SpriteBatch sprites)
+    {
+        if (_overlay is null) return;
+        using var profile = CpuProfiler.Scope("UI.Overlay.Draw");
+        _overlay.Draw(sprites);
+    }
 
     /// <summary>Загрузка ресурсов. Здесь уже есть окно и графика.</summary>
     protected internal virtual void Load() { }

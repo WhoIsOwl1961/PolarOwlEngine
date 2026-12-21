@@ -7,17 +7,36 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Engine</RootNamespace>
+    <!-- Engine.xml с описаниями: подсказки в Visual Studio в проектах игр. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1570;CS1571;CS1572;CS1573;CS1574;CS1584;CS1587;CS1591;CS1734</NoWarn>
   </PropertyGroup>
 
-  <!-- BRUTAL: окно и ввод (GLFW), OpenGL, загрузка PNG (stb_image), базовые типы. -->
+  <!-- Пакеты BRUTAL — в Build\Brutal.props (тот же список подключают проекты игр из редактора). -->
+  <Import Project="Build\Brutal.props" />
+
+  <!-- Редактор (OwlEditor) видит внутренние части движка: рендер в текстуру, режим правки сцены. -->
   <ItemGroup>
-    <PackageReference Include="Ahwoo.BRUTAL.Core" Version="2026.10.4" />
-    <PackageReference Include="Ahwoo.BRUTAL.Numerics" Version="2026.10.2" />
-    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.4" />
-    <PackageReference Include="Ahwoo.BRUTAL.OpenGl" Version="2026.10.2" />
-    <PackageReference Include="Ahwoo.BRUTAL.Stb" Version="2026.10.3" />
-    <PackageReference Include="Ahwoo.BRUTAL.Box2D" Version="2026.10.2" />
-    <PackageReference Include="Ahwoo.BRUTAL.OpenAl" Version="2026.10.3" />
+    <InternalsVisibleTo Include="OwlEditor" />
+    <!-- Слой совместимости с Unity (отдельная сборка Engine.UnityCompat) пользуется теми же внутренними крючками. -->
+    <InternalsVisibleTo Include="Engine.UnityCompat" />
+  </ItemGroup>
+
+  <!-- Заставка: официальный логотип BRUTAL (Resources\BrutalLogo.png, с ahwoo.com/brutal-branding) вшит в Engine.dll —
+       его получает каждая игра на движке. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\BrutalLogo.png" LogicalName="Engine.Resources.BrutalLogo.png" />
+    <EmbeddedResource Include="Resources\PolarOwlCaption1x.png" LogicalName="Engine.Resources.PolarOwlCaption1x.png" />
+    <EmbeddedResource Include="Resources\PolarOwlCaption2x.png" LogicalName="Engine.Resources.PolarOwlCaption2x.png" />
+  </ItemGroup>
+
+  <!-- Лицензии: NOTICE.txt и папка LICENSES сами оказываются рядом с .exe любой игры на движке
+       (и при сборке, и при публикации). Так требуют BRUTAL и сторонние библиотеки. -->
+  <ItemGroup>
+    <None Include="Legal\NOTICE.txt" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="Legal\LICENSES\*.txt" Link="LICENSES\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Шрифт окон редактора (кириллица). -->
+    <None Include="Editor\DejaVuSans.ttf" Link="Editor\DejaVuSans.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Встроенный шрифт движка (DejaVu Sans, латиница + кириллица) — зашит прямо в Engine.dll. -->

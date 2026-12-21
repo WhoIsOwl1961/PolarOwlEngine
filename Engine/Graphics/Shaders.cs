@@ -9,17 +9,20 @@ internal static class Shaders
     public static ReadOnlySpan<byte> SpriteVertex => """
         #version 410 core
         layout(location = 0) in vec2 aPosition;
-        layout(location = 1) in vec2 aUv;
-        layout(location = 2) in vec4 aColor;
+        layout(location = 1) in vec2 dx;
+        layout(location = 2) in vec2 dy;
+        layout(location = 3) in vec4 uv;
+        layout(location = 4) in vec4 aColor;
 
         out vec2 vUv;
         out vec4 vColor;
 
         void main()
         {
-            vUv = aUv;
+            vec2 corner = vec2(gl_VertexID == 1 || gl_VertexID == 2, gl_VertexID >= 2);
+            vUv = mix(uv.xy,uv.zw,corner);
             vColor = aColor;
-            gl_Position = vec4(aPosition, 0.0, 1.0);
+            gl_Position = vec4(aPosition + dx*corner.x + dy*corner.y, 0.0, 1.0);
         }
         """u8;
 

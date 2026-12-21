@@ -14,6 +14,14 @@ namespace Engine.Scenes;
 public abstract class Component
 {
     private GameObject? _gameObject;
+    private bool _destroyNotified;
+    private bool _attachedOnce;
+    internal bool Reattached { get; private set; }
+    internal bool IsDestroying { get; private set; }
+
+    // Неизвестные/непрочитанные поля сцены сохраняем без потери данных при следующем Save.
+    internal System.Text.Json.Nodes.JsonObject? PreservedSceneProperties { get; set; }
+    internal Dictionary<string, System.Text.Json.Nodes.JsonNode?>? FailedScenePropertyDefaults { get; set; }
 
     public GameObject GameObject =>
         _gameObject ?? throw new InvalidOperationException("Компонент ещё не добавлен к объекту (AddComponent).");
@@ -44,7 +52,31 @@ public abstract class Component
 
     public T? GetComponent<T>() where T : class => GameObject.GetComponent<T>();
 
-    internal void Attach(GameObject gameObject) => _gameObject = gameObject;
+    internal void Attach(GameObject gameObject)
+    {
+        _gameObject = gameObject;
+        Reattached = _attachedOnce;
+        _attachedOnce = true;
+        _destroyNotified = false;
+        Started = false;
+    }
+
+    internal void Detach()
+    {
+        _gameObject = null;
+        Started = false;
+    }
+
+    internal void NotifyDestroy()
+    {
+        if (_destroyNotified)
+            return;
+        _destroyNotified = true;
+        IsDestroying = true;
+        using var profile = CpuProfiler.Scope(this, "OnDestroy", "Component");
+        try { OnDestroy(); }
+        finally { IsDestroying = false; }
+    }
 
     protected internal virtual void Awake() { }
 

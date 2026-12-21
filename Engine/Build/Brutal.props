@@ -1,0 +1,17 @@
+<Project>
+  <!-- Пакеты BRUTAL, на которых стоит движок. Один список на всех: его подключают
+       Engine.csproj и проекты игр, созданные редактором (через OwlEngine.props). -->
+  <ItemGroup>
+    <!-- Окно и ввод (GLFW), OpenGL, PNG (stb_image), физика (Box2D), звук (OpenAL). -->
+    <PackageReference Include="Ahwoo.BRUTAL.Core" Version="2026.10.4" />
+    <PackageReference Include="Ahwoo.BRUTAL.Numerics" Version="2026.10.2" />
+    <PackageReference Include="Ahwoo.BRUTAL.Glfw" Version="2026.10.5" />
+    <PackageReference Include="Ahwoo.BRUTAL.OpenGl" Version="2026.10.2" />
+    <PackageReference Include="Ahwoo.BRUTAL.Stb" Version="2026.10.3" />
+    <PackageReference Include="Ahwoo.BRUTAL.Box2D" Version="2026.10.2" />
+    <PackageReference Include="Ahwoo.BRUTAL.OpenAl" Version="2026.10.3" />
+    <!-- Редакторы: Dear ImGui и готовые бэкенды (GLFW + OpenGL 3). -->
+    <PackageReference Include="Ahwoo.BRUTAL.ImGui" Version="2026.10.3" />
+    <PackageReference Include="Ahwoo.BRUTAL.ImGui.Backends" Version="2026.10.3" />
+  </ItemGroup>
+</Project>

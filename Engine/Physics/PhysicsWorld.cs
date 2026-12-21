@@ -254,6 +254,7 @@ public sealed class PhysicsWorld : IDisposable
             return;
 
         // Формы тела удалит Box2D вместе с ним — коллайдеры просто забывают о них.
+        var orphans = new List<Collider>();
         foreach (var component in rb.GameObject.ComponentList)
         {
             if (component is Collider collider && ReferenceEquals(collider.AttachedBody, rb))
@@ -262,6 +263,7 @@ public sealed class PhysicsWorld : IDisposable
                     _removedShapes.Add(collider.Shape);
                 collider.Shape = default;
                 collider.AttachedBody = null;
+                orphans.Add(collider);
             }
         }
 
@@ -276,6 +278,16 @@ public sealed class PhysicsWorld : IDisposable
         rb.World = null;
         rb.Body = default;
         rb.Id = -1;
+
+        // Убрали только Rigidbody (объект живёт) — его коллайдеры становятся неподвижными стенами.
+        if (!_disposed && rb.Owner is { IsDestroyed: false })
+        {
+            foreach (var collider in orphans)
+            {
+                if (collider.World == this)
+                    AttachShape(collider);
+            }
+        }
     }
 
     internal void AddCollider(Collider collider)
@@ -339,6 +351,9 @@ public sealed class PhysicsWorld : IDisposable
         }
 
         Vector2 scale = Vector2.Abs(transform.WorldScale);
+        collider.BuiltScale = scale;
+        collider.BuiltPosition = transform.WorldPosition;
+        collider.BuiltRotation = transform.WorldRotation;
         var shapeDef = collider.CreateDefinition();
         collider.Shape = collider.CreateShape(body, in shapeDef, scale);
         _shapes[collider.Shape] = collider;
@@ -371,14 +386,21 @@ public sealed class PhysicsWorld : IDisposable
     {
         if (_disposed)
             return;
+        using var profile = CpuProfiler.Scope("Physics.Step");
         long start = Stopwatch.GetTimestamp();
 
-        // 1. Что изменил код игры: включение/выключение объектов, перенос через Transform, MovePosition.
-        for (int i = 0; i < _bodies.Count; i++)
+        // 1. Что изменил код игры или редактор: масштаб и положение стен, включение объектов,
+        //    перенос через Transform, MovePosition.
+        using (CpuProfiler.Scope("Physics.Sync"))
         {
-            var rb = _bodies[i];
-            if (rb is not null)
-                PrepareBody(rb, dt);
+            for (int i = 0; i < _colliders.Count; i++)
+                SyncCollider(_colliders[i]);
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                var rb = _bodies[i];
+                if (rb is not null)
+                    PrepareBody(rb, dt);
+            }
         }
 
         // 2. Тела, двигавшиеся в прошлом шаге: Transform — точно туда, где тело сейчас.
@@ -395,19 +417,24 @@ public sealed class PhysicsWorld : IDisposable
         _moved.Clear();
 
         // 3. Шаг Box2D.
-        _world.Step(dt, Math.Max(1, SubSteps));
+        using (CpuProfiler.Scope("Physics.Box2D")) _world.Step(dt, Math.Max(1, SubSteps));
 
         // 4. Новые положения, события столкновений.
-        ReadMoveEvents();
-        DispatchContactEvents();
-        DispatchSensorEvents();
+        using (CpuProfiler.Scope("Physics.Events"))
+        {
+            ReadMoveEvents();
+            DispatchContactEvents();
+            DispatchSensorEvents();
+        }
 
         // Удалённые формы: их события «расстались» уже разосланы — можно забыть.
         foreach (var shape in _removedShapes)
             _shapes.Remove(shape);
         _removedShapes.Clear();
 
-        StepMs = (float)Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        long end = Stopwatch.GetTimestamp();
+        StepMs = (float)Stopwatch.GetElapsedTime(start, end).TotalMilliseconds;
+        CpuProfiler.RecordPhysicsStep(end - start);
     }
 
     /// <summary>Плавность: Transform тел — между прошлым и текущим шагом физики (alpha 0..1).</summary>
@@ -432,6 +459,30 @@ public sealed class PhysicsWorld : IDisposable
         if (rb.World != this || _disposed)
             return;
         Teleport(rb, rb.Transform.WorldPosition, rb.Transform.WorldRotation);
+    }
+
+    private void SyncCollider(Collider collider)
+    {
+        var owner = collider.Owner;
+        if (owner is null || owner.IsDestroyed)
+            return;
+        var transform = owner.Transform;
+        if (Vector2.Abs(transform.WorldScale) != collider.BuiltScale)
+        {
+            RebuildCollider(collider); // форма зависит от масштаба
+            return;
+        }
+        if (collider.OwnBody.IsNull())
+            return;
+        // Неподвижную стену передвинули (редактор, код) — переносим её тело.
+        Vector2 position = transform.WorldPosition;
+        float rotation = transform.WorldRotation;
+        if (position != collider.BuiltPosition || rotation != collider.BuiltRotation)
+        {
+            collider.OwnBody.SetTransform(ToMeters(position), MakeRot(rotation));
+            collider.BuiltPosition = position;
+            collider.BuiltRotation = rotation;
+        }
     }
 
     private void PrepareBody(Rigidbody rb, float dt)
@@ -606,6 +657,7 @@ public sealed class PhysicsWorld : IDisposable
             var component = components[i];
             if (!component.Enabled)
                 continue;
+            using var profile = CpuProfiler.Scope(component, enter ? "OnCollisionEnter" : "OnCollisionExit", "Component");
             if (enter)
                 component.OnCollisionEnter(collision);
             else
@@ -624,6 +676,7 @@ public sealed class PhysicsWorld : IDisposable
             var component = components[i];
             if (!component.Enabled)
                 continue;
+            using var profile = CpuProfiler.Scope(component, enter ? "OnTriggerEnter" : "OnTriggerExit", "Component");
             if (enter)
                 component.OnTriggerEnter(other);
             else

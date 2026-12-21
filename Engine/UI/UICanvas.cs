@@ -80,13 +80,13 @@ public sealed class UICanvas
         }
 
         var mouse = _game.Mouse;
-        Root.Arrange(new RectF(0f, 0f, _game.ScreenWidth, _game.ScreenHeight));
+        using (CpuProfiler.Scope("UI.Layout")) Root.Arrange(new RectF(0f, 0f, _game.ScreenWidth, _game.ScreenHeight));
 
         // Что под курсором. Если мышь уже забрал верхний холст — нам она не достаётся.
         UIElement? hit = null;
         if (mouse.IsInsideScreen && !mouse.IsOverUI)
         {
-            hit = Root.HitTest(mouse.Position);
+            using (CpuProfiler.Scope("UI.HitTest")) hit = Root.HitTest(mouse.Position);
             if (hit is not null)
                 mouse.MarkOverUI();
         }
@@ -103,7 +103,7 @@ public sealed class UICanvas
             {
                 SetPressed(target);
                 Focus(target.IsFocusable ? target : null);
-                target.OnMouseDown(mouse.Position);
+                using (CpuProfiler.Scope(target, "OnMouseDown", "UI")) target.OnMouseDown(mouse.Position);
             }
             else
             {
@@ -119,19 +119,19 @@ public sealed class UICanvas
             }
             else if (mouse.IsDown(MouseButton.Left))
             {
-                _pressed.OnMouseDrag(mouse.Position);
+                using (CpuProfiler.Scope(_pressed, "OnMouseDrag", "UI")) _pressed.OnMouseDrag(mouse.Position);
             }
             else
             {
                 var released = _pressed;
                 SetPressed(null);
                 if (ReferenceEquals(released, target))
-                    released.OnClick();
+                    using (CpuProfiler.Scope(released, "OnClick", "UI")) released.OnClick();
             }
         }
 
         if (target is not null && mouse.ScrollDelta != 0f)
-            target.OnScroll(mouse.ScrollDelta);
+            using (CpuProfiler.Scope(target, "OnScroll", "UI")) target.OnScroll(mouse.ScrollDelta);
 
         // Клавиатура — элементу в фокусе. Игра в этом кадре клавиш уже не увидит.
         if (Focused is not null)
@@ -143,11 +143,11 @@ public sealed class UICanvas
             else if (!_game.Keyboard.IsCapturedByUI)
             {
                 _game.Keyboard.CaptureForUI();
-                Focused.OnKeyboard(_keyboard, dt);
+                using (CpuProfiler.Scope(Focused, "OnKeyboard", "UI")) Focused.OnKeyboard(_keyboard, dt);
             }
         }
 
-        Root.UpdateTree(dt);
+        using (CpuProfiler.Scope("UI.UpdateTree")) Root.UpdateTree(dt);
 
         // Курсор: «рука» над кнопкой, текстовый над полем. Верхний холст решает первым.
         var active = _pressed ?? target;
@@ -160,9 +160,9 @@ public sealed class UICanvas
         if (!Visible || Root.Children.Count == 0)
             return;
         // Раскладка ещё раз: элементы, добавленные после Update, встанут на место уже в этом кадре.
-        Root.Arrange(new RectF(0f, 0f, _game.ScreenWidth, _game.ScreenHeight));
+        using (CpuProfiler.Scope("UI.Layout")) Root.Arrange(new RectF(0f, 0f, _game.ScreenWidth, _game.ScreenHeight));
         sprites.Begin();
-        Root.DrawTree(sprites);
+        using (CpuProfiler.Scope("UI.DrawTree")) Root.DrawTree(sprites);
         sprites.End();
     }
 

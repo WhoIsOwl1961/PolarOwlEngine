@@ -34,7 +34,7 @@ public class TextBox : UIElement
                 return;
             _text = clean;
             _caret = _text.Length;
-            TextChanged?.Invoke(_text);
+            CpuProfiler.InvokeEvent(TextChanged, _text);
         }
     }
 
@@ -112,7 +112,7 @@ public class TextBox : UIElement
 
         if (keyboard.WasPressed(Key.Enter) || keyboard.WasPressed(Key.KeypadEnter))
         {
-            Submitted?.Invoke(_text);
+            CpuProfiler.InvokeEvent(Submitted, _text);
             if (ClearFocusOnSubmit)
                 Canvas?.Focus(null);
         }
@@ -226,7 +226,7 @@ public class TextBox : UIElement
         _text = _text.Insert(_caret, value);
         _caret += value.Length;
         _blink = 0f;
-        TextChanged?.Invoke(_text);
+        CpuProfiler.InvokeEvent(TextChanged, _text);
     }
 
     private void Remove(int start, int count)
@@ -235,7 +235,7 @@ public class TextBox : UIElement
             return;
         _text = _text.Remove(start, count);
         _blink = 0f;
-        TextChanged?.Invoke(_text);
+        CpuProfiler.InvokeEvent(TextChanged, _text);
     }
 
     private void MoveCaret(int index)

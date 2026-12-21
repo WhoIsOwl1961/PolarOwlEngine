@@ -1,5 +1,7 @@
+using System.Text.Json.Nodes;
 using Engine.Graphics;
 using Engine.Scenes;
+using Engine.Serialization;
 
 namespace Engine.Components;
 
@@ -10,7 +12,7 @@ namespace Engine.Components;
 ///   animator.Add("idle", [0, 1], fps: 2).Add("walk", [4, 5, 6, 7], fps: 10);
 ///   animator.Play("walk");
 /// </summary>
-public sealed class SpriteAnimator : Component
+public sealed class SpriteAnimator : Component, ICustomSerialization
 {
     private readonly Dictionary<string, SpriteAnimation> _animations = new();
     private SpriteRenderer? _renderer;
@@ -23,6 +25,12 @@ public sealed class SpriteAnimator : Component
 
     /// <summary>Множитель скорости: 2 — вдвое быстрее, 0.5 — вдвое медленнее.</summary>
     public float Speed { get; set; } = 1f;
+
+    /// <summary>Какую анимацию включить при старте (удобно для сцен из файла и редактора).</summary>
+    public string? PlayOnStart { get; set; }
+
+    /// <summary>Добавленные анимации.</summary>
+    public IReadOnlyCollection<SpriteAnimation> Animations => _animations.Values;
 
     /// <summary>Имя текущей анимации или null.</summary>
     public string? CurrentAnimation => _current?.Name;
@@ -67,7 +75,44 @@ public sealed class SpriteAnimator : Component
     protected internal override void Start()
     {
         _renderer = GetComponent<SpriteRenderer>();
+        if (!IsPlaying && !string.IsNullOrEmpty(PlayOnStart) && _animations.ContainsKey(PlayOnStart))
+            Play(PlayOnStart);
         ApplyFrame();
+    }
+
+    void ICustomSerialization.SaveData(JsonObject data)
+    {
+        var list = new JsonArray();
+        foreach (var animation in _animations.Values)
+        {
+            list.Add(new JsonObject
+            {
+                ["name"] = animation.Name,
+                ["frames"] = new JsonArray(animation.Frames.Select(f => (JsonNode?)f).ToArray()),
+                ["fps"] = animation.Fps,
+                ["loop"] = animation.Loop,
+            });
+        }
+        data["animations"] = list;
+        // Что играет сейчас — то и включится после загрузки.
+        if (IsPlaying && CurrentAnimation is { } current)
+            data["PlayOnStart"] = current;
+    }
+
+    void ICustomSerialization.LoadData(JsonObject data)
+    {
+        if (data["animations"] is not JsonArray list)
+            return;
+        foreach (var node in list)
+        {
+            if (node is not JsonObject animation)
+                continue;
+            int[] frames = (animation["frames"] as JsonArray)?.Select(f => f!.GetValue<int>()).ToArray() ?? [];
+            if (frames.Length == 0)
+                continue;
+            Add(animation["name"]?.GetValue<string>() ?? "anim", frames,
+                animation["fps"]?.GetValue<float>() ?? 10f, animation["loop"]?.GetValue<bool>() ?? true);
+        }
     }
 
     protected internal override void Update(float dt)

@@ -24,14 +24,22 @@ public sealed class SaveSystem
         Converters = { new Vector2JsonConverter() },
     };
 
-    internal SaveSystem(string folderName)
+    private static readonly object s_ioLock = new();
+
+    internal SaveSystem(string folderName, string? baseDirectory = null)
     {
-        // Можно с подпапкой: "Студия/Игра".
+        // Можно с подпапкой: "Студия/Игра". Ни один сегмент не должен выходить за корень.
+        string root = Path.GetFullPath(baseDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
         var parts = folderName.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(SanitizeName)
-            .Prepend(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))
             .ToArray();
-        FolderPath = Path.Combine(parts);
+        if (parts.Length == 0)
+            parts = ["Game"];
+        FolderPath = Path.GetFullPath(Path.Combine([root, .. parts]));
+        string relative = Path.GetRelativePath(root, FolderPath);
+        if (relative == "." || relative == ".." || Path.IsPathRooted(relative)
+            || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new ArgumentException("Save folder must remain inside its storage root.", nameof(folderName));
     }
 
     /// <summary>Папка с сохранениями.</summary>
@@ -45,38 +53,46 @@ public sealed class SaveSystem
     {
         Directory.CreateDirectory(FolderPath);
         string path = GetPath(slot);
-        WriteAtomic(path, JsonSerializer.Serialize(data, JsonOptions));
+        WriteAtomic(path, JsonSerializer.Serialize(data, JsonOptions), file => TryRead<T>(file, out _, out _));
     }
 
     /// <summary>Прочитать слот. false — слота нет или файл повреждён (и копии тоже нет).</summary>
     public bool TryLoad<T>(string slot, [MaybeNullWhen(false)] out T data)
     {
         string path = GetPath(slot);
-        if (TryRead(path, out data))
-            return true;
-        if (TryRead(path + ".bak", out data))
+        lock (s_ioLock)
         {
-            Console.WriteLine($"[Saves] Слот «{slot}» повреждён — загружена резервная копия.");
-            return true;
+            if (TryRead(path, out data, out _))
+                return true;
+            if (TryRead(path + ".bak", out data, out string? text))
+            {
+                Console.WriteLine($"[Saves] Слот «{slot}» повреждён — загружена резервная копия.");
+                RestoreBackup(path, text!);
+                return true;
+            }
+            data = default;
+            return false;
         }
-        data = default;
-        return false;
     }
 
     /// <summary>Прочитать слот или получить default (null для классов).</summary>
     public T? Load<T>(string slot) => TryLoad(slot, out T? data) ? data : default;
 
     /// <summary>Прочитать слот или создать новый объект (первый запуск).</summary>
-    public T LoadOrNew<T>(string slot) where T : new() => TryLoad(slot, out T? data) ? data : new T();
+    public T LoadOrNew<T>(string slot) where T : new()
+        => TryLoad(slot, out T? data) && data is not null ? data : new T();
 
-    public bool Exists(string slot) => File.Exists(GetPath(slot));
+    public bool Exists(string slot) => File.Exists(GetPath(slot)) || File.Exists(GetPath(slot) + ".bak");
 
     /// <summary>Удалить слот вместе с резервной копией.</summary>
     public void Delete(string slot)
     {
         string path = GetPath(slot);
-        File.Delete(path);
-        File.Delete(path + ".bak");
+        lock (s_ioLock)
+        {
+            File.Delete(path + ".bak");
+            File.Delete(path);
+        }
     }
 
     /// <summary>Имена всех сохранённых слотов.</summary>
@@ -85,33 +101,64 @@ public sealed class SaveSystem
         if (!Directory.Exists(FolderPath))
             return Array.Empty<string>();
         return Directory.GetFiles(FolderPath, "*.json")
+            .Concat(Directory.GetFiles(FolderPath, "*.json.bak").Select(file => file[..^4]))
             .Select(file => Path.GetFileNameWithoutExtension(file))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
-    internal static void WriteAtomic(string path, string text)
+    internal static void WriteAtomic(string path, string text, Func<string, bool>? validExisting = null)
     {
-        string temp = path + ".tmp";
-        File.WriteAllText(temp, text);
-        if (File.Exists(path))
-            File.Copy(path, path + ".bak", overwrite: true);
-        File.Move(temp, path, overwrite: true);
+        lock (s_ioLock)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(System.Text.Encoding.UTF8.GetBytes(text));
+                    stream.Flush(flushToDisk: true);
+                }
+                if (File.Exists(path))
+                    File.Replace(temp, path, validExisting?.Invoke(path) == false ? path + ".old" : path + ".bak");
+                else
+                    File.Move(temp, path);
+            }
+            finally
+            {
+                try { File.Delete(temp); }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                { Console.Error.WriteLine($"[Saves] Не удалось удалить временный файл: {exception.Message}"); }
+            }
+        }
     }
 
-    private static bool TryRead<T>(string path, [MaybeNullWhen(false)] out T data)
+    internal static void RestoreBackup(string path, string text)
+    {
+        try { WriteAtomic(path, text, _ => false); }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        { Console.Error.WriteLine($"[Saves] Не удалось восстановить основной файл: {exception.Message}"); }
+    }
+
+    internal static bool TryRead<T>(string path, [MaybeNullWhen(false)] out T data, out string? text)
     {
         data = default;
+        text = null;
         if (!File.Exists(path))
             return false;
         try
         {
-            data = JsonSerializer.Deserialize<T>(File.ReadAllText(path), JsonOptions);
+            text = File.ReadAllText(path);
+            data = JsonSerializer.Deserialize<T>(text, JsonOptions);
             return data is not null;
         }
-        catch (Exception exception) when (exception is JsonException or IOException or NotSupportedException)
+        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException
+            or NotSupportedException or FormatException or InvalidOperationException)
         {
             Console.WriteLine($"[Saves] Не удалось прочитать {Path.GetFileName(path)}: {exception.Message}");
+            data = default;
             return false;
         }
     }
@@ -120,9 +167,13 @@ public sealed class SaveSystem
     {
         if (string.IsNullOrWhiteSpace(name))
             return "Game";
+        // Win32 нормализует хвостовые точки и пробелы; запрещаем специальные сегменты явно.
+        string trimmed = name.Trim();
+        if (trimmed.TrimEnd('.', ' ').Length == 0)
+            throw new ArgumentException("Relative path segments are not valid names.", nameof(name));
         var invalid = Path.GetInvalidFileNameChars();
-        var chars = name.Trim().Select(c => invalid.Contains(c) ? '_' : c).ToArray();
-        return new string(chars);
+        var chars = trimmed.Select(c => invalid.Contains(c) ? '_' : c).ToArray();
+        return new string(chars).TrimEnd('.', ' ');
     }
 }
 
@@ -147,6 +198,15 @@ public sealed class Preferences
     public bool HasKey(string key) => Values.ContainsKey(key);
 
     public void DeleteKey(string key) => _dirty |= Values.Remove(key);
+
+    /// <summary>Удалить все ключи (Unity: PlayerPrefs.DeleteAll).</summary>
+    internal void Clear()
+    {
+        if (Values.Count == 0)
+            return;
+        Values.Clear();
+        _dirty = true;
+    }
 
     public string GetString(string key, string defaultValue = "") =>
         Values.TryGetValue(key, out var value) ? value : defaultValue;
@@ -178,7 +238,8 @@ public sealed class Preferences
         if (_values is null)
             return;
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        SaveSystem.WriteAtomic(_path, JsonSerializer.Serialize(_values, SaveSystem.JsonOptions));
+        SaveSystem.WriteAtomic(_path, JsonSerializer.Serialize(_values, SaveSystem.JsonOptions),
+            file => SaveSystem.TryRead<Dictionary<string, string>>(file, out _, out _));
         _dirty = false;
     }
 
@@ -208,17 +269,11 @@ public sealed class Preferences
     {
         foreach (string path in new[] { _path, _path + ".bak" })
         {
-            if (!File.Exists(path))
-                continue;
-            try
+            if (SaveSystem.TryRead<Dictionary<string, string>>(path, out var values, out string? text))
             {
-                var values = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(path), SaveSystem.JsonOptions);
-                if (values is not null)
-                    return new Dictionary<string, string>(values, StringComparer.Ordinal);
-            }
-            catch (Exception exception) when (exception is JsonException or IOException)
-            {
-                Console.WriteLine($"[Prefs] Файл настроек повреждён ({exception.Message}).");
+                if (path != _path)
+                    SaveSystem.RestoreBackup(_path, text!);
+                return new Dictionary<string, string>(values, StringComparer.Ordinal);
             }
         }
         return new Dictionary<string, string>(StringComparer.Ordinal);

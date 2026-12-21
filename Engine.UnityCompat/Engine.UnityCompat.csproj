@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Слой совместимости с Unity для NightOwl Engine: namespace UnityEngine поверх движка.
+    MonoBehaviour и корутины, GameObject/Transform, Vector2/3, Quaternion, Color, Mathf, Random, Time,
+    Sprite/SpriteRenderer (9-slice), Input, Debug, PlayerPrefs, AudioClip/AudioSource, Resources, Application.
+    Мир в единицах Unity: Y вверх, (0,0) в центре экрана, 100 пикселей на единицу.
+    Основной API движка не меняется — слой пользуется только внутренними крючками (InternalsVisibleTo).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Engine.UnityCompat</AssemblyName>
+    <RootNamespace>UnityEngine</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Имена как в Unity (строчные свойства, Time Time и т. п.) и XML-описания не у всех членов. -->
+    <NoWarn>$(NoWarn);CS1570;CS1571;CS1572;CS1573;CS1574;CS1584;CS1587;CS1591;CS1734;IDE1006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine\Engine.csproj" />
+  </ItemGroup>
+
+</Project>

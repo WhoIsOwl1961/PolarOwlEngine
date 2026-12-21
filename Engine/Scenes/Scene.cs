@@ -1,6 +1,8 @@
+using System.Numerics;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Physics;
+using Engine.Serialization;
 using Engine.UI;
 
 namespace Engine.Scenes;
@@ -10,7 +12,7 @@ namespace Engine.Scenes;
 /// Наследуйся, создавай объекты в OnLoad, переключай через Game.LoadScene(new МояСцена()).
 /// Каждый кадр: Start новых компонентов → FixedUpdate → Update → OnUpdate → LateUpdate → отрисовка.
 /// </summary>
-public class Scene
+public partial class Scene
 {
     private readonly List<GameObject> _objects = new();
     private readonly List<Component> _pendingStart = new();
@@ -25,6 +27,7 @@ public class Scene
     private readonly List<RenderItem> _worldQueue = new();
     private readonly List<RenderItem> _screenQueue = new();
     private Game? _game;
+    private bool _unloading;
     private UICanvas? _ui;
     private PhysicsWorld? _physics;
 
@@ -56,6 +59,13 @@ public class Scene
 
     public bool IsLoaded => _game is not null;
 
+    /// <summary>
+    /// Сцена открыта в редакторе для правки: это просто данные. Компоненты не просыпаются (Awake),
+    /// не запускаются (Start) и не обновляются — свой код игры работает только после «Играть».
+    /// Задаётся до загрузки сцены.
+    /// </summary>
+    internal bool EditMode { get; set; }
+
     public int ScreenWidth => Game.ScreenWidth;
 
     public int ScreenHeight => Game.ScreenHeight;
@@ -69,12 +79,23 @@ public class Scene
     protected ContentManager Content => Game.Content;
 
     /// <summary>Создать объект. parent — родитель (позиция объекта станет относительной).</summary>
+    /// <summary>
+    /// Создать объект из префаба: var box = Instantiate(Content.LoadPrefab("Prefabs/box.prefab"), позиция).
+    /// </summary>
+    public GameObject Instantiate(Prefab prefab, Vector2 position, GameObject? parent = null) =>
+        SceneSerializer.Instantiate(this, prefab.Data, position, parent)
+        ?? throw new InvalidOperationException($"Префаб «{prefab.Name}» пустой.");
+
     public GameObject CreateGameObject(string name = "GameObject", GameObject? parent = null)
     {
+        if (_unloading)
+            throw new InvalidOperationException("Нельзя добавлять объекты в выгружаемую сцену.");
+        if (parent is not null && (parent.Scene != this || parent.IsDestroyed))
+            throw new InvalidOperationException("Родитель должен принадлежать этой сцене и быть живым.");
         var gameObject = new GameObject(this, name);
-        _objects.Add(gameObject);
         if (parent is not null)
             gameObject.Transform.SetParent(parent.Transform, keepWorldPosition: false);
+        _objects.Add(gameObject);
         return gameObject;
     }
 
@@ -154,65 +175,110 @@ public class Scene
     /// <summary>Вызывается перед выгрузкой сцены (до удаления объектов).</summary>
     protected virtual void OnUnload() { }
 
-    internal void RegisterComponent(Component component) => _pendingStart.Add(component);
+    internal void RegisterComponent(Component component)
+    {
+        if (component is Model3D model && (!component.Reattached || !_models.Contains(model))) _models.Add(model);
+        if (component is SceneCamera3D camera && (!component.Reattached || !_cameras.Contains(camera))) _cameras.Add(camera);
+        if (!EditMode)
+            _pendingStart.Add(component);
+    }
 
     internal void LoadInternal(Game game)
     {
+        using var profile = CpuProfiler.Scope("Scene.Load");
         _game = game;
-        OnLoad();
+        using (CpuProfiler.Scope(this, "OnLoad", "Scene")) OnLoad();
         RunStarts();
     }
 
     internal void UnloadInternal()
     {
-        OnUnload();
-        // Индексы, а не foreach: OnDestroy может создавать или удалять объекты.
-        for (int i = 0; i < _objects.Count; i++)
+        if (_unloading)
+            return;
+        _unloading = true;
+        using var profile = CpuProfiler.Scope("Scene.Unload");
+        try
         {
-            var gameObject = _objects[i];
-            if (gameObject.IsDestroyed)
-                continue;
-            gameObject.IsDestroyed = true;
-            var components = gameObject.ComponentList;
-            for (int j = 0; j < components.Count; j++)
-                components[j].OnDestroy();
+            if (!EditMode)
+                using (CpuProfiler.Scope(this, "OnUnload", "Scene")) Cleanup(OnUnload);
+            var objects = _objects.ToArray();
+            foreach (var gameObject in objects)
+                gameObject.IsDestroyed = true;
+            if (!EditMode)
+                foreach (var gameObject in objects)
+                    DestroyCallbacks(gameObject);
+            foreach (var gameObject in objects)
+                gameObject.Transform.DetachFromParent();
+
+            Cleanup(() => _gpu3D?.Dispose());
+            _gpu3D = null;
+            _models.Clear();
+            _cameras.Clear();
+            _world3D.Objects.Clear();
+            _objects.Clear();
+            _pendingStart.Clear();
+            _destroyQueue.Clear();
+            _fixedUpdaters.Clear();
+            _updaters.Clear();
+            _lateUpdaters.Clear();
+            _renderers.Clear();
+            _worldQueue.Clear();
+            _screenQueue.Clear();
+            Cleanup(() => _ui?.Shutdown());
+            _ui = null;
+            Cleanup(() => _physics?.Dispose());
+            _physics = null;
         }
-        _objects.Clear();
-        _pendingStart.Clear();
-        _destroyQueue.Clear();
-        _fixedUpdaters.Clear();
-        _updaters.Clear();
-        _lateUpdaters.Clear();
-        _renderers.Clear();
-        _worldQueue.Clear();
-        _screenQueue.Clear();
-        _ui?.Shutdown();
-        _ui = null;
-        _physics?.Dispose();
-        _physics = null;
-        _game = null;
+        finally
+        {
+            _game = null;
+            _unloading = false;
+        }
+    }
+
+    private static void Cleanup(Action action)
+    {
+        try { action(); }
+        catch (Exception exception) { Console.Error.WriteLine($"[Scene] Ошибка при уничтожении: {exception}"); }
+    }
+
+    private static void DestroyCallbacks(GameObject gameObject)
+    {
+        // OnDestroy может убрать соседний компонент или уничтожить другой объект.
+        // Снимок и одноразовый NotifyDestroy позволяют обработать всех оставшихся.
+        foreach (var component in gameObject.ComponentList.ToArray())
+            if (ReferenceEquals(component.Owner, gameObject))
+                Cleanup(component.NotifyDestroy);
     }
 
     internal void FixedUpdateInternal(float dt)
     {
+        using var profile = CpuProfiler.Scope("Scene.FixedUpdate");
         RunStarts();
         RunPhase(_fixedUpdaters, Phase.FixedUpdate, dt);
-        OnFixedUpdate(dt);
+        using (CpuProfiler.Scope(this, "OnFixedUpdate", "Scene")) OnFixedUpdate(dt);
         // Физика — после FixedUpdate: силы и скорости, заданные в нём, сработают в этом же шаге.
         _physics?.Step(dt);
         FlushDestroyed();
     }
 
     /// <summary>Интерфейс сцены обновляется в начале кадра, до физики и компонентов.</summary>
-    internal void UpdateUI(float dt) => _ui?.Update(dt);
+    internal void UpdateUI(float dt)
+    {
+        if (_ui is null) return;
+        using var profile = CpuProfiler.Scope("UI.Scene.Update");
+        _ui.Update(dt);
+    }
 
     internal void UpdateInternal(float dt)
     {
+        using var profile = CpuProfiler.Scope("Scene.Update");
         // Плавное положение физических тел между шагами — до Update, чтобы камера и код видели его.
-        _physics?.Interpolate(Game.Time.Alpha);
+        if (_physics is not null)
+            using (CpuProfiler.Scope("Physics.Interpolate")) _physics.Interpolate(Game.Time.Alpha);
         RunStarts();
         RunPhase(_updaters, Phase.Update, dt);
-        OnUpdate(dt);
+        using (CpuProfiler.Scope(this, "OnUpdate", "Scene")) OnUpdate(dt);
         RunPhase(_lateUpdaters, Phase.LateUpdate, dt);
 
         // Объекты, созданные в этом кадре, получат Start и сразу появятся на экране.
@@ -220,44 +286,58 @@ public class Scene
         FlushDestroyed();
     }
 
+    /// <summary>Вызывается перед отрисовкой сцены (слой Unity ставит камеру).</summary>
+    internal Action? BeforeDraw { get; set; }
+
     internal void DrawInternal(SpriteBatch sprites)
     {
-        _worldQueue.Clear();
-        _screenQueue.Clear();
-
-        // Обходим только рисующие компоненты; заодно выкидываем из списка удалённые.
-        int count = _renderers.Count;
-        int write = 0;
-        for (int read = 0; read < count; read++)
+        using var profile = CpuProfiler.Scope("Render.Scene");
+        if (BeforeDraw is not null)
+            using (CpuProfiler.Scope("Render.BeforeDraw")) BeforeDraw.Invoke();
+        Draw3D((float)sprites.ScreenWidth / sprites.ScreenHeight);
+        using (CpuProfiler.Scope("Render.2D.BuildQueue"))
         {
-            var component = _renderers[read];
-            var owner = component.Owner;
-            if (owner is null || owner.IsDestroyed)
-                continue;
-            _renderers[write++] = component;
-            if (!component.Enabled || !owner.IsActiveInHierarchy)
-                continue;
+            _worldQueue.Clear();
+            _screenQueue.Clear();
 
-            var renderable = (IRenderable)component;
-            var item = new RenderItem(renderable, renderable.Layer, renderable.SortKey, read);
-            if (renderable.ScreenSpace)
-                _screenQueue.Add(item);
-            else
-                _worldQueue.Add(item);
+            // Обходим только рисующие компоненты; заодно выкидываем из списка удалённые.
+            int count = _renderers.Count;
+            int write = 0;
+            for (int read = 0; read < count; read++)
+            {
+                var component = _renderers[read];
+                var owner = component.Owner;
+                if (owner is null || owner.IsDestroyed || owner.Scene != this)
+                    continue;
+                _renderers[write++] = component;
+                if (!component.Started || !component.Enabled || !owner.IsActiveInHierarchy)
+                    continue;
+
+                var renderable = (IRenderable)component;
+                var item = new RenderItem(renderable, renderable.Layer, renderable.SortKey, read);
+                if (renderable.ScreenSpace)
+                    _screenQueue.Add(item);
+                else
+                    _worldQueue.Add(item);
+            }
+            _renderers.RemoveRange(write, count - write);
         }
-        _renderers.RemoveRange(write, count - write);
 
         // Мир — через камеру сцены.
-        SortIfNeeded(_worldQueue);
-        sprites.Begin(Camera);
-        for (int i = 0; i < _worldQueue.Count; i++)
-            _worldQueue[i].Renderable.Render(sprites);
-        _physics?.DrawDebug(sprites);
-        sprites.End();
+        using (CpuProfiler.Scope("Render.2D.World"))
+        {
+            SortIfNeeded(_worldQueue);
+            sprites.Begin(Camera);
+            for (int i = 0; i < _worldQueue.Count; i++)
+                _worldQueue[i].Renderable.Render(sprites);
+            _physics?.DrawDebug(sprites);
+            sprites.End();
+        }
 
         // Интерфейс — в экранных координатах поверх мира.
         if (_screenQueue.Count > 0)
         {
+            using var screenProfile = CpuProfiler.Scope("Render.2D.Screen");
             SortIfNeeded(_screenQueue);
             sprites.Begin();
             for (int i = 0; i < _screenQueue.Count; i++)
@@ -265,28 +345,92 @@ public class Scene
             sprites.End();
         }
 
+        using (CpuProfiler.Scope(this, "DrawCustom", "Scene")) DrawCustom(sprites);
+
         // Интерфейс сцены — поверх всего.
-        _ui?.Draw(sprites);
+        if (_ui is not null)
+            using (CpuProfiler.Scope("UI.Scene.Draw")) _ui.Draw(sprites);
+    }
+
+    /// <summary>
+    /// Редактор: нарисовать сцену через свою матрицу вида (окно «Сцена» со своей камерой).
+    /// Рисуются все включённые объекты — и запущенные, и нет (в режиме правки Start не вызывается).
+    /// screenView — куда рисовать экранные объекты (надписи интерфейса); null — не рисовать их.
+    /// </summary>
+    internal void DrawEditor(SpriteBatch sprites, Matrix3x2 worldView, Matrix3x2? screenView)
+    {
+        using var profile = CpuProfiler.Scope("Editor.Scene.Render2D");
+        _worldQueue.Clear();
+        _screenQueue.Clear();
+        int order = 0;
+        for (int i = 0; i < _objects.Count; i++)
+        {
+            var gameObject = _objects[i];
+            if (gameObject.IsDestroyed || !gameObject.IsActiveInHierarchy)
+                continue;
+            var components = gameObject.ComponentList;
+            for (int j = 0; j < components.Count; j++)
+            {
+                if (!components[j].Enabled || components[j] is not IRenderable renderable)
+                    continue;
+                var item = new RenderItem(renderable, renderable.Layer, renderable.SortKey, order++);
+                if (renderable.ScreenSpace)
+                    _screenQueue.Add(item);
+                else
+                    _worldQueue.Add(item);
+            }
+        }
+
+        SortIfNeeded(_worldQueue);
+        sprites.Begin(worldView);
+        for (int i = 0; i < _worldQueue.Count; i++)
+            _worldQueue[i].Renderable.Render(sprites);
+        sprites.End();
+
+        if (screenView is { } view && _screenQueue.Count > 0)
+        {
+            SortIfNeeded(_screenQueue);
+            sprites.Begin(view);
+            for (int i = 0; i < _screenQueue.Count; i++)
+                _screenQueue[i].Renderable.Render(sprites);
+            sprites.End();
+        }
+        _worldQueue.Clear();
+        _screenQueue.Clear();
+    }
+
+    /// <summary>Редактор: убрать удалённые объекты (в режиме правки шагов игры нет, а список надо чистить).</summary>
+    internal void EditorFlush() => FlushDestroyed();
+
+    /// <summary>Своё рисование сцены движка (заставки) — после объектов, под интерфейсом.</summary>
+    internal virtual void DrawCustom(SpriteBatch sprites)
+    {
     }
 
     /// <summary>
     /// Вызывает метод нужной фазы у компонентов из списка и попутно убирает из него удалённые.
     /// В списках только компоненты, которые этот метод действительно переопределили.
     /// </summary>
-    private static void RunPhase(List<Component> list, Phase phase, float dt)
+    private void RunPhase(List<Component> list, Phase phase, float dt)
     {
+        string method = phase switch { Phase.FixedUpdate => "FixedUpdate", Phase.LateUpdate => "LateUpdate", _ => "Update" };
+        using var profile = CpuProfiler.Scope(phase switch
+        {
+            Phase.FixedUpdate => "Scene.Components.FixedUpdate", Phase.LateUpdate => "Scene.Components.LateUpdate", _ => "Scene.Components.Update"
+        });
         int count = list.Count;
         int write = 0;
         for (int read = 0; read < count; read++)
         {
             var component = list[read];
             var owner = component.Owner;
-            if (owner is null || owner.IsDestroyed)
+            if (owner is null || owner.IsDestroyed || owner.Scene != this)
                 continue;
             list[write++] = component;
-            if (!component.Enabled || !owner.IsActiveInHierarchy)
+            if (!component.Started || !component.Enabled || !owner.IsActiveInHierarchy)
                 continue;
 
+            using var callback = CpuProfiler.Scope(component, method, "Component");
             switch (phase)
             {
                 case Phase.FixedUpdate:
@@ -313,6 +457,7 @@ public class Scene
     // тогда сортировка не нужна: хватает одной быстрой проверки.
     private static void SortIfNeeded(List<RenderItem> queue)
     {
+        using var profile = CpuProfiler.Scope("Render.2D.Sort");
         for (int i = 1; i < queue.Count; i++)
         {
             if (CompareRenderItems(queue[i - 1], queue[i]) > 0)
@@ -340,20 +485,21 @@ public class Scene
         int count = _pendingStart.Count;
         if (count == 0)
             return;
+        using var profile = CpuProfiler.Scope("Scene.StartComponents");
 
         int write = 0;
         for (int i = 0; i < count; i++)
         {
             var component = _pendingStart[i];
             var owner = component.Owner;
-            if (owner is null || owner.IsDestroyed)
-                continue; // объект удалён — Start уже не нужен
+            if (owner is null || owner.IsDestroyed || owner.Scene != this || component.Started)
+                continue; // объект удалён, перенесён или уже запущен
 
             if (component.Enabled && owner.IsActiveInHierarchy)
             {
                 component.Started = true;
                 RegisterStarted(component);
-                component.Start();
+                using (CpuProfiler.Scope(component, "Start", "Component")) component.Start();
             }
             else
             {
@@ -373,13 +519,13 @@ public class Scene
     private void RegisterStarted(Component component)
     {
         var hooks = ComponentHooks.Get(component.GetType());
-        if ((hooks & ComponentHooks.Hooks.FixedUpdate) != 0)
+        if ((hooks & ComponentHooks.Hooks.FixedUpdate) != 0 && (!component.Reattached || !_fixedUpdaters.Contains(component)))
             _fixedUpdaters.Add(component);
-        if ((hooks & ComponentHooks.Hooks.Update) != 0)
+        if ((hooks & ComponentHooks.Hooks.Update) != 0 && (!component.Reattached || !_updaters.Contains(component)))
             _updaters.Add(component);
-        if ((hooks & ComponentHooks.Hooks.LateUpdate) != 0)
+        if ((hooks & ComponentHooks.Hooks.LateUpdate) != 0 && (!component.Reattached || !_lateUpdaters.Contains(component)))
             _lateUpdaters.Add(component);
-        if (component is IRenderable)
+        if (component is IRenderable && (!component.Reattached || !_renderers.Contains(component)))
             _renderers.Add(component);
     }
 
@@ -387,13 +533,12 @@ public class Scene
     {
         if (_destroyQueue.Count == 0)
             return;
+        using var profile = CpuProfiler.Scope("Scene.DestroyComponents");
 
         // OnDestroy может удалить ещё объекты — они попадут в конец очереди и тоже обработаются.
-        for (int i = 0; i < _destroyQueue.Count; i++)
+        for (int i = 0; i < _destroyQueue.Count && !EditMode; i++)
         {
-            var components = _destroyQueue[i].ComponentList;
-            for (int j = 0; j < components.Count; j++)
-                components[j].OnDestroy();
+            DestroyCallbacks(_destroyQueue[i]);
         }
         for (int i = 0; i < _destroyQueue.Count; i++)
             _destroyQueue[i].Transform.DetachFromParent();

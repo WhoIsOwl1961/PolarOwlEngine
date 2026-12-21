@@ -1,0 +1,43 @@
+<Project>
+  <!--
+    Подключает движок к проекту игры, созданному редактором Owl Engine.
+    Этот файл лежит рядом с OwlEditor.exe; проект игры ссылается на него через <Import>,
+    а путь редактор сам обновляет при открытии проекта.
+  -->
+  <PropertyGroup>
+    <OwlEngineDir>$(MSBuildThisFileDirectory)</OwlEngineDir>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)Brutal.props" />
+
+  <ItemGroup>
+    <!-- Сам движок (рядом лежит Engine.xml — подсказки в Visual Studio). -->
+    <Reference Include="Engine">
+      <HintPath>$(OwlEngineDir)Engine.dll</HintPath>
+    </Reference>
+    <!-- Слой совместимости с Unity (namespace UnityEngine). Не используешь — он просто лежит рядом. -->
+    <Reference Include="Engine.UnityCompat">
+      <HintPath>$(OwlEngineDir)Engine.UnityCompat.dll</HintPath>
+    </Reference>
+    <!-- Лицензии BRUTAL и сторонних библиотек: обязаны лежать рядом с .exe игры. -->
+    <None Include="$(OwlEngineDir)NOTICE.txt" Link="NOTICE.txt" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(OwlEngineDir)LICENSES\*.txt" Link="LICENSES\%(Filename)%(Extension)" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Перенос игры с Unity: в .csproj игры поставь <OwlUnityCompat>true</OwlUnityCompat>.
+    Тогда Object и Random означают UnityEngine.Object и UnityEngine.Random (а не System.*),
+    nullable-проверки выключены (код Unity их не знает), а предупреждения «метод скрывает Start/Awake движка»
+    не показываются — так и задумано: MonoBehaviour сам вызывает твои Awake/Start/Update.
+  -->
+  <PropertyGroup Condition="'$(OwlUnityCompat)' == 'true'">
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS0108;CS0114;CS8632</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OwlUnityCompat)' == 'true'">
+    <Using Include="UnityEngine.Object" Alias="Object" />
+    <Using Include="UnityEngine.Random" Alias="Random" />
+  </ItemGroup>
+</Project>

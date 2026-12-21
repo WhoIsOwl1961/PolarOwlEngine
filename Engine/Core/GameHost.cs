@@ -14,6 +14,7 @@ internal static class GameHost
     public static void Run(Game game)
     {
         var config = game.Config;
+        var loadTrace = RuntimeLoadTrace.CreateIfRequested();
 
         if (!Glfw.Init())
         {
@@ -43,6 +44,17 @@ internal static class GameHost
             var window = new GameWindow(glfwWindow);
             window.VSync = config.VSync;
             game.Window = window;
+            if (config.Icon is { } icon)
+            {
+                try
+                {
+                    window.SetIcon(game.Content.GetPath(icon));
+                }
+                catch (Exception exception)
+                {
+                    Console.WriteLine($"[Window] Значок окна не загружен ({icon}): {exception.Message}");
+                }
+            }
             if (config.Fullscreen)
                 window.SetFullscreen(true);
 
@@ -71,27 +83,28 @@ internal static class GameHost
 
             using var sprites = new Graphics.SpriteBatch(config.Width, config.Height);
             game.Sprites = sprites;
+            try
+            {
             game.Audio.Initialize();
-            game.Load();
+            if (config.EnableEditor)
+                game.Editor = new Editor.SceneEditor(game);
+            if (loadTrace is null) game.Load();
+            else loadTrace.Capture("boot", 0, "Game.Load", game.Load);
+            // Логотип BRUTAL перед игрой — всегда (лицензия BRUTAL, п. 2.2).
+            // ShowSplash выключает только заставку студии.
+            game.StartSplash();
 
             var time = game.Time;
-            double step = config.FixedStep;
             double previous = Glfw.Time;
             double accumulator = 0;
-            double fpsTimer = 0;
-            int fpsFrames = 0;
-            double updateMsSum = 0;
-            double renderMsSum = 0;
             using var limiter = new FrameLimiter();
 
             while (!glfwWindow.ShouldClose && !game.QuitRequested)
             {
+                long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
                 double now = Glfw.Time;
-                double frameTime = now - previous;
+                double frameTime = GameTime.ClampSimulationDelta(now - previous, config.MaxFrameTime);
                 previous = now;
-                if (frameTime > config.MaxFrameTime)
-                    frameTime = config.MaxFrameTime;
-                accumulator += frameTime;
 
                 Glfw.PollEvents();
 
@@ -100,49 +113,47 @@ internal static class GameHost
                 UpdateMousePosition(game.Mouse, glfwWindow, screen);
                 game.Mouse.BeginFrame();
 
-                // Смена сцены, запрошенная в прошлом кадре (или в Load).
-                game.ApplyPendingScene();
-
                 long updateStart = System.Diagnostics.Stopwatch.GetTimestamp();
+
+                // Смена сцены, запрошенная в прошлом кадре (или в Load).
+                if (loadTrace is { CanCapture: true } && game.PendingScene is { } pending)
+                {
+                    var path = (pending as Engine.Serialization.FileScene)?.AssetPath;
+                    var name = !string.IsNullOrEmpty(path) ? Path.GetFileName(path) : pending.GetType().Name;
+                    loadTrace.Capture("scene", time.FrameCount + 1, name, game.ApplyPendingScene);
+                }
+                else game.ApplyPendingScene();
 
                 // Интерфейс — в начале кадра, раньше игры: так игра в этом же кадре знает,
                 // что клик пришёлся на кнопку (Mouse.IsOverUI), а клавиши ушли в поле ввода.
                 // Верхний слой (Game.UI) получает мышь первым, интерфейс сцены — после него.
                 game.UICursorRequest = null;
+                // Редактор (F1) — первым: над его окнами мышь и клавиатура не доходят до игры.
+                game.Editor?.BeginFrame((float)frameTime);
                 game.UpdateOverlayUI((float)frameTime);
-                if (!game.Paused)
+                if (!game.SceneFrozen)
                     game.Scene?.UpdateUI((float)frameTime);
-                game.Window.SetUICursor(game.UICursorRequest);
+                if (game.Editor is not { IsOpen: true })
+                    game.Window.SetUICursor(game.UICursorRequest); // с открытым редактором курсором управляет он
 
                 // На паузе сцена замирает (но рисуется), а игра и её интерфейс продолжают работать.
-                while (accumulator >= step)
-                {
-                    game.FixedUpdate((float)step);
-                    if (!game.Paused)
-                        game.Scene?.FixedUpdateInternal((float)step);
-                    accumulator -= step;
-                }
-
-                time.DeltaTime = (float)frameTime;
-                time.TotalTime += frameTime;
-                time.Alpha = (float)(accumulator / step);
-                game.Update(time.DeltaTime);
-                if (!game.Paused)
-                    game.Scene?.UpdateInternal(time.DeltaTime);
-                game.Audio.Update(time.DeltaTime);
-                updateMsSum += System.Diagnostics.Stopwatch.GetElapsedTime(updateStart).TotalMilliseconds;
+                game.AdvanceSimulation(frameTime, ref accumulator);
+                double updateMs = System.Diagnostics.Stopwatch.GetElapsedTime(updateStart).TotalMilliseconds;
+                double renderMs = 0;
 
                 bool minimized = framebuffer.X <= 0 || framebuffer.Y <= 0;
                 if (minimized)
                 {
                     // Окно свёрнуто: рисовать некуда, не грузим процессор впустую.
+                    game.Editor?.EndFrame(canRender: false);
                     System.Threading.Thread.Sleep(16);
                 }
                 else
                 {
                     long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
                     Render(game, sprites, screen);
-                    renderMsSum += System.Diagnostics.Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds;
+                    game.Editor?.EndFrame(canRender: true); // окна редактора — поверх всего, на всё окно
+                    renderMs = System.Diagnostics.Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds;
                     glfwWindow.SwapBuffers();
                 }
 
@@ -153,26 +164,17 @@ internal static class GameHost
                 // Ограничение FPS: ждём начала следующего кадра.
                 limiter.Wait(game.MaxFps);
 
-                fpsFrames++;
-                fpsTimer += frameTime;
-                if (fpsTimer >= 1.0)
-                {
-                    time.Fps = (float)(fpsFrames / fpsTimer);
-                    time.UpdateMs = (float)(updateMsSum / fpsFrames);
-                    time.RenderMs = (float)(renderMsSum / fpsFrames);
-                    fpsFrames = 0;
-                    fpsTimer = 0;
-                    updateMsSum = 0;
-                    renderMsSum = 0;
-                }
+                // Реальное время завершённого кадра включает SwapBuffers, ожидание и фризы.
+                // frameTime выше ограничен только для безопасной симуляции.
+                time.RecordFrameTiming(System.Diagnostics.Stopwatch.GetElapsedTime(frameStart).TotalSeconds, updateMs, renderMs);
             }
 
-            game.UnloadScene();
-            game.Unload();
-            game.Prefs.SaveIfChanged();
-            game.Audio.StopAllSounds();
-            game.Content.Unload(); // пока жив контекст OpenGL (текстуры) и звук (буферы)
-            game.Audio.Dispose();
+            }
+            finally
+            {
+                game.CloseRuntime(); // пока жив контекст OpenGL (текстуры) и звук (буферы)
+                loadTrace?.WriteSummary(Console.Error);
+            }
         }
         finally
         {
@@ -182,6 +184,10 @@ internal static class GameHost
 
     private static void Render(Game game, Graphics.SpriteBatch sprites, Graphics.ScreenScaler screen)
     {
+        // Состояние OpenGL могли поменять окна редактора — выставляем своё каждый кадр.
+        OpenGl.Enable(GlCapability.Blend);
+        OpenGl.BlendFunc(OpenGl.GL_SRC_ALPHA, OpenGl.GL_ONE_MINUS_SRC_ALPHA);
+
         // 1. Всё окно — цветом полос.
         OpenGl.Disable(GlCapability.ScissorTest);
         OpenGl.Viewport(0, 0, screen.FramebufferWidth, screen.FramebufferHeight);
@@ -199,8 +205,9 @@ internal static class GameHost
 
         sprites.ResetStats();
         game.Scene?.DrawInternal(sprites);
-        game.Draw();
+        using (CpuProfiler.Scope(game, "Draw", "Game")) game.Draw();
         game.DrawOverlayUI(sprites);
+        game.Editor?.DrawOverlay(sprites);
 
         OpenGl.Disable(GlCapability.ScissorTest);
     }

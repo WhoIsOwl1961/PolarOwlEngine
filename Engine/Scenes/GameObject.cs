@@ -65,9 +65,52 @@ public sealed class GameObject
         component.Attach(this);
         _components.Add(component);
         Scene.RegisterComponent(component);
-        component.Awake();
+        if (!Scene.EditMode)
+        {
+            using var profile = CpuProfiler.Scope(component, "Awake", "Component");
+            try { component.Awake(); } // в режиме правки свой код компонентов не запускается
+            catch
+            {
+                try { RemoveComponent(component); }
+                catch (Exception exception) { Console.Error.WriteLine($"[Scene] Очистка после Awake: {exception}"); }
+                throw;
+            }
+        }
         return component;
     }
+
+    /// <summary>
+    /// Убрать компонент с объекта (вызывается его OnDestroy). Объект остаётся.
+    /// Transform убрать нельзя — он не компонент.
+    /// </summary>
+    public bool RemoveComponent(Component component)
+    {
+        if (component is null || !ReferenceEquals(component.Owner, this) || component.IsDestroying
+            || !_components.Remove(component))
+            return false;
+        try
+        {
+            if (!Scene.EditMode)
+                component.NotifyDestroy();
+        }
+        finally
+        {
+            component.Detach(); // сцена сама выкинет его из своих списков
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Сохранять объект в файл сцены (редактор, SceneSerializer). Выключи для временных объектов,
+    /// которые создаёт код: подсказки, эффекты, метки.
+    /// </summary>
+    public bool SaveWithScene { get; set; } = true;
+
+    /// <summary>
+    /// Компоненты из файла, чьих типов сейчас нет (скрипт не скомпилировался или переименован).
+    /// Их данные хранятся как есть и записываются обратно при сохранении — ничего не теряется.
+    /// </summary>
+    internal List<System.Text.Json.Nodes.JsonObject>? MissingComponents { get; set; }
 
     /// <summary>Первый компонент нужного типа или null.</summary>
     public T? GetComponent<T>() where T : class

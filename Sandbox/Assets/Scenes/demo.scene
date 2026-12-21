@@ -1,0 +1,356 @@
+{
+  "format": 1,
+  "type": "scene",
+  "camera": {
+    "position": [
+      640,
+      360
+    ],
+    "zoom": 1,
+    "rotation": 0
+  },
+  "clearColor": "#12141AFF",
+  "gravity": [
+    0,
+    980
+  ],
+  "objects": [
+    {
+      "id": 1,
+      "name": "Пол",
+      "position": [
+        640,
+        700
+      ],
+      "scale": [
+        40,
+        1.25
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#3A4258FF"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Стена слева",
+      "position": [
+        10,
+        360
+      ],
+      "scale": [
+        0.625,
+        22.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#3A4258FF"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Стена справа",
+      "position": [
+        1270,
+        360
+      ],
+      "scale": [
+        0.625,
+        22.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#3A4258FF"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Горка",
+      "position": [
+        380,
+        470
+      ],
+      "rotation": 0.3,
+      "scale": [
+        11,
+        0.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#56607AFF"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Friction": 0.3
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Полка",
+      "position": [
+        960,
+        360
+      ],
+      "rotation": -0.25,
+      "scale": [
+        7,
+        0.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#56607AFF"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Ящик 1",
+      "tag": "Box",
+      "position": [
+        700,
+        640
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#5B8CFFFF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Ящик 2",
+      "tag": "Box",
+      "position": [
+        748,
+        640
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#FF7A59FF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Ящик 3",
+      "tag": "Box",
+      "position": [
+        796,
+        640
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#4CD07DFF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Ящик 4",
+      "tag": "Box",
+      "position": [
+        724,
+        592
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#F2C94CFF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Ящик 5",
+      "tag": "Box",
+      "position": [
+        772,
+        592
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#BB6BD9FF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Ящик 6",
+      "tag": "Box",
+      "position": [
+        748,
+        544
+      ],
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|white",
+          "Color": "#5B8CFFFF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody"
+        },
+        {
+          "type": "Engine.Physics.BoxCollider",
+          "Bounciness": 0.05
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Мяч",
+      "position": [
+        260,
+        120
+      ],
+      "scale": [
+        0.6,
+        0.6
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.SpriteRenderer",
+          "Texture": "builtin|circle",
+          "Color": "#FF9F59FF"
+        },
+        {
+          "type": "Engine.Physics.Rigidbody",
+          "LinearDamping": 0.05
+        },
+        {
+          "type": "Engine.Physics.CircleCollider",
+          "Bounciness": 0.6,
+          "Friction": 0.3
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Заголовок",
+      "position": [
+        20,
+        16
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.TextRenderer",
+          "Text": "Сцена из файла: Assets/Scenes/demo.scene",
+          "Font": "builtin|font40",
+          "Shadow": true,
+          "ScreenSpace": true
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Подсказка",
+      "position": [
+        20,
+        70
+      ],
+      "components": [
+        {
+          "type": "Engine.Components.TextRenderer",
+          "Text": "F1 — редактор: двигай объекты мышью, меняй свойства, ▶ Играть / ■ Стоп, Ctrl+S — сохранить",
+          "Color": "#C8CEDCFF",
+          "Shadow": true,
+          "ScreenSpace": true
+        }
+      ]
+    }
+  ]
+}

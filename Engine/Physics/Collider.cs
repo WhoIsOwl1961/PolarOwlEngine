@@ -27,6 +27,10 @@ public abstract class Collider : Component
     internal B2Body OwnBody; // своё статическое тело, если на объекте нет Rigidbody
     internal Rigidbody? AttachedBody;
     internal int ListIndex = -1;
+    // С какими положением и масштабом построена форма: изменились (редактор, код) — перестраиваем.
+    internal Vector2 BuiltScale;
+    internal Vector2 BuiltPosition;
+    internal float BuiltRotation;
 
     /// <summary>Rigidbody, к которому прикреплён коллайдер (null — неподвижный коллайдер).</summary>
     public Rigidbody? Rigidbody => AttachedBody;

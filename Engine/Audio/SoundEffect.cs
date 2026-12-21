@@ -24,6 +24,12 @@ public sealed class SoundEffect : IDisposable
         Duration = duration;
     }
 
+    /// <summary>
+    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+    /// </summary>
+    public string? AssetKey { get; internal set; }
+
     public string Name { get; }
 
     /// <summary>Длительность в секундах.</summary>

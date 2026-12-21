@@ -133,7 +133,7 @@ public sealed class PlaygroundScene : Scene
 
     private void LoadProgress()
     {
-        if (!Game.Saves.TryLoad(SaveSlot, out PlaygroundSave? save))
+        if (!Game.Saves.TryLoad(SaveSlot, out PlaygroundSave? save) || save is null)
         {
             ShowStatus("Сохранения пока нет — нажми F5.");
             return;

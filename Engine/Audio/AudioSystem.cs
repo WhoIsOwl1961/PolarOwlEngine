@@ -126,8 +126,14 @@ public sealed class AudioSystem : IDisposable
             Al.DistanceModel = AlDistanceModel.None;
 
             for (int i = 0; i < VoiceCount; i++)
+            {
                 _voices[i] = Al.GenSource();
+                if (_voices[i].IsNull())
+                    throw new InvalidOperationException("OpenAL не смог создать источник звука.");
+            }
             _musicSource = Al.GenSource();
+            if (_musicSource.IsNull())
+                throw new InvalidOperationException("OpenAL не смог создать музыкальный источник.");
             _musicSource.SourceRelative = true;
             _musicSource.Position = new float3(0f, 0f, 0f);
 
@@ -137,7 +143,7 @@ public sealed class AudioSystem : IDisposable
         catch (Exception exception)
         {
             Console.WriteLine($"[Audio] Не удалось запустить звук: {exception.Message}. Игра будет без звука.");
-            IsAvailable = false;
+            ReleaseNativeResources();
         }
     }
 
@@ -154,7 +160,7 @@ public sealed class AudioSystem : IDisposable
         {
         }
 
-        string name = Alc.GetDefaultDeviceSpecifier();
+        string? name = Alc.GetDefaultDeviceSpecifier();
         if (string.IsNullOrEmpty(name))
             return null;
         var named = Alc.OpenDevice(name);
@@ -425,27 +431,43 @@ public sealed class AudioSystem : IDisposable
         if (_disposed)
             return;
         _disposed = true;
-        if (!IsAvailable)
-            return;
-        try
+        ReleaseNativeResources();
+    }
+
+    // Работает и после частично выполненного Initialize: каждый handle освобождаем независимо.
+    private void ReleaseNativeResources()
+    {
+        foreach (var instance in _instances.ToArray())
+            Release(instance.Dispose);
+        _instances.Clear();
+        for (int i = 0; i < VoiceCount; i++)
         {
-            for (int i = _instances.Count - 1; i >= 0; i--)
-                _instances[i].Dispose();
-            IsAvailable = false;
-            for (int i = 0; i < VoiceCount; i++)
-            {
-                _voices[i].Stop();
-                _voices[i].Delete();
-            }
-            _musicSource.Stop();
-            _musicSource.Delete();
-            _context?.Dispose();
-            _device?.Dispose();
+            var voice = _voices[i];
+            _voices[i] = default;
+            _voiceSounds[i] = null;
+            if (voice.IsNull()) continue;
+            Release(voice.Stop);
+            Release(voice.Delete);
         }
-        catch (Exception exception)
+        if (!_musicSource.IsNull())
         {
-            Console.WriteLine($"[Audio] Ошибка при закрытии звука: {exception.Message}");
+            var music = _musicSource;
+            _musicSource = default;
+            Release(music.Stop);
+            Release(music.Delete);
         }
+        _music = null;
+        _nextMusic = null;
         IsAvailable = false;
+        Release(() => _context?.Dispose());
+        _context = null;
+        Release(() => _device?.Dispose());
+        _device = null;
+    }
+
+    private static void Release(Action action)
+    {
+        try { action(); }
+        catch (Exception exception) { Console.WriteLine($"[Audio] Ошибка при закрытии звука: {exception.Message}"); }
     }
 }

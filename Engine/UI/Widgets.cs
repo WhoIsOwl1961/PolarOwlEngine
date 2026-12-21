@@ -106,7 +106,7 @@ public class Button : UIElement
     protected internal override void OnClick()
     {
         PlayClickSound();
-        Clicked?.Invoke();
+        CpuProfiler.InvokeEvent(Clicked);
     }
 
     protected override Vector2 MeasureContent()
@@ -269,7 +269,7 @@ public class Slider : UIElement
             float previous = _value;
             SetValueWithoutNotify(value);
             if (_value != previous)
-                ValueChanged?.Invoke(_value);
+                CpuProfiler.InvokeEvent(ValueChanged, _value);
         }
     }
 
@@ -374,7 +374,7 @@ public class Toggle : UIElement
             if (_isOn == value)
                 return;
             _isOn = value;
-            Changed?.Invoke(value);
+            CpuProfiler.InvokeEvent(Changed, value);
         }
     }
 

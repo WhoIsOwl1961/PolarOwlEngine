@@ -7,10 +7,19 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Sandbox</RootNamespace>
+    <!-- Значок .exe и название в свойствах файла. -->
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <Product>Sandbox</Product>
+    <Company>One Owl Step</Company>
+    <Version>0.1.0</Version>
+    <!-- Скрипты Unity объявляют Start/Awake/OnDestroy без override — MonoBehaviour вызывает их сам. -->
+    <NoWarn>$(NoWarn);CS0108;CS0114</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Engine\Engine.csproj" />
+    <!-- Слой Unity: сцена «Unity» (папка UnityPort) написана на API UnityEngine. -->
+    <ProjectReference Include="..\Engine.UnityCompat\Engine.UnityCompat.csproj" />
   </ItemGroup>
 
   <!-- Всё из папки Assets копируется рядом с .exe. -->

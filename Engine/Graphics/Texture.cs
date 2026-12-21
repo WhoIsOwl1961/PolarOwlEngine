@@ -12,12 +12,19 @@ public sealed class Texture : IDisposable
 {
     private readonly GlTexture[] _handle = new GlTexture[1];
     private bool _disposed;
+    internal static long LiveBytes;
 
     private Texture(int width, int height)
     {
         Width = width;
         Height = height;
     }
+
+    /// <summary>
+    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+    /// </summary>
+    public string? AssetKey { get; internal set; }
 
     public int Width { get; }
 
@@ -32,7 +39,7 @@ public sealed class Texture : IDisposable
         if (!File.Exists(path))
             throw new FileNotFoundException($"Текстура не найдена: {path}", path);
 
-        using var image = Stb.Load(path);
+        using var image = DecodeFile(path);
         return FromStbImage(image, pixelArt);
     }
 
@@ -41,46 +48,104 @@ public sealed class Texture : IDisposable
     /// </summary>
     public static Texture LoadFromMemory(ReadOnlySpan<byte> fileBytes, bool pixelArt = false)
     {
-        using var image = Stb.LoadFromMemory(fileBytes, 0);
+        using var image = DecodeMemory(fileBytes);
         return FromStbImage(image, pixelArt);
+    }
+
+    private static StbImage8 DecodeFile(string path)
+    {
+        // Файловый вызов STB сам читает данные; эти две части API не разделяет.
+        using var profile = CpuProfiler.Scope("Asset.Texture.STB.FileReadDecode");
+        return Stb.Load(path);
+    }
+
+    private static StbImage8 DecodeMemory(ReadOnlySpan<byte> fileBytes)
+    {
+        using var profile = CpuProfiler.Scope("Asset.Texture.STB.DecodeMemory");
+        return Stb.LoadFromMemory(fileBytes, 0);
+    }
+
+    /// <summary>Пиксели картинки RGBA без создания текстуры (например, для значка окна).</summary>
+    internal static byte[] LoadRgba(string path, out int width, out int height)
+    {
+        using var image = DecodeFile(path);
+        width = checked((int)image.Width);
+        height = checked((int)image.Height);
+        return ToRgba(image, width, height);
+    }
+
+    private static byte[] ToRgba(StbImage8 image, int width, int height)
+    {
+        using var profile = CpuProfiler.Scope("Asset.Texture.CopyOrConvertRGBA");
+        int pixels = RgbaByteCount(width, height) / 4;
+        int channels = (int)image.Channels;
+        return channels switch
+        {
+            4 => MemoryMarshal.AsBytes(image.AsSpan<global::Brutal.Numerics.byte4>()).ToArray(),
+            3 => ExpandToRgba(MemoryMarshal.AsBytes(image.AsSpan<global::Brutal.Numerics.byte3>()), pixels, 3),
+            _ => throw new NotSupportedException(
+                $"Картинка с {channels} каналами пока не поддерживается. Сохрани её как PNG RGBA (32 бита)."),
+        };
     }
 
     private static Texture FromStbImage(StbImage8 image, bool pixelArt)
     {
-        int width = (int)image.Width;
-        int height = (int)image.Height;
-        int channels = (int)image.Channels;
-
-        // AsSpan<T> в BRUTAL принимает только векторные типы (byte3, byte4), поэтому
-        // читаем пиксели как векторы и переводим в байты через MemoryMarshal.AsBytes.
-        byte[] rgba = channels switch
+        int width = checked((int)image.Width);
+        int height = checked((int)image.Height);
+        if (image.Channels == 4)
         {
-            4 => MemoryMarshal.AsBytes(image.AsSpan<global::Brutal.Numerics.byte4>()).ToArray(),
-            3 => ExpandToRgba(MemoryMarshal.AsBytes(image.AsSpan<global::Brutal.Numerics.byte3>()), width * height, 3),
-            _ => throw new NotSupportedException(
-                $"Картинка с {channels} каналами пока не поддерживается. Сохрани её как PNG RGBA (32 бита)."),
-        };
-
-        return FromPixels(rgba, width, height, pixelArt);
+            _ = RgbaByteCount(width, height);
+            // Синхронная загрузка успевает прочитать пиксели до освобождения буфера STB.
+            return FromPixels(MemoryMarshal.AsBytes(image.AsSpan<global::Brutal.Numerics.byte4>()),
+                width, height, pixelArt);
+        }
+        return FromPixels(ToRgba(image, width, height), width, height, pixelArt);
     }
 
     /// <summary>Создать текстуру из массива RGBA (width * height * 4 байт, строки сверху вниз).</summary>
     public static Texture FromPixels(ReadOnlySpan<byte> rgba, int width, int height, bool pixelArt = false)
     {
-        if (width <= 0 || height <= 0)
-            throw new ArgumentOutOfRangeException(nameof(width), "Размер текстуры должен быть больше нуля.");
-        if (rgba.Length < width * height * 4)
+        int bytes = RgbaByteCount(width, height);
+        if (rgba.Length < bytes)
             throw new ArgumentException("Нужно width * height * 4 байт (RGBA).", nameof(rgba));
 
+        // Время передачи в драйвер на CPU, не длительность работы GPU.
+        using var profile = CpuProfiler.Scope("Asset.Texture.GLUpload");
+        ValidateGpuSize(width, height);
         var texture = new Texture(width, height);
-        texture.Upload(rgba, pixelArt);
+        try { texture.Upload(rgba[..bytes], pixelArt); }
+        catch
+        {
+            if (texture._handle[0].Id != 0)
+                OpenGl.DeleteTextures(texture._handle);
+            throw;
+        }
+        Interlocked.Add(ref LiveBytes, bytes);
         return texture;
+    }
+
+    // Сначала проверяем в безопасном managed коде, до выделения массива и native upload.
+    internal static int RgbaByteCount(int width, int height)
+    {
+        if (width <= 0)
+            throw new ArgumentOutOfRangeException(nameof(width));
+        if (height <= 0 || (long)width * height > Array.MaxLength / 4)
+            throw new ArgumentOutOfRangeException(nameof(height), "Размер RGBA-текстуры слишком большой.");
+        return checked(width * height * 4);
+    }
+
+    private static unsafe void ValidateGpuSize(int width, int height)
+    {
+        int maximum = 0;
+        OpenGl.Native.glGetIntegerv(0x0D33, &maximum); // GL_MAX_TEXTURE_SIZE
+        if (maximum <= 0 || width > maximum || height > maximum)
+            throw new ArgumentOutOfRangeException(nameof(width), $"Размер текстуры превышает лимит GPU ({maximum}).");
     }
 
     /// <summary>Сплошной цвет. Белый 1×1 удобно растягивать в прямоугольники любого цвета.</summary>
     public static Texture CreateSolid(Color color, int width = 1, int height = 1)
     {
-        var pixels = new byte[width * height * 4];
+        var pixels = new byte[RgbaByteCount(width, height)];
         for (int i = 0; i < pixels.Length; i += 4)
             WritePixel(pixels, i, color, 1f);
         return FromPixels(pixels, width, height, pixelArt: true);
@@ -89,7 +154,7 @@ public sealed class Texture : IDisposable
     /// <summary>Круг со сглаженным краем. Рисуй его белым и тонируй цветом при отрисовке.</summary>
     public static Texture CreateCircle(int diameter, Color color)
     {
-        var pixels = new byte[diameter * diameter * 4];
+        var pixels = new byte[RgbaByteCount(diameter, diameter)];
         float radius = diameter / 2f;
         for (int y = 0; y < diameter; y++)
         {
@@ -111,8 +176,8 @@ public sealed class Texture : IDisposable
     public static Texture CreateRoundedRect(int radius)
     {
         radius = Math.Max(1, radius);
-        int size = radius * 2 + 2;
-        var pixels = new byte[size * size * 4];
+        int size = checked(radius * 2 + 2);
+        var pixels = new byte[RgbaByteCount(size, size)];
         float half = size / 2f;
         float inner = half - radius; // полуразмер прямой части
         for (int y = 0; y < size; y++)
@@ -134,7 +199,7 @@ public sealed class Texture : IDisposable
     /// <summary>Шахматная клетка: удобна как заглушка для тайлов.</summary>
     public static Texture CreateChecker(int size, int cells, Color a, Color b)
     {
-        var pixels = new byte[size * size * 4];
+        var pixels = new byte[RgbaByteCount(size, size)];
         int cell = Math.Max(1, size / Math.Max(1, cells));
         for (int y = 0; y < size; y++)
         {
@@ -147,14 +212,34 @@ public sealed class Texture : IDisposable
         return FromPixels(pixels, size, size, pixelArt: true);
     }
 
-    internal void Bind() => OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, _handle[0].Id);
+    internal void Bind()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, _handle[0].Id);
+    }
+
+    /// <summary>Номер текстуры OpenGL (редактор показывает её в ImGui).</summary>
+    internal uint GlId => _handle[0].Id;
+
+    /// <summary>Сменить сглаживание: nearest = true — чёткие пиксели (Unity: FilterMode.Point).</summary>
+    internal void SetFilter(bool nearest)
+    {
+        if (_disposed)
+            return;
+        Bind();
+        int filter = (int)(nearest ? OpenGl.GL_NEAREST : OpenGl.GL_LINEAR);
+        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_MIN_FILTER, filter);
+        OpenGl.TexParameterFloat(OpenGl.GL_TEXTURE_2D, OpenGl.GL_TEXTURE_MAG_FILTER, filter);
+    }
 
     public void Dispose()
     {
         if (_disposed)
             return;
         _disposed = true;
+        Interlocked.Add(ref LiveBytes, -4L * Width * Height);
         OpenGl.DeleteTextures(_handle);
+        _handle[0] = default;
     }
 
     private unsafe void Upload(ReadOnlySpan<byte> rgba, bool pixelArt)
@@ -190,7 +275,7 @@ public sealed class Texture : IDisposable
 
     private static byte[] ExpandToRgba(ReadOnlySpan<byte> source, int pixelCount, int channels)
     {
-        var result = new byte[pixelCount * 4];
+        var result = new byte[checked(pixelCount * 4)];
         for (int i = 0; i < pixelCount; i++)
         {
             int s = i * channels;

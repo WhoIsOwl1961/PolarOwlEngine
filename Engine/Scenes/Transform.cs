@@ -101,6 +101,15 @@ public sealed class Transform
         }
     }
 
+    /// <summary>Переставить среди детей родителя (слой Unity: порядок отрисовки интерфейса).</summary>
+    internal void SetSiblingIndex(int index)
+    {
+        var siblings = Parent?._children;
+        if (siblings is null || !siblings.Remove(this))
+            return;
+        siblings.Insert(Math.Clamp(index, 0, siblings.Count), this);
+    }
+
     internal void DetachFromParent()
     {
         Parent?._children?.Remove(this);

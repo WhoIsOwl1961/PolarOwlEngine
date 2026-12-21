@@ -56,6 +56,12 @@ public sealed class Font : IDisposable
     /// <summary>Положение и размеры одной буквы. Offset — от левого верхнего угла строки.</summary>
     public readonly record struct Glyph(RectInt Source, int OffsetX, int OffsetY, int Advance);
 
+    /// <summary>
+    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+    /// </summary>
+    public string? AssetKey { get; internal set; }
+
     public Texture Texture { get; }
 
     /// <summary>Размер, в котором шрифт запечён (пиксели).</summary>

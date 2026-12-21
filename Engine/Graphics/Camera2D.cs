@@ -14,11 +14,17 @@ public sealed class Camera2D
 
     public float Rotation { get; set; }
 
+    /// <summary>
+    /// Масштаб осей мира (по умолчанию 1, 1). Слой совместимости с Unity ставит (PPU, -PPU):
+    /// мир в единицах Unity, Y вверх, поворот против часовой стрелки.
+    /// </summary>
+    internal Vector2 AxisScale { get; set; } = Vector2.One;
+
     /// <summary>Матрица «мир → экранные пиксели».</summary>
     public Matrix3x2 GetViewMatrix(int screenWidth, int screenHeight) =>
         Matrix3x2.CreateTranslation(-Position) *
         Matrix3x2.CreateRotation(-Rotation) *
-        Matrix3x2.CreateScale(Zoom) *
+        Matrix3x2.CreateScale(Zoom * AxisScale) *
         Matrix3x2.CreateTranslation(screenWidth / 2f, screenHeight / 2f);
 
     /// <summary>Перевести точку экрана (например, курсор) в координаты мира.</summary>

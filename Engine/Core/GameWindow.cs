@@ -25,7 +25,7 @@ public sealed class GameWindow
     private readonly Dictionary<CursorShape, GlfwCursor> _cursors = new();
     private CursorShape _cursor = CursorShape.Arrow;
     private CursorShape? _uiCursor;
-    private CursorShape _applied = CursorShape.Arrow;
+    private CursorShape? _applied = CursorShape.Arrow;
     private int2 _windowedPosition;
     private int2 _windowedSize;
     private bool _vsync;
@@ -115,6 +115,21 @@ public sealed class GameWindow
     internal void SetUICursor(CursorShape? shape)
     {
         _uiCursor = shape;
+        ApplyCursor();
+    }
+
+    /// <summary>Значок окна (заголовок и панель задач) из PNG-файла.</summary>
+    public unsafe void SetIcon(string pngPath)
+    {
+        byte[] rgba = Graphics.Texture.LoadRgba(pngPath, out int width, out int height);
+        fixed (byte* pixels = rgba)
+            _window.SetIcon(1, new GlfwImage { Width = width, Height = height, Pixels = pixels }); // GLFW копирует пиксели сразу
+    }
+
+    /// <summary>Курсор мог поменять кто-то ещё (редактор) — поставить свой заново.</summary>
+    internal void RefreshCursor()
+    {
+        _applied = null;
         ApplyCursor();
     }
 
