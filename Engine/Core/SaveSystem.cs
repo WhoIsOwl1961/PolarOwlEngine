@@ -6,14 +6,14 @@ using System.Text.Json.Serialization;
 
 namespace Engine;
 
-/// <summary>
-/// Сохранения: любой свой класс → JSON-файл в папке игры (%AppData%\ИмяИгры).
-///   Saves.Save("slot1", progress);                       // записать
-///   if (Saves.TryLoad("slot1", out Progress? p)) ...     // прочитать
-///   var p = Saves.LoadOrNew&lt;Progress&gt;("slot1");          // прочитать или создать новый
-/// Сохраняются публичные свойства и поля. Запись надёжная: сначала во временный файл,
-/// прошлое сохранение остаётся копией .bak — если файл повредится, загрузится копия.
-/// </summary>
+/*
+ * Сохранения: любой свой класс → JSON-файл в папке игры (%AppData%\ИмяИгры).
+ *   Saves.Save("slot1", progress);                       // записать
+ *   if (Saves.TryLoad("slot1", out Progress? p)) ...     // прочитать
+ *   var p = Saves.LoadOrNew<Progress>("slot1");          // прочитать или создать новый
+ * Сохраняются публичные свойства и поля. Запись надёжная: сначала во временный файл,
+ * прошлое сохранение остаётся копией .bak — если файл повредится, загрузится копия.
+ */
 public sealed class SaveSystem
 {
     internal static readonly JsonSerializerOptions JsonOptions = new()
@@ -42,13 +42,13 @@ public sealed class SaveSystem
             throw new ArgumentException("Save folder must remain inside its storage root.", nameof(folderName));
     }
 
-    /// <summary>Папка с сохранениями.</summary>
+    /* Папка с сохранениями. */
     public string FolderPath { get; }
 
-    /// <summary>Путь к файлу слота.</summary>
+    /* Путь к файлу слота. */
     public string GetPath(string slot) => Path.Combine(FolderPath, SanitizeName(slot) + ".json");
 
-    /// <summary>Сохранить данные в слот (файл перезаписывается).</summary>
+    /* Сохранить данные в слот (файл перезаписывается). */
     public void Save<T>(string slot, T data)
     {
         Directory.CreateDirectory(FolderPath);
@@ -56,7 +56,7 @@ public sealed class SaveSystem
         WriteAtomic(path, JsonSerializer.Serialize(data, JsonOptions), file => TryRead<T>(file, out _, out _));
     }
 
-    /// <summary>Прочитать слот. false — слота нет или файл повреждён (и копии тоже нет).</summary>
+    /* Прочитать слот. false — слота нет или файл повреждён (и копии тоже нет). */
     public bool TryLoad<T>(string slot, [MaybeNullWhen(false)] out T data)
     {
         string path = GetPath(slot);
@@ -75,16 +75,16 @@ public sealed class SaveSystem
         }
     }
 
-    /// <summary>Прочитать слот или получить default (null для классов).</summary>
+    /* Прочитать слот или получить default (null для классов). */
     public T? Load<T>(string slot) => TryLoad(slot, out T? data) ? data : default;
 
-    /// <summary>Прочитать слот или создать новый объект (первый запуск).</summary>
+    /* Прочитать слот или создать новый объект (первый запуск). */
     public T LoadOrNew<T>(string slot) where T : new()
         => TryLoad(slot, out T? data) && data is not null ? data : new T();
 
     public bool Exists(string slot) => File.Exists(GetPath(slot)) || File.Exists(GetPath(slot) + ".bak");
 
-    /// <summary>Удалить слот вместе с резервной копией.</summary>
+    /* Удалить слот вместе с резервной копией. */
     public void Delete(string slot)
     {
         string path = GetPath(slot);
@@ -95,7 +95,7 @@ public sealed class SaveSystem
         }
     }
 
-    /// <summary>Имена всех сохранённых слотов.</summary>
+    /* Имена всех сохранённых слотов. */
     public IReadOnlyList<string> GetSlots()
     {
         if (!Directory.Exists(FolderPath))
@@ -177,11 +177,11 @@ public sealed class SaveSystem
     }
 }
 
-/// <summary>
-/// Настройки игрока «ключ → значение» (громкость, полный экран, имя) в файле preferences.cfg.
-/// Записываются на диск при выходе из игры или вызовом Save().
-///   Prefs.SetFloat("music", 0.7f);   float music = Prefs.GetFloat("music", 1f);
-/// </summary>
+/*
+ * Настройки игрока «ключ → значение» (громкость, полный экран, имя) в файле preferences.cfg.
+ * Записываются на диск при выходе из игры или вызовом Save().
+ *   Prefs.SetFloat("music", 0.7f);   float music = Prefs.GetFloat("music", 1f);
+ */
 public sealed class Preferences
 {
     private readonly string _path;
@@ -190,7 +190,7 @@ public sealed class Preferences
 
     internal Preferences(string folderPath) => _path = Path.Combine(folderPath, "preferences.cfg");
 
-    /// <summary>Есть несохранённые изменения.</summary>
+    /* Есть несохранённые изменения. */
     public bool HasChanges => _dirty;
 
     private Dictionary<string, string> Values => _values ??= ReadFile();
@@ -199,7 +199,7 @@ public sealed class Preferences
 
     public void DeleteKey(string key) => _dirty |= Values.Remove(key);
 
-    /// <summary>Удалить все ключи (Unity: PlayerPrefs.DeleteAll).</summary>
+    /* Удалить все ключи (Unity: PlayerPrefs.DeleteAll). */
     internal void Clear()
     {
         if (Values.Count == 0)
@@ -232,7 +232,7 @@ public sealed class Preferences
 
     public void SetBool(string key, bool value) => Set(key, value ? "true" : "false");
 
-    /// <summary>Записать на диск сейчас (иначе — автоматически при выходе).</summary>
+    /* Записать на диск сейчас (иначе — автоматически при выходе). */
     public void Save()
     {
         if (_values is null)
@@ -280,7 +280,7 @@ public sealed class Preferences
     }
 }
 
-/// <summary>Vector2 в JSON — как [x, y].</summary>
+/* Vector2 в JSON — как [x, y]. */
 internal sealed class Vector2JsonConverter : JsonConverter<Vector2>
 {
     public override Vector2 Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

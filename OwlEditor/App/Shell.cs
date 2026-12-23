@@ -2,10 +2,10 @@ using System.Diagnostics;
 
 namespace OwlEditor;
 
-/// <summary>Действия с Windows: открыть папку в Проводнике, файл в связанной программе.</summary>
+/* Действия с Windows: открыть папку в Проводнике, файл в связанной программе. */
 internal static class Shell
 {
-    /// <summary>Открыть файл или папку так, как это сделал бы двойной клик в Проводнике.</summary>
+    /* Открыть файл или папку так, как это сделал бы двойной клик в Проводнике. */
     public static void Open(string path)
     {
         try
@@ -18,7 +18,7 @@ internal static class Shell
         }
     }
 
-    /// <summary>Показать файл (выделенным) или папку в Проводнике.</summary>
+    /* Показать файл (выделенным) или папку в Проводнике. */
     public static void Reveal(string path)
     {
         try

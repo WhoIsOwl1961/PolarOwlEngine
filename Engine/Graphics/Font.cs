@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Engine.Graphics;
 
-/// <summary>Выравнивание строк внутри блока текста.</summary>
+/* Выравнивание строк внутри блока текста. */
 public enum TextAlign
 {
     Left,
@@ -11,11 +11,11 @@ public enum TextAlign
     Right,
 }
 
-/// <summary>
-/// Шрифт: атлас с буквами (текстура) и описание, где какая буква и как её ставить.
-/// Встроенный шрифт (DejaVu Sans, латиница + кириллица): Content.DefaultFont и Content.DefaultFontLarge.
-/// Свой шрифт: запеки его скриптом Tools/bake_font.py и загрузи через Content.LoadFont("Fonts/имя.json").
-/// </summary>
+/*
+ * Шрифт: атлас с буквами (текстура) и описание, где какая буква и как её ставить.
+ * Встроенный шрифт (DejaVu Sans, латиница + кириллица): Content.DefaultFont и Content.DefaultFontLarge.
+ * Свой шрифт: запеки его скриптом Tools/bake_font.py и загрузи через Content.LoadFont("Fonts/имя.json").
+ */
 public sealed class Font : IDisposable
 {
     private const int FastTableSize = 0x500; // латиница, знаки, кириллица — без поиска в словаре
@@ -53,27 +53,27 @@ public sealed class Font : IDisposable
         _fallback = TryGetGlyph('?', out var question) ? question : new Glyph(default, 0, 0, Size / 2);
     }
 
-    /// <summary>Положение и размеры одной буквы. Offset — от левого верхнего угла строки.</summary>
+    /* Положение и размеры одной буквы. Offset — от левого верхнего угла строки. */
     public readonly record struct Glyph(RectInt Source, int OffsetX, int OffsetY, int Advance);
 
-    /// <summary>
-    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
-    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
-    /// </summary>
+    /*
+     * Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+     * По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+     */
     public string? AssetKey { get; internal set; }
 
     public Texture Texture { get; }
 
-    /// <summary>Размер, в котором шрифт запечён (пиксели).</summary>
+    /* Размер, в котором шрифт запечён (пиксели). */
     public int Size { get; }
 
-    /// <summary>Расстояние между строками (пиксели при масштабе 1).</summary>
+    /* Расстояние между строками (пиксели при масштабе 1). */
     public int LineHeight { get; }
 
-    /// <summary>Расстояние от верха строки до базовой линии букв.</summary>
+    /* Расстояние от верха строки до базовой линии букв. */
     public int Baseline { get; }
 
-    /// <summary>Загрузить шрифт из .json, созданного Tools/bake_font.py (картинка лежит рядом).</summary>
+    /* Загрузить шрифт из .json, созданного Tools/bake_font.py (картинка лежит рядом). */
     public static Font Load(string jsonPath)
     {
         if (!File.Exists(jsonPath))
@@ -85,7 +85,7 @@ public sealed class Font : IDisposable
         return new Font(texture, data, ownsTexture: true);
     }
 
-    /// <summary>Встроенный шрифт движка: 20 px или 40 px (large).</summary>
+    /* Встроенный шрифт движка: 20 px или 40 px (large). */
     internal static Font CreateDefault(bool large)
     {
         string name = large ? "DefaultFont40" : "DefaultFont20";
@@ -115,10 +115,10 @@ public sealed class Font : IDisposable
         return _other.TryGetValue(codepoint, out glyph);
     }
 
-    /// <summary>Буква или «?», если такой в шрифте нет.</summary>
+    /* Буква или «?», если такой в шрифте нет. */
     public Glyph GetGlyph(int codepoint) => TryGetGlyph(codepoint, out var glyph) ? glyph : _fallback;
 
-    /// <summary>Размер блока текста в пикселях (с учётом переносов строк \n).</summary>
+    /* Размер блока текста в пикселях (с учётом переносов строк \n). */
     public Vector2 MeasureString(string text, float scale = 1f)
     {
         float maxWidth = 0f;
@@ -141,7 +141,7 @@ public sealed class Font : IDisposable
         return new Vector2(maxWidth, lines * LineHeight) * scale;
     }
 
-    /// <summary>Ширина одной строки, начиная с позиции start (до \n или конца текста).</summary>
+    /* Ширина одной строки, начиная с позиции start (до \n или конца текста). */
     public float MeasureLine(string text, int start, float scale = 1f)
     {
         float width = 0f;

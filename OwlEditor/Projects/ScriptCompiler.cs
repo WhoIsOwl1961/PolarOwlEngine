@@ -3,11 +3,11 @@ using System.Runtime.Loader;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Скрипты проекта: сборка (dotnet build) и подгрузка готовой .dll в редактор.
-/// Каждая новая версия грузится в свой выгружаемый контекст, поэтому скрипты можно менять
-/// и пересобирать, не перезапуская редактор.
-/// </summary>
+/*
+ * Скрипты проекта: сборка (dotnet build) и подгрузка готовой .dll в редактор.
+ * Каждая новая версия грузится в свой выгружаемый контекст, поэтому скрипты можно менять
+ * и пересобирать, не перезапуская редактор.
+ */
 internal sealed class ScriptCompiler
 {
     private readonly string _projectDirectory;
@@ -23,22 +23,22 @@ internal sealed class ScriptCompiler
         _assemblyName = assemblyName;
     }
 
-    /// <summary>Сейчас идёт сборка.</summary>
+    /* Сейчас идёт сборка. */
     public bool IsBuilding => _build is { IsCompleted: false };
 
-    /// <summary>Подгруженная сборка со скриптами или null.</summary>
+    /* Подгруженная сборка со скриптами или null. */
     public Assembly? Assembly { get; private set; }
 
-    /// <summary>Последняя сборка была с ошибками.</summary>
+    /* Последняя сборка была с ошибками. */
     public bool HasErrors { get; private set; }
 
-    /// <summary>Хотя бы одна сборка завершилась (удачно или нет).</summary>
+    /* Хотя бы одна сборка завершилась (удачно или нет). */
     public bool FinishedOnce { get; private set; }
 
-    /// <summary>Где dotnet build оставляет .dll проекта.</summary>
+    /* Где dotnet build оставляет .dll проекта. */
     public string OutputDll => Path.Combine(_projectDirectory, "bin", "Debug", "net10.0", _assemblyName + ".dll");
 
-    /// <summary>Начать сборку в фоне. Результат — через Poll().</summary>
+    /* Начать сборку в фоне. Результат — через Poll(). */
     public void StartBuild()
     {
         if (IsBuilding)
@@ -48,10 +48,10 @@ internal sealed class ScriptCompiler
         _build = DotnetRunner.RunAsync(["build", _csproj, "-c", "Debug", "-v:minimal"], _projectDirectory, log);
     }
 
-    /// <summary>
-    /// Проверить фоновую сборку. true — сборка только что закончилась и новая .dll подгружена
-    /// (сцену пора перезагрузить, чтобы компоненты стали новыми).
-    /// </summary>
+    /*
+     * Проверить фоновую сборку. true — сборка только что закончилась и новая .dll подгружена
+     * (сцену пора перезагрузить, чтобы компоненты стали новыми).
+     */
     public bool Poll(out bool finished)
     {
         finished = false;
@@ -85,7 +85,7 @@ internal sealed class ScriptCompiler
         return Load(OutputDll);
     }
 
-    /// <summary>Сборка не удалась, а скриптов ещё нет — берём .dll от прошлой удачной сборки, если она есть.</summary>
+    /* Сборка не удалась, а скриптов ещё нет — берём .dll от прошлой удачной сборки, если она есть. */
     private bool LoadFallback()
     {
         if (Assembly is not null || !File.Exists(OutputDll))
@@ -119,7 +119,7 @@ internal sealed class ScriptCompiler
         }
     }
 
-    /// <summary>Отпустить скрипты (проект закрывается).</summary>
+    /* Отпустить скрипты (проект закрывается). */
     public void Unload()
     {
         Engine.Serialization.ComponentRegistry.SetScriptAssembly(null);
@@ -128,11 +128,11 @@ internal sealed class ScriptCompiler
         _context = null;
     }
 
-    /// <summary>
-    /// Отдельный контекст загрузки для скриптов. Движок, BRUTAL и всё, что уже загружено
-    /// в редактор, — общие (иначе Component из скриптов и Component редактора были бы разными типами).
-    /// Файлы читаются в память, поэтому .dll не блокируется и следующая сборка может её перезаписать.
-    /// </summary>
+    /*
+     * Отдельный контекст загрузки для скриптов. Движок, BRUTAL и всё, что уже загружено
+     * в редактор, — общие (иначе Component из скриптов и Component редактора были бы разными типами).
+     * Файлы читаются в память, поэтому .dll не блокируется и следующая сборка может её перезаписать.
+     */
     private sealed class ScriptLoadContext : AssemblyLoadContext
     {
         private readonly AssemblyDependencyResolver _resolver;

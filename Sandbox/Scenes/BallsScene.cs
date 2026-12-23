@@ -6,10 +6,10 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Сцена «Мячики»: создание и удаление объектов на лету. Мячики прыгают по экрану
-/// и сами удаляются через несколько секунд (компонент Lifetime).
-/// </summary>
+/*
+ * Сцена «Мячики»: создание и удаление объектов на лету. Мячики прыгают по экрану
+ * и сами удаляются через несколько секунд (компонент Lifetime).
+ */
 public sealed class BallsScene : Scene
 {
     private const string BallTag = "Ball";

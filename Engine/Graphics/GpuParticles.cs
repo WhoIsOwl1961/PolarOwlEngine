@@ -4,8 +4,8 @@ using static Brutal.OpenGlApi.OpenGl.Native;
 
 namespace Engine.Graphics;
 
-/// <summary>Looping ballistic sprites. Velocities and acceleration are in world units per tick.
-/// Create and dispose with a current GL context. Draw via SpriteBatch.DrawParticles.</summary>
+/* Looping ballistic sprites. Velocities and acceleration are in world units per tick.
+ * Create and dispose with a current GL context. Draw via SpriteBatch.DrawParticles. */
 public sealed unsafe class GpuParticles : IDisposable
 {
     private readonly GlVertexArray array;

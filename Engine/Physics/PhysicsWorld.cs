@@ -10,18 +10,18 @@ using Engine.Scenes;
 
 namespace Engine.Physics;
 
-/// <summary>
-/// Физический мир сцены (Box2D): Scene.Physics. Создаётся сам при первом Rigidbody или коллайдере.
-/// Шаг физики — после FixedUpdate компонентов, 60 раз в секунду (GameConfig.FixedStep).
-/// Всё в пикселях: внутри Box2D считает в метрах, 1 м = PixelsPerMeter пикселей.
-/// Ось Y направлена вниз, поэтому гравитация по умолчанию (0, 980) — вниз.
-/// </summary>
+/*
+ * Физический мир сцены (Box2D): Scene.Physics. Создаётся сам при первом Rigidbody или коллайдере.
+ * Шаг физики — после FixedUpdate компонентов, 60 раз в секунду (GameConfig.FixedStep).
+ * Всё в пикселях: внутри Box2D считает в метрах, 1 м = PixelsPerMeter пикселей.
+ * Ось Y направлена вниз, поэтому гравитация по умолчанию (0, 980) — вниз.
+ */
 public sealed class PhysicsWorld : IDisposable
 {
-    /// <summary>Пикселей в одном метре Box2D. Объекты лучше делать от 10 до 1000 пикселей.</summary>
+    /* Пикселей в одном метре Box2D. Объекты лучше делать от 10 до 1000 пикселей. */
     public const float PixelsPerMeter = 100f;
 
-    /// <summary>Маска «со всеми слоями».</summary>
+    /* Маска «со всеми слоями». */
     public const ulong AllLayers = ulong.MaxValue;
 
     // Колбэк запросов «что в этой области» — один на все миры, чтобы сборщик мусора его не убрал.
@@ -48,7 +48,7 @@ public sealed class PhysicsWorld : IDisposable
         _world = Box2D.CreateWorld(in def);
     }
 
-    /// <summary>Гравитация в пикселях в секунду². (0, 980) — как на Земле при 100 px = 1 м.</summary>
+    /* Гравитация в пикселях в секунду². (0, 980) — как на Земле при 100 px = 1 м. */
     public Vector2 Gravity
     {
         get => _gravity;
@@ -60,25 +60,25 @@ public sealed class PhysicsWorld : IDisposable
         }
     }
 
-    /// <summary>Подшагов за шаг: больше — точнее стопки ящиков, но медленнее. По умолчанию 4.</summary>
+    /* Подшагов за шаг: больше — точнее стопки ящиков, но медленнее. По умолчанию 4. */
     public int SubSteps { get; set; } = 4;
 
-    /// <summary>Рисовать формы коллайдеров поверх мира (зелёные — тела, синие — стены, розовые — триггеры).</summary>
+    /* Рисовать формы коллайдеров поверх мира (зелёные — тела, синие — стены, розовые — триггеры). */
     public bool DebugDraw { get; set; }
 
-    /// <summary>Сколько тел с Rigidbody.</summary>
+    /* Сколько тел с Rigidbody. */
     public int BodyCount => _bodies.Count - _freeIds.Count;
 
-    /// <summary>Сколько коллайдеров.</summary>
+    /* Сколько коллайдеров. */
     public int ColliderCount => _colliders.Count;
 
-    /// <summary>Сколько тел сейчас «не спят» (считаются).</summary>
+    /* Сколько тел сейчас «не спят» (считаются). */
     public int AwakeBodyCount => _disposed ? 0 : _world.GetAwakeBodyCount();
 
-    /// <summary>Время последнего шага физики в миллисекундах.</summary>
+    /* Время последнего шага физики в миллисекундах. */
     public float StepMs { get; private set; }
 
-    /// <summary>Маска «все слои, кроме перечисленных».</summary>
+    /* Маска «все слои, кроме перечисленных». */
     public static ulong AllLayersExcept(params ReadOnlySpan<int> layers)
     {
         ulong mask = ulong.MaxValue;
@@ -87,7 +87,7 @@ public sealed class PhysicsWorld : IDisposable
         return mask;
     }
 
-    /// <summary>Маска из перечисленных слоёв.</summary>
+    /* Маска из перечисленных слоёв. */
     public static ulong Layers(params ReadOnlySpan<int> layers)
     {
         ulong mask = 0;
@@ -98,7 +98,7 @@ public sealed class PhysicsWorld : IDisposable
 
     // ---------- Запросы ----------
 
-    /// <summary>Луч из from в to: первое, во что он попал. mask — с какими слоями проверять.</summary>
+    /* Луч из from в to: первое, во что он попал. mask — с какими слоями проверять. */
     public bool Raycast(Vector2 from, Vector2 to, out RaycastHit hit, ulong mask = AllLayers)
     {
         hit = default;
@@ -116,7 +116,7 @@ public sealed class PhysicsWorld : IDisposable
         return true;
     }
 
-    /// <summary>Луч из точки в направлении на заданное расстояние.</summary>
+    /* Луч из точки в направлении на заданное расстояние. */
     public bool Raycast(Vector2 origin, Vector2 direction, float distance, out RaycastHit hit, ulong mask = AllLayers)
     {
         hit = default;
@@ -125,7 +125,7 @@ public sealed class PhysicsWorld : IDisposable
         return Raycast(origin, origin + Vector2.Normalize(direction) * distance, out hit, mask);
     }
 
-    /// <summary>Коллайдеры, в которых лежит точка. Возвращает их число (results очищается).</summary>
+    /* Коллайдеры, в которых лежит точка. Возвращает их число (results очищается). */
     public int OverlapPoint(Vector2 point, List<Collider> results, ulong mask = AllLayers)
     {
         results.Clear();
@@ -139,7 +139,7 @@ public sealed class PhysicsWorld : IDisposable
         return results.Count;
     }
 
-    /// <summary>Коллайдеры, задевающие круг. Возвращает их число (results очищается).</summary>
+    /* Коллайдеры, задевающие круг. Возвращает их число (results очищается). */
     public int OverlapCircle(Vector2 center, float radius, List<Collider> results, ulong mask = AllLayers)
     {
         results.Clear();
@@ -159,7 +159,7 @@ public sealed class PhysicsWorld : IDisposable
         return results.Count;
     }
 
-    /// <summary>Коллайдеры, чьи габариты задевают прямоугольник (быстрая грубая проверка).</summary>
+    /* Коллайдеры, чьи габариты задевают прямоугольник (быстрая грубая проверка). */
     public int OverlapArea(RectF area, List<Collider> results, ulong mask = AllLayers)
     {
         results.Clear();
@@ -437,7 +437,7 @@ public sealed class PhysicsWorld : IDisposable
         CpuProfiler.RecordPhysicsStep(end - start);
     }
 
-    /// <summary>Плавность: Transform тел — между прошлым и текущим шагом физики (alpha 0..1).</summary>
+    /* Плавность: Transform тел — между прошлым и текущим шагом физики (alpha 0..1). */
     internal void Interpolate(float alpha)
     {
         if (_disposed)

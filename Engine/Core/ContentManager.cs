@@ -4,11 +4,11 @@ using Engine.Serialization;
 
 namespace Engine;
 
-/// <summary>
-/// Менеджер ресурсов: загружает текстуры, шрифты и атласы из папки Assets и кэширует их.
-/// Повторная загрузка того же файла ничего не стоит — вернётся уже загруженный объект.
-/// Всё загруженное освобождается автоматически при закрытии игры.
-/// </summary>
+/*
+ * Менеджер ресурсов: загружает текстуры, шрифты и атласы из папки Assets и кэширует их.
+ * Повторная загрузка того же файла ничего не стоит — вернётся уже загруженный объект.
+ * Всё загруженное освобождается автоматически при закрытии игры.
+ */
 public sealed class ContentManager : IDisposable
 {
     private readonly Dictionary<string, object> _items = new(StringComparer.OrdinalIgnoreCase);
@@ -16,46 +16,46 @@ public sealed class ContentManager : IDisposable
     private Font? _defaultFontLarge;
     private readonly Dictionary<int, Texture> _roundedRects = new();
 
-    /// <summary>Папка с ресурсами рядом с .exe. По умолчанию Assets.</summary>
+    /* Папка с ресурсами рядом с .exe. По умолчанию Assets. */
     public string RootDirectory { get; set; } = "Assets";
 
-    /// <summary>Встроенный шрифт движка, 20 px (латиница и кириллица).</summary>
+    /* Встроенный шрифт движка, 20 px (латиница и кириллица). */
     public Font DefaultFont => _defaultFont ??= WithKey(Font.CreateDefault(large: false), BuiltinFont20);
 
-    /// <summary>Встроенный шрифт движка, 40 px — для заголовков.</summary>
+    /* Встроенный шрифт движка, 40 px — для заголовков. */
     public Font DefaultFontLarge => _defaultFontLarge ??= WithKey(Font.CreateDefault(large: true), BuiltinFont40);
 
-    /// <summary>Сколько ресурсов сейчас загружено.</summary>
+    /* Сколько ресурсов сейчас загружено. */
     public int Count => _items.Count;
 
-    /// <summary>Полный путь к файлу ресурса: Content.GetPath("player.png") → ...\Assets\player.png.</summary>
+    /* Полный путь к файлу ресурса: Content.GetPath("player.png") → ...\Assets\player.png. */
     public string GetPath(string relativePath) =>
         Path.Combine(AppContext.BaseDirectory, RootDirectory, relativePath);
 
-    /// <summary>Текстура из файла. pixelArt = true — чёткие пиксели без сглаживания.</summary>
+    /* Текстура из файла. pixelArt = true — чёткие пиксели без сглаживания. */
     public Texture LoadTexture(string relativePath, bool pixelArt = false) =>
         GetOrCreate($"texture|{relativePath}|{pixelArt}", () => Texture.Load(GetPath(relativePath), pixelArt));
 
-    /// <summary>Шрифт из .json, созданного Tools/bake_font.py.</summary>
+    /* Шрифт из .json, созданного Tools/bake_font.py. */
     public Font LoadFont(string relativePath) =>
         GetOrCreate($"font|{relativePath}", () => Font.Load(GetPath(relativePath)));
 
-    /// <summary>Атлас: текстура, нарезанная сеткой кадров одинакового размера.</summary>
+    /* Атлас: текстура, нарезанная сеткой кадров одинакового размера. */
     public SpriteSheet LoadSpriteSheet(string relativePath, int frameWidth, int frameHeight, bool pixelArt = true) =>
         GetOrCreate($"sheet|{relativePath}|{frameWidth}x{frameHeight}|{pixelArt}",
             () => SpriteSheet.FromGrid(LoadTexture(relativePath, pixelArt), frameWidth, frameHeight));
 
-    /// <summary>Звук из WAV-файла (Assets/...): Content.LoadSound("Sounds/jump.wav").</summary>
+    /* Звук из WAV-файла (Assets/...): Content.LoadSound("Sounds/jump.wav"). */
     public SoundEffect LoadSound(string relativePath) =>
         GetOrCreate($"sound|{relativePath}", () => SoundEffect.Load(
             Audio ?? throw new InvalidOperationException("Звук доступен только внутри игры."), GetPath(relativePath)));
 
     internal AudioSystem? Audio { get; set; }
 
-    /// <summary>
-    /// Любой ресурс по ключу: создаётся один раз, дальше берётся из кэша.
-    /// Например, сгенерированная текстура: Content.GetOrCreate("circle", () => Texture.CreateCircle(32, Color.White)).
-    /// </summary>
+    /*
+     * Любой ресурс по ключу: создаётся один раз, дальше берётся из кэша.
+     * Например, сгенерированная текстура: Content.GetOrCreate("circle", () => Texture.CreateCircle(32, Color.White)).
+     */
     public T GetOrCreate<T>(string key, Func<T> create) where T : class
     {
         if (_items.TryGetValue(key, out var existing))
@@ -98,10 +98,10 @@ public sealed class ContentManager : IDisposable
     private const string BuiltinWhite = "builtin|white";
     private const string BuiltinCircle = "builtin|circle";
 
-    /// <summary>Белый квадрат 32×32 — заготовка для прямоугольников (тонируй через Color, размер — Scale).</summary>
+    /* Белый квадрат 32×32 — заготовка для прямоугольников (тонируй через Color, размер — Scale). */
     public Texture WhiteTexture => GetOrCreate(BuiltinWhite, () => Texture.CreateSolid(Color.White, 32, 32));
 
-    /// <summary>Белый круг 64×64 — заготовка для мячей и частиц.</summary>
+    /* Белый круг 64×64 — заготовка для мячей и частиц. */
     public Texture CircleTexture => GetOrCreate(BuiltinCircle, () => Texture.CreateCircle(64, Color.White));
 
     private static Font WithKey(Font font, string key)
@@ -110,17 +110,17 @@ public sealed class ContentManager : IDisposable
         return font;
     }
 
-    /// <summary>Префаб — заготовка объекта в JSON (Assets/...): Content.LoadPrefab("Prefabs/box.prefab").</summary>
+    /* Префаб — заготовка объекта в JSON (Assets/...): Content.LoadPrefab("Prefabs/box.prefab"). */
     public Prefab LoadPrefab(string relativePath) =>
         GetOrCreate($"prefab|{relativePath}", () => Prefab.Load(GetPath(relativePath)));
 
-    /// <summary>Полный путь к папке Assets рядом с игрой.</summary>
+    /* Полный путь к папке Assets рядом с игрой. */
     public string AssetsDirectory => Path.Combine(AppContext.BaseDirectory, RootDirectory);
 
-    /// <summary>
-    /// Папка Assets самого проекта (исходники), если игра запущена из Visual Studio: bin\Debug\... → вверх до .csproj.
-    /// Редактор сохраняет сцены и туда, иначе они пропали бы при следующей сборке. null — проект не найден.
-    /// </summary>
+    /*
+     * Папка Assets самого проекта (исходники), если игра запущена из Visual Studio: bin\Debug\... → вверх до .csproj.
+     * Редактор сохраняет сцены и туда, иначе они пропали бы при следующей сборке. null — проект не найден.
+     */
     public string? FindProjectAssetsDirectory()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -135,7 +135,7 @@ public sealed class ContentManager : IDisposable
         return null;
     }
 
-    /// <summary>Все загруженные ресурсы нужного типа (для списков в редакторе).</summary>
+    /* Все загруженные ресурсы нужного типа (для списков в редакторе). */
     public IEnumerable<T> GetLoaded<T>() where T : class
     {
         if (typeof(T) == typeof(Font))
@@ -150,10 +150,10 @@ public sealed class ContentManager : IDisposable
         }
     }
 
-    /// <summary>
-    /// Ресурс по ключу (AssetKey) — так загрузчик сцен находит текстуры, шрифты, атласы и звуки.
-    /// Ресурсы, созданные кодом (GetOrCreate со своим ключом), находятся, только если уже созданы.
-    /// </summary>
+    /*
+     * Ресурс по ключу (AssetKey) — так загрузчик сцен находит текстуры, шрифты, атласы и звуки.
+     * Ресурсы, созданные кодом (GetOrCreate со своим ключом), находятся, только если уже созданы.
+     */
     public object? ResolveAsset(string key)
     {
         using var profile = CpuProfiler.Scope("Asset.Resolve");
@@ -198,7 +198,7 @@ public sealed class ContentManager : IDisposable
         return null;
     }
 
-    /// <summary>Белый скруглённый прямоугольник для интерфейса (кэш по радиусу).</summary>
+    /* Белый скруглённый прямоугольник для интерфейса (кэш по радиусу). */
     internal Texture GetRoundedRect(int radius)
     {
         if (!_roundedRects.TryGetValue(radius, out var texture))
@@ -209,7 +209,7 @@ public sealed class ContentManager : IDisposable
         return texture;
     }
 
-    /// <summary>Освободить все загруженные ресурсы.</summary>
+    /* Освободить все загруженные ресурсы. */
     public void Unload()
     {
         var resources = _items.Values.OfType<IDisposable>()

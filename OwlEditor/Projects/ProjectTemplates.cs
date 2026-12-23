@@ -3,7 +3,7 @@ using Engine.Serialization;
 
 namespace OwlEditor;
 
-/// <summary>Шаблон нового проекта: стартовая сцена и скрипты.</summary>
+/* Шаблон нового проекта: стартовая сцена и скрипты. */
 internal sealed class ProjectTemplate
 {
     public required string Id { get; init; }
@@ -12,14 +12,14 @@ internal sealed class ProjectTemplate
 
     public required string Description { get; init; }
 
-    /// <summary>Стартовая сцена (JSON). Аргументы: пространство имён скриптов.</summary>
+    /* Стартовая сцена (JSON). Аргументы: пространство имён скриптов. */
     public required Func<string, JsonObject> Scene { get; init; }
 
-    /// <summary>Скрипты: имя файла → текст. Аргумент: пространство имён.</summary>
+    /* Скрипты: имя файла → текст. Аргумент: пространство имён. */
     public required Func<string, IReadOnlyDictionary<string, string>> Scripts { get; init; }
 }
 
-/// <summary>Шаблон нового проекта (режим вида меняется в редакторе).</summary>
+/* Шаблон нового проекта (режим вида меняется в редакторе). */
 internal static class ProjectTemplates
 {
     public static IReadOnlyList<ProjectTemplate> All { get; } =
@@ -86,14 +86,14 @@ internal static class ProjectTemplates
 
         namespace {{ns}};
 
-        /// <summary>
-        /// Пример скрипта: крутит объект. Повесь его на любой объект в редакторе
-        /// (Инспектор → «Добавить компонент» → Rotator) и нажми «Играть».
-        /// Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
-        /// </summary>
+        /*
+         * Пример скрипта: крутит объект. Повесь его на любой объект в редакторе
+         * (Инспектор → «Добавить компонент» → Rotator) и нажми «Играть».
+         * Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
+         */
         public sealed class Rotator : Component
         {
-            /// <summary>Скорость вращения, градусов в секунду.</summary>
+            /* Скорость вращения, градусов в секунду. */
             public float DegreesPerSecond { get; set; } = 90f;
 
             protected override void Update(float dt)

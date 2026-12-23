@@ -2,16 +2,16 @@ using System;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Случайные числа как в Unity. Range(float, float) — включая max; Range(int, int) — max не включается.
-/// В проектах с System в using пиши UnityEngine.Random или включи OwlUnityCompat (там есть псевдоним Random).
-/// </summary>
+/*
+ * Случайные числа как в Unity. Range(float, float) — включая max; Range(int, int) — max не включается.
+ * В проектах с System в using пиши UnityEngine.Random или включи OwlUnityCompat (там есть псевдоним Random).
+ */
 public static class Random
 {
     private static System.Random s_random = new();
     private static int s_seed = Environment.TickCount;
 
-    /// <summary>Задать зерно: одна и та же последовательность при каждом запуске.</summary>
+    /* Задать зерно: одна и та же последовательность при каждом запуске. */
     public static void InitState(int seed)
     {
         s_seed = seed;
@@ -24,14 +24,14 @@ public static class Random
         set => InitState(value);
     }
 
-    /// <summary>Случайное число от 0 до 1 включительно.</summary>
+    /* Случайное число от 0 до 1 включительно. */
     public static float value => (float)(s_random.Next(0, 16777217) / 16777216.0);
 
-    /// <summary>От min до max включительно.</summary>
+    /* От min до max включительно. */
     public static float Range(float minInclusive, float maxInclusive) =>
         minInclusive + (maxInclusive - minInclusive) * value;
 
-    /// <summary>От min (включая) до max (не включая). Если min == max — вернётся min.</summary>
+    /* От min (включая) до max (не включая). Если min == max — вернётся min. */
     public static int Range(int minInclusive, int maxExclusive)
     {
         if (minInclusive == maxExclusive)
@@ -41,7 +41,7 @@ public static class Random
         return s_random.Next(minInclusive, maxExclusive);
     }
 
-    /// <summary>Случайная точка внутри круга радиуса 1.</summary>
+    /* Случайная точка внутри круга радиуса 1. */
     public static Vector2 insideUnitCircle
     {
         get
@@ -52,7 +52,7 @@ public static class Random
         }
     }
 
-    /// <summary>Случайная точка на сфере радиуса 1.</summary>
+    /* Случайная точка на сфере радиуса 1. */
     public static Vector3 onUnitSphere
     {
         get

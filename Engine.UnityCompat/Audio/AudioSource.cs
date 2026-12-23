@@ -3,10 +3,10 @@ using Engine.Audio;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Источник звука как в Unity: clip, volume, pitch, loop, Play/Stop/Pause, PlayOneShot.
-/// Звук в 2D: без затухания по расстоянию. Громкость SFX игры (Game.Audio.SfxVolume) тоже учитывается.
-/// </summary>
+/*
+ * Источник звука как в Unity: clip, volume, pitch, loop, Play/Stop/Pause, PlayOneShot.
+ * Звук в 2D: без затухания по расстоянию. Громкость SFX игры (Game.Audio.SfxVolume) тоже учитывается.
+ */
 public sealed class AudioSource : Behaviour
 {
     [NonSerialized] private SoundInstance _instance;
@@ -19,7 +19,7 @@ public sealed class AudioSource : Behaviour
 
     public AudioClip clip { get; set; }
 
-    /// <summary>Громкость 0..1.</summary>
+    /* Громкость 0..1. */
     public float volume
     {
         get => _volume;
@@ -30,7 +30,7 @@ public sealed class AudioSource : Behaviour
         }
     }
 
-    /// <summary>Высота (скорость): 1 — как есть, 2 — на октаву выше.</summary>
+    /* Высота (скорость): 1 — как есть, 2 — на октаву выше. */
     public float pitch
     {
         get => _pitch;
@@ -41,7 +41,7 @@ public sealed class AudioSource : Behaviour
         }
     }
 
-    /// <summary>Панорама -1 (лево) … 1 (право).</summary>
+    /* Панорама -1 (лево) … 1 (право). */
     public float panStereo
     {
         get => _panStereo;
@@ -72,7 +72,7 @@ public sealed class AudioSource : Behaviour
         }
     }
 
-    /// <summary>Играть clip сам при старте (как в Unity: включено по умолчанию).</summary>
+    /* Играть clip сам при старте (как в Unity: включено по умолчанию). */
     public bool playOnAwake { get; set; } = true;
 
     public float spatialBlend { get; set; }
@@ -89,7 +89,7 @@ public sealed class AudioSource : Behaviour
             Play();
     }
 
-    /// <summary>Играть clip с начала.</summary>
+    /* Играть clip с начала. */
     public void Play()
     {
         var audio = Audio;
@@ -124,7 +124,7 @@ public sealed class AudioSource : Behaviour
             _instance.Play();
     }
 
-    /// <summary>Сыграть звук поверх (не прерывая clip). volumeScale умножается на volume.</summary>
+    /* Сыграть звук поверх (не прерывая clip). volumeScale умножается на volume. */
     public void PlayOneShot(AudioClip clip, float volumeScale = 1f)
     {
         var audio = Audio;
@@ -135,7 +135,7 @@ public sealed class AudioSource : Behaviour
             audio.Play(sound, _volume * volumeScale, _pitch, _panStereo);
     }
 
-    /// <summary>Сыграть звук без источника.</summary>
+    /* Сыграть звук без источника. */
     public static void PlayClipAtPoint(AudioClip clip, Vector3 position, float volume = 1f)
     {
         var audio = UnityRuntime.Game?.Audio;

@@ -3,22 +3,22 @@ using Engine.Graphics;
 
 namespace Engine.UI;
 
-/// <summary>
-/// Панель: фон со скруглёнными углами и контейнер для других элементов.
-/// Дети раскладываются внутри с отступом Padding по своим Anchor/Pivot/Position.
-/// </summary>
+/*
+ * Панель: фон со скруглёнными углами и контейнер для других элементов.
+ * Дети раскладываются внутри с отступом Padding по своим Anchor/Pivot/Position.
+ */
 public class Panel : UIElement
 {
-    /// <summary>Цвет фона (null — Theme.Panel).</summary>
+    /* Цвет фона (null — Theme.Panel). */
     public Color? Background { get; set; }
 
-    /// <summary>Рисовать фон. Панель без фона не перехватывает мышь.</summary>
+    /* Рисовать фон. Панель без фона не перехватывает мышь. */
     public bool ShowBackground { get; set; } = true;
 
-    /// <summary>Скругление углов (null — из темы, 0 — прямые углы).</summary>
+    /* Скругление углов (null — из темы, 0 — прямые углы). */
     public float? CornerRadius { get; set; }
 
-    /// <summary>Внутренний отступ от краёв до детей.</summary>
+    /* Внутренний отступ от краёв до детей. */
     public float Padding { get; set; }
 
     protected override bool IsHitTestVisible => BlocksMouse && ShowBackground;
@@ -48,29 +48,29 @@ public class Panel : UIElement
     }
 }
 
-/// <summary>Направление раскладки StackPanel.</summary>
+/* Направление раскладки StackPanel. */
 public enum Orientation
 {
     Vertical,
     Horizontal,
 }
 
-/// <summary>Выравнивание детей поперёк направления StackPanel.</summary>
+/* Выравнивание детей поперёк направления StackPanel. */
 public enum UIAlign
 {
     Start,
     Center,
     End,
 
-    /// <summary>Растянуть на всю ширину (или высоту) панели.</summary>
+    /* Растянуть на всю ширину (или высоту) панели. */
     Stretch,
 }
 
-/// <summary>
-/// Панель, которая ставит детей друг за другом: сверху вниз (Vertical) или слева направо (Horizontal).
-/// Размер по умолчанию — по содержимому. Готовая основа для меню и списков настроек.
-/// Фон по умолчанию выключен — для окна меню поставь ShowBackground = true и Padding.
-/// </summary>
+/*
+ * Панель, которая ставит детей друг за другом: сверху вниз (Vertical) или слева направо (Horizontal).
+ * Размер по умолчанию — по содержимому. Готовая основа для меню и списков настроек.
+ * Фон по умолчанию выключен — для окна меню поставь ShowBackground = true и Padding.
+ */
 public class StackPanel : Panel
 {
     public StackPanel()
@@ -80,10 +80,10 @@ public class StackPanel : Panel
 
     public Orientation Orientation { get; set; } = Orientation.Vertical;
 
-    /// <summary>Промежуток между детьми.</summary>
+    /* Промежуток между детьми. */
     public float Spacing { get; set; } = 8f;
 
-    /// <summary>Выравнивание детей поперёк направления.</summary>
+    /* Выравнивание детей поперёк направления. */
     public UIAlign ChildAlignment { get; set; } = UIAlign.Stretch;
 
     protected override Vector2 MeasureContent()

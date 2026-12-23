@@ -331,7 +331,7 @@ internal sealed partial class Workspace
         return text[..1] + "…";
     }
 
-    /// <summary>Двойной клик: папка — войти, сцена — открыть, префаб и картинка — на сцену, остальное — в Windows.</summary>
+    /* Двойной клик: папка — войти, сцена — открыть, префаб и картинка — на сцену, остальное — в Windows. */
     private void OpenAsset(string path, bool isFolder, string extension)
     {
         if (isFolder)
@@ -362,7 +362,7 @@ internal sealed partial class Workspace
         RefreshBrowser();
     }
 
-    /// <summary>Перечитать папку в следующем кадре.</summary>
+    /* Перечитать папку в следующем кадре. */
     private void RefreshBrowser()
     {
         _browserDirectories.Invalidate();
@@ -379,7 +379,7 @@ internal sealed partial class Workspace
         _browserSelected = null;
         return _browserDirectories.Get(_browserFolder);
     }
-    /// <summary>Все файлы в Assets (пути внутри Assets через /). Перечитываются раз в 2 секунды.</summary>
+    /* Все файлы в Assets (пути внутри Assets через /). Перечитываются раз в 2 секунды. */
     private string[] GetAllAssetFiles()
     {
         if (_time - _allAssetsAt < 2.0)
@@ -430,11 +430,11 @@ internal sealed partial class Workspace
 
     // ---------- Пути ----------
 
-    /// <summary>Полный путь → путь внутри Assets (через /), как его понимает Content.</summary>
+    /* Полный путь → путь внутри Assets (через /), как его понимает Content. */
     private string ToAssetPath(string fullPath) =>
         Path.GetRelativePath(AssetsDir, fullPath).Replace('\\', '/');
 
-    /// <summary>Папка → путь внутри Assets (для новых сцен). Вне Assets — корень.</summary>
+    /* Папка → путь внутри Assets (для новых сцен). Вне Assets — корень. */
     private string ToAssetFolder(string folder)
     {
         if (!IsInside(folder, AssetsDir))
@@ -464,7 +464,7 @@ internal sealed partial class Workspace
 
     // ---------- Импорт и действия с файлами ----------
 
-    /// <summary>Файлы из Проводника — копируются в открытую папку окна «Проект».</summary>
+    /* Файлы из Проводника — копируются в открытую папку окна «Проект». */
     public void ImportFiles(string[] paths)
     {
         string target = Directory.Exists(_browserFolder) && IsInside(_browserFolder, ProjectDir) ? _browserFolder : AssetsDir;
@@ -507,7 +507,7 @@ internal sealed partial class Workspace
             CopyDirectory(folder, Path.Combine(target, Path.GetFileName(folder)));
     }
 
-    /// <summary>Свободное имя: «hero.png» занято — «hero 2.png».</summary>
+    /* Свободное имя: «hero.png» занято — «hero 2.png». */
     private static string UniquePath(string path)
     {
         if (!File.Exists(path) && !Directory.Exists(path))
@@ -597,7 +597,7 @@ internal sealed partial class Workspace
         }
     }
 
-    /// <summary>Сцены ссылаются на файлы по пути — переименование картинки «отвяжет» её от спрайтов.</summary>
+    /* Сцены ссылаются на файлы по пути — переименование картинки «отвяжет» её от спрайтов. */
     private void WarnIfReferenced(string oldPath)
     {
         if (!IsInside(oldPath, AssetsDir))

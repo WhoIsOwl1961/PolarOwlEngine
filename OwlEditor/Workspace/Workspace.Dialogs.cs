@@ -43,7 +43,7 @@ internal sealed partial class Workspace
 
     private void OpenBuildDialog() => _openBuild = true;
 
-    /// <summary>Спросить имя (новая папка, скрипт, переименование).</summary>
+    /* Спросить имя (новая папка, скрипт, переименование). */
     private void AskName(string title, string initial, Action<string> action)
     {
         _nameTitle = title;

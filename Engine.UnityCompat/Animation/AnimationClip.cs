@@ -5,13 +5,13 @@ using EngineComponent = Engine.Scenes.Component;
 
 namespace UnityEngine;
 
-/// <summary>Основа анимируемых «движений» (AnimationClip).</summary>
+/* Основа анимируемых «движений» (AnimationClip). */
 public class Motion : Object
 {
     public bool isLooping => this is AnimationClip clip && clip.wrapMode == WrapMode.Loop;
 }
 
-/// <summary>Ключ «ссылочной» кривой: в момент time свойство становится value (например, кадр спрайта).</summary>
+/* Ключ «ссылочной» кривой: в момент time свойство становится value (например, кадр спрайта). */
 [Serializable]
 public struct ObjectReferenceKeyframe
 {
@@ -19,7 +19,7 @@ public struct ObjectReferenceKeyframe
     public Object value;
 }
 
-/// <summary>Событие клипа: в момент time у объекта вызывается метод functionName (как SendMessage).</summary>
+/* Событие клипа: в момент time у объекта вызывается метод functionName (как SendMessage). */
 [Serializable]
 public sealed class AnimationEvent
 {
@@ -39,14 +39,14 @@ public enum SendMessageOptions
     DontRequireReceiver = 1,
 }
 
-/// <summary>
-/// Анимационный клип, собранный кодом (клипы .anim из Unity не читаются):
-/// clip.SetCurve("", typeof(Transform), "localPosition.x", curve) — числовые свойства по кривым;
-/// clip.SetObjectReferenceCurve("", typeof(SpriteRenderer), "m_Sprite", кадры) или AnimationClip.FromSprites(...) — покадровая анимация;
-/// clip.AddEvent(...) — события. Поддерживаются свойства Transform (localPosition, localScale, localEulerAngles),
-/// RectTransform (anchoredPosition, sizeDelta), цвет SpriteRenderer/Image/Text (color.r/g/b/a), m_IsActive, m_Enabled,
-/// alpha у CanvasGroup и любые числовые поля/свойства своих скриптов (float, int, bool, Vector2/3, Color по компонентам).
-/// </summary>
+/*
+ * Анимационный клип, собранный кодом (клипы .anim из Unity не читаются):
+ * clip.SetCurve("", typeof(Transform), "localPosition.x", curve) — числовые свойства по кривым;
+ * clip.SetObjectReferenceCurve("", typeof(SpriteRenderer), "m_Sprite", кадры) или AnimationClip.FromSprites(...) — покадровая анимация;
+ * clip.AddEvent(...) — события. Поддерживаются свойства Transform (localPosition, localScale, localEulerAngles),
+ * RectTransform (anchoredPosition, sizeDelta), цвет SpriteRenderer/Image/Text (color.r/g/b/a), m_IsActive, m_Enabled,
+ * alpha у CanvasGroup и любые числовые поля/свойства своих скриптов (float, int, bool, Vector2/3, Color по компонентам).
+ */
 public sealed class AnimationClip : Motion
 {
     internal readonly List<CurveBinding> Curves = new();
@@ -59,7 +59,7 @@ public sealed class AnimationClip : Motion
         name = "New Animation";
     }
 
-    /// <summary>Длина в секундах (последний ключ любой кривой).</summary>
+    /* Длина в секундах (последний ключ любой кривой). */
     public float length
     {
         get
@@ -85,17 +85,17 @@ public sealed class AnimationClip : Motion
 
     public float frameRate { get; set; } = 60f;
 
-    /// <summary>Loop — по кругу, PingPong — туда-обратно, Once/Clamp — один раз.</summary>
+    /* Loop — по кругу, PingPong — туда-обратно, Once/Clamp — один раз. */
     public WrapMode wrapMode { get; set; } = WrapMode.Default;
 
-    /// <summary>Зациклен ли клип (здесь можно задать: то же, что wrapMode = Loop).</summary>
+    /* Зациклен ли клип (здесь можно задать: то же, что wrapMode = Loop). */
     public new bool isLooping
     {
         get => wrapMode is WrapMode.Loop or WrapMode.PingPong;
         set => wrapMode = value ? WrapMode.Loop : WrapMode.Once;
     }
 
-    /// <summary>Клип для компонента Animation (старая система). Здесь клипы работают и в Animation, и в Animator.</summary>
+    /* Клип для компонента Animation (старая система). Здесь клипы работают и в Animation, и в Animator. */
     public bool legacy { get; set; }
 
     public bool empty => Curves.Count == 0 && References.Count == 0;
@@ -116,10 +116,10 @@ public sealed class AnimationClip : Motion
         }
     }
 
-    /// <summary>
-    /// Анимировать свойство: relativePath — путь к ребёнку ("" — сам объект, "Arm/Hand"), type — компонент,
-    /// propertyName — свойство ("localPosition.x", "m_Color.a"...). curve = null — убрать кривую.
-    /// </summary>
+    /*
+     * Анимировать свойство: relativePath — путь к ребёнку ("" — сам объект, "Arm/Hand"), type — компонент,
+     * propertyName — свойство ("localPosition.x", "m_Color.a"...). curve = null — убрать кривую.
+     */
     public void SetCurve(string relativePath, Type type, string propertyName, AnimationCurve curve)
     {
         relativePath ??= "";
@@ -128,7 +128,7 @@ public sealed class AnimationClip : Motion
             Curves.Add(new CurveBinding(relativePath, type, propertyName, curve));
     }
 
-    /// <summary>Покадровая смена ссылки (спрайта): в момент keyframes[i].time свойство становится keyframes[i].value.</summary>
+    /* Покадровая смена ссылки (спрайта): в момент keyframes[i].time свойство становится keyframes[i].value. */
     public void SetObjectReferenceCurve(string relativePath, Type type, string propertyName, ObjectReferenceKeyframe[] keyframes)
     {
         relativePath ??= "";
@@ -156,7 +156,7 @@ public sealed class AnimationClip : Motion
         _events.Sort((a, b) => a.time.CompareTo(b.time));
     }
 
-    /// <summary>Поставить объект в позу клипа на момент time.</summary>
+    /* Поставить объект в позу клипа на момент time. */
     public void SampleAnimation(GameObject go, float time)
     {
         if (go is not null)
@@ -167,10 +167,10 @@ public sealed class AnimationClip : Motion
     {
     }
 
-    /// <summary>
-    /// Покадровая анимация спрайтов: кадр за кадром с частотой framesPerSecond.
-    /// target — SpriteRenderer (по умолчанию) или UI.Image.
-    /// </summary>
+    /*
+     * Покадровая анимация спрайтов: кадр за кадром с частотой framesPerSecond.
+     * target — SpriteRenderer (по умолчанию) или UI.Image.
+     */
     public static AnimationClip FromSprites(string name, Sprite[] frames, float framesPerSecond, bool loop = true, Type target = null)
     {
         var clip = new AnimationClip { name = name ?? "Sprites", frameRate = framesPerSecond > 0f ? framesPerSecond : 12f };
@@ -192,7 +192,7 @@ public sealed class AnimationClip : Motion
     internal sealed record ReferenceBinding(string Path, Type Type, string Property, ObjectReferenceKeyframe[] Keys, float FrameStep);
 }
 
-/// <summary>Клип, привязанный к объекту: находит детей и свойства один раз, потом только ставит значения.</summary>
+/* Клип, привязанный к объекту: находит детей и свойства один раз, потом только ставит значения. */
 internal sealed class ClipPlayer
 {
     private readonly AnimationClip _clip;
@@ -210,7 +210,7 @@ internal sealed class ClipPlayer
 
     public AnimationClip Clip => _clip;
 
-    /// <summary>Время клипа с учётом wrapMode (Loop, PingPong, Once).</summary>
+    /* Время клипа с учётом wrapMode (Loop, PingPong, Once). */
     public static float WrapTime(AnimationClip clip, float time, WrapMode fallback = WrapMode.Once)
     {
         float length = clip.length;
@@ -239,7 +239,7 @@ internal sealed class ClipPlayer
         }
     }
 
-    /// <summary>События клипа на отрезке (from, to] (from &lt; to; при зацикливании вызывающий делит отрезок сам).</summary>
+    /* События клипа на отрезке (from, to] (from < to; при зацикливании вызывающий делит отрезок сам). */
     public void FireEvents(float from, float to, AnimationState state = null)
     {
         foreach (var animationEvent in _clip.EventList)
@@ -274,7 +274,7 @@ internal sealed class ClipPlayer
         _boundReferences = _clip.References.Count;
     }
 
-    /// <summary>Вызвать метод события у скриптов объекта (с подходящим параметром).</summary>
+    /* Вызвать метод события у скриптов объекта (с подходящим параметром). */
     private static void SendEvent(GameObject target, AnimationEvent animationEvent)
     {
         if (target is null || !target.IsAlive || string.IsNullOrEmpty(animationEvent.functionName))
@@ -330,7 +330,7 @@ internal sealed class ClipPlayer
     }
 }
 
-/// <summary>Поиск анимируемых свойств по именам Unity ("m_LocalPosition.x", "color.a", "m_IsActive"...).</summary>
+/* Поиск анимируемых свойств по именам Unity ("m_LocalPosition.x", "color.a", "m_IsActive"...). */
 internal static class AnimationBindings
 {
     private static readonly Dictionary<string, string> Aliases = new(StringComparer.Ordinal)

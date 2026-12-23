@@ -217,10 +217,10 @@ internal sealed partial class Workspace
         selected.Transform.WorldPosition = target;
     }
 
-    /// <summary>
-    /// Инструмент «Крутить»: нажатие у выбранного объекта (на нём или внутри кольца) и движение по кругу
-    /// поворачивают его вокруг точки опоры. Клик по другому объекту — выбрать его. true — мышь занята поворотом.
-    /// </summary>
+    /*
+     * Инструмент «Крутить»: нажатие у выбранного объекта (на нём или внутри кольца) и движение по кругу
+     * поворачивают его вокруг точки опоры. Клик по другому объекту — выбрать его. true — мышь занята поворотом.
+     */
     private bool HandleRotateTool(Scene scene, bool hovered, Vector2 world, Vector2 gameScreen)
     {
         if (_rotating)
@@ -280,7 +280,7 @@ internal sealed partial class Workspace
         return degrees < 0f ? degrees + 360f : degrees;
     }
 
-    /// <summary>Кнопка инструмента: подсвечена, если выбрана.</summary>
+    /* Кнопка инструмента: подсвечена, если выбрана. */
     private static bool ToolButton(string label, bool selected)
     {
         if (selected)
@@ -379,7 +379,7 @@ internal sealed partial class Workspace
 
     // ---------- Ввод для игры ----------
 
-    /// <summary>Клавиша (из события окна). Игре — только когда окно «Игра» в фокусе; отпускание — всегда.</summary>
+    /* Клавиша (из события окна). Игре — только когда окно «Игра» в фокусе; отпускание — всегда. */
     public void OnKey(int key, GlfwKeyAction action)
     {
         if (_playGame is not { } game)
@@ -414,7 +414,7 @@ internal sealed partial class Workspace
             game.Mouse.OnScroll(amount);
     }
 
-    /// <summary>Позиция курсора для игры — в её координатах внутри окна «Игра».</summary>
+    /* Позиция курсора для игры — в её координатах внутри окна «Игра». */
     private void UpdateGameMouse(Game game)
     {
         if (_gameWidth > 0)
@@ -608,7 +608,7 @@ internal sealed partial class Workspace
 
     // ---------- Координаты ----------
 
-    /// <summary>Углы того, что видит камера игры (в мире).</summary>
+    /* Углы того, что видит камера игры (в мире). */
     private Vector2[] GetGameFrame(Scene scene)
     {
         var game = ActiveGame;
@@ -670,7 +670,7 @@ internal sealed partial class Workspace
         }
     }
 
-    /// <summary>Кольцо поворота и «стрелка» текущего угла.</summary>
+    /* Кольцо поворота и «стрелка» текущего угла. */
     private void DrawRotateGizmo(SpriteBatch sprites, Vector2 center, float rotation, float pixel)
     {
         float radius = RotateRingRadius * pixel;
@@ -719,7 +719,7 @@ internal sealed partial class Workspace
 
     // ---------- Выбор мышью ----------
 
-    /// <summary>Самый верхний объект под курсором: сначала интерфейс (экранные), потом мир.</summary>
+    /* Самый верхний объект под курсором: сначала интерфейс (экранные), потом мир. */
     private GameObject? Pick(Scene scene, Vector2 world, Vector2 gameScreen)
     {
         GameObject? best = null;
@@ -766,7 +766,7 @@ internal sealed partial class Workspace
         return false;
     }
 
-    /// <summary>Четыре угла объекта (с поворотом): спрайт, текст, карта, коллайдер или квадратик вокруг точки.</summary>
+    /* Четыре угла объекта (с поворотом): спрайт, текст, карта, коллайдер или квадратик вокруг точки. */
     private bool GetBounds(GameObject gameObject, out Vector2[] corners, out bool screenSpace)
     {
         var transform = gameObject.Transform;

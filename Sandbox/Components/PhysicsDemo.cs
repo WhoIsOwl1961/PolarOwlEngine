@@ -7,14 +7,14 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>Звук удара: громкость зависит от силы столкновения, панорама — от положения на экране.</summary>
+/* Звук удара: громкость зависит от силы столкновения, панорама — от положения на экране. */
 public sealed class ImpactSound : Component
 {
     // Общий ограничитель: когда падает гора ящиков, не больше нескольких звуков за раз.
     private static double s_windowStart;
     private static int s_inWindow;
 
-    /// <summary>Высота звука: маленьким предметам — повыше.</summary>
+    /* Высота звука: маленьким предметам — повыше. */
     public float Pitch { get; set; } = 1f;
 
     protected override void OnCollisionEnter(Collision collision)
@@ -39,10 +39,10 @@ public sealed class ImpactSound : Component
     }
 }
 
-/// <summary>
-/// Зона-триггер: считает тела внутри, перекрашивает их в золотой и звенит монеткой.
-/// Коллайдер зоны — IsTrigger = true: тела проходят сквозь него.
-/// </summary>
+/*
+ * Зона-триггер: считает тела внутри, перекрашивает их в золотой и звенит монеткой.
+ * Коллайдер зоны — IsTrigger = true: тела проходят сквозь него.
+ */
 public sealed class TriggerZone : Component, IRenderable
 {
     private readonly Dictionary<GameObject, Color> _inside = new();
@@ -96,7 +96,7 @@ public sealed class TriggerZone : Component, IRenderable
     }
 }
 
-/// <summary>Кинематическая платформа: ездит туда-сюда и везёт то, что на ней лежит.</summary>
+/* Кинематическая платформа: ездит туда-сюда и везёт то, что на ней лежит. */
 public sealed class MovingPlatform : Component
 {
     private Rigidbody? _body;
@@ -106,7 +106,7 @@ public sealed class MovingPlatform : Component
 
     public Vector2 To { get; set; }
 
-    /// <summary>Время полного круга туда и обратно, в секундах.</summary>
+    /* Время полного круга туда и обратно, в секундах. */
     public float Period { get; set; } = 5f;
 
     protected override void Start() => _body = GetComponent<Rigidbody>();
@@ -121,7 +121,7 @@ public sealed class MovingPlatform : Component
     }
 }
 
-/// <summary>Лазер: луч (Physics.Raycast) из точки к курсору — останавливается на первом препятствии.</summary>
+/* Лазер: луч (Physics.Raycast) из точки к курсору — останавливается на первом препятствии. */
 public sealed class Laser : Component, IRenderable
 {
     private Vector2 _end;

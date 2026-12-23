@@ -2,18 +2,18 @@ using System;
 
 namespace UnityEngine;
 
-/// <summary>Как строится сетка спрайта (здесь всегда прямоугольник).</summary>
+/* Как строится сетка спрайта (здесь всегда прямоугольник). */
 public enum SpriteMeshType
 {
     FullRect = 0,
     Tight = 1,
 }
 
-/// <summary>
-/// Спрайт как в Unity: кусок текстуры (кадр атласа), точка привязки, пикселей на единицу
-/// и рамка для 9-slice. Создаётся через Sprite.Create(...) или Resources.Load&lt;Sprite&gt;(...).
-/// rect и pivot — в пикселях текстуры, отсчёт снизу слева (как в Unity).
-/// </summary>
+/*
+ * Спрайт как в Unity: кусок текстуры (кадр атласа), точка привязки, пикселей на единицу
+ * и рамка для 9-slice. Создаётся через Sprite.Create(...) или Resources.Load<Sprite>(...).
+ * rect и pivot — в пикселях текстуры, отсчёт снизу слева (как в Unity).
+ */
 public sealed class Sprite : Object
 {
     private Sprite(Texture2D texture, Rect rect, Vector2 pivot, float pixelsPerUnit, Vector4 border)
@@ -26,27 +26,27 @@ public sealed class Sprite : Object
         name = texture.name;
     }
 
-    /// <summary>Текстура (атлас), из которой вырезан спрайт.</summary>
+    /* Текстура (атлас), из которой вырезан спрайт. */
     public Texture2D texture { get; }
 
-    /// <summary>Кадр в текстуре, пиксели, (0,0) — левый нижний угол текстуры.</summary>
+    /* Кадр в текстуре, пиксели, (0,0) — левый нижний угол текстуры. */
     public Rect rect { get; }
 
     public Rect textureRect => rect;
 
     public Vector2 textureRectOffset => Vector2.zero;
 
-    /// <summary>Точка привязки в пикселях от левого нижнего угла кадра.</summary>
+    /* Точка привязки в пикселях от левого нижнего угла кадра. */
     public Vector2 pivot { get; }
 
     public float pixelsPerUnit { get; }
 
-    /// <summary>Рамка 9-slice в пикселях: x — слева, y — снизу, z — справа, w — сверху.</summary>
+    /* Рамка 9-slice в пикселях: x — слева, y — снизу, z — справа, w — сверху. */
     public Vector4 border { get; }
 
     public bool packed => false;
 
-    /// <summary>Границы спрайта в его локальных координатах (единицы Unity, центр — от pivot).</summary>
+    /* Границы спрайта в его локальных координатах (единицы Unity, центр — от pivot). */
     public Bounds bounds
     {
         get
@@ -57,7 +57,7 @@ public sealed class Sprite : Object
         }
     }
 
-    /// <summary>Кадр в координатах текстуры движка (сверху вниз).</summary>
+    /* Кадр в координатах текстуры движка (сверху вниз). */
     internal Engine.RectInt Source
     {
         get
@@ -70,10 +70,10 @@ public sealed class Sprite : Object
         }
     }
 
-    /// <summary>
-    /// Создать спрайт. pivot — нормированный (0..1 от размера rect): (0.5, 0.5) — центр, (0, 0) — левый нижний угол.
-    /// border — рамка для 9-slice в пикселях (слева, снизу, справа, сверху).
-    /// </summary>
+    /*
+     * Создать спрайт. pivot — нормированный (0..1 от размера rect): (0.5, 0.5) — центр, (0, 0) — левый нижний угол.
+     * border — рамка для 9-slice в пикселях (слева, снизу, справа, сверху).
+     */
     public static Sprite Create(Texture2D texture, Rect rect, Vector2 pivot, float pixelsPerUnit = 100f, uint extrude = 0,
         SpriteMeshType meshType = SpriteMeshType.Tight, Vector4 border = default, bool generateFallbackPhysicsShape = false)
     {

@@ -6,12 +6,12 @@ using Engine.Audio;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Загрузка из папки Assets/Resources, как в Unity: путь без расширения, через «/».
-/// Resources.Load&lt;Texture2D&gt;("UI/panel"), Load&lt;Sprite&gt;(...) (вся картинка, pivot в центре, 100 пикселей на единицу),
-/// Load&lt;AudioClip&gt;("Sounds/click") (WAV), Load&lt;TextAsset&gt;("Data/levels") (.txt, .json, .xml, .csv, .bytes).
-/// Повторная загрузка того же пути возвращает тот же объект.
-/// </summary>
+/*
+ * Загрузка из папки Assets/Resources, как в Unity: путь без расширения, через «/».
+ * Resources.Load<Texture2D>("UI/panel"), Load<Sprite>(...) (вся картинка, pivot в центре, 100 пикселей на единицу),
+ * Load<AudioClip>("Sounds/click") (WAV), Load<TextAsset>("Data/levels") (.txt, .json, .xml, .csv, .bytes).
+ * Повторная загрузка того же пути возвращает тот же объект.
+ */
 public static class Resources
 {
     private static readonly string[] s_imageExtensions = [".png", ".jpg", ".jpeg", ".bmp", ".tga"];
@@ -19,7 +19,7 @@ public static class Resources
     private static readonly string[] s_textExtensions = [".txt", ".json", ".xml", ".csv", ".bytes", ".html", ".htm", ".yaml", ".md"];
     private static readonly Dictionary<string, object> s_cache = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Папка Resources игры.</summary>
+    /* Папка Resources игры. */
     public static string RootPath => Path.Combine(UnityRuntime.ContentRoot, "Resources");
 
     public static T Load<T>(string path) where T : Object => Load(path, typeof(T)) as T;
@@ -66,7 +66,7 @@ public static class Resources
         return result;
     }
 
-    /// <summary>Все ресурсы нужного типа в папке Resources/path.</summary>
+    /* Все ресурсы нужного типа в папке Resources/path. */
     public static T[] LoadAll<T>(string path) where T : Object
     {
         string folder = Path.Combine(RootPath, path.Replace('/', Path.DirectorySeparatorChar));
@@ -83,7 +83,7 @@ public static class Resources
         return results.ToArray();
     }
 
-    /// <summary>Встроенный ресурс: для Font (Arial.ttf, LegacyRuntime.ttf) — шрифт движка по умолчанию.</summary>
+    /* Встроенный ресурс: для Font (Arial.ttf, LegacyRuntime.ttf) — шрифт движка по умолчанию. */
     public static T GetBuiltinResource<T>(string path) where T : Object =>
         typeof(T) == typeof(Font) ? (T)(Object)new Font(Path.GetFileNameWithoutExtension(path ?? "Default")) : null;
 
@@ -96,7 +96,7 @@ public static class Resources
 
     public static AsyncOperation UnloadUnusedAssets() => new();
 
-    /// <summary>Забыть загруженное (новая игра).</summary>
+    /* Забыть загруженное (новая игра). */
     internal static void ClearCache()
     {
         var assets = s_cache.Values.OfType<Object>().Distinct().ToArray();
@@ -162,7 +162,7 @@ public static class Resources
         return file is null ? null : new TextAsset(Path.GetFileNameWithoutExtension(file), File.ReadAllBytes(file));
     }
 
-    /// <summary>Шрифт из .json (Tools/bake_font.py) рядом с картинкой атласа.</summary>
+    /* Шрифт из .json (Tools/bake_font.py) рядом с картинкой атласа. */
     private static Font LoadFont(string path)
     {
         string file = Find(path, [".json"]);
@@ -184,7 +184,7 @@ public static class Resources
     }
 }
 
-/// <summary>Асинхронная операция (здесь всё загружается сразу: isDone = true).</summary>
+/* Асинхронная операция (здесь всё загружается сразу: isDone = true). */
 public class AsyncOperation : YieldInstruction
 {
     public bool isDone => true;

@@ -5,9 +5,9 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Управление персонажем: WASD/стрелки, Shift — бег (тратит выносливость).
-/// </summary>
+/*
+ * Управление персонажем: WASD/стрелки, Shift — бег (тратит выносливость).
+ */
 public sealed class PlayerController : Component
 {
     private SpriteRenderer? _sprite;
@@ -16,10 +16,10 @@ public sealed class PlayerController : Component
 
     public float SprintSpeed { get; set; } = 480f;
 
-    /// <summary>Персонаж не уходит дальше этого расстояния от центра по X и Y.</summary>
+    /* Персонаж не уходит дальше этого расстояния от центра по X и Y. */
     public float Limit { get; set; } = 768f;
 
-    /// <summary>Выносливость от 0 до 1.</summary>
+    /* Выносливость от 0 до 1. */
     public float Stamina { get; private set; } = 1f;
 
     protected override void Start() => _sprite = GetComponent<SpriteRenderer>();

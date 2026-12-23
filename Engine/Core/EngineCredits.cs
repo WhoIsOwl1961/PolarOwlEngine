@@ -1,10 +1,10 @@
 namespace Engine;
 
-/// <summary>
-/// Строки для экрана титров: BRUTAL и библиотеки, которые идут вместе с игрой.
-/// Копирайт BRUTAL в титрах обязателен (лицензия BRUTAL, пункт 2.1) — добавь эти строки в свои титры.
-/// Полные тексты лицензий лежат рядом с игрой: NOTICE.txt и папка LICENSES.
-/// </summary>
+/*
+ * Строки для экрана титров: BRUTAL и библиотеки, которые идут вместе с игрой.
+ * Копирайт BRUTAL в титрах обязателен (лицензия BRUTAL, пункт 2.1) — добавь эти строки в свои титры.
+ * Полные тексты лицензий лежат рядом с игрой: NOTICE.txt и папка LICENSES.
+ */
 public static class EngineCredits
 {
     public static IReadOnlyList<string> Lines { get; } =
@@ -20,6 +20,6 @@ public static class EngineCredits
         "Шрифт DejaVu — свободная лицензия Bitstream Vera / DejaVu",
     ];
 
-    /// <summary>Все строки одним текстом (через перевод строки).</summary>
+    /* Все строки одним текстом (через перевод строки). */
     public static string Text => string.Join("\n", Lines);
 }

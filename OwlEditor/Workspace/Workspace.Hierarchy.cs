@@ -168,7 +168,7 @@ internal sealed partial class Workspace
         ImGui.PopID();
     }
 
-    /// <summary>Действия с объектом (контекстное меню и меню «Правка»).</summary>
+    /* Действия с объектом (контекстное меню и меню «Правка»). */
     private void DrawObjectMenu(GameObject gameObject)
     {
         if (ImGui.MenuItem("Дублировать"u8, "Ctrl+D"u8))
@@ -201,7 +201,7 @@ internal sealed partial class Workspace
             DeleteObject(gameObject);
     }
 
-    /// <summary>Меню «создать объект» (кнопка «+», ПКМ в иерархии, меню «Объект»).</summary>
+    /* Меню «создать объект» (кнопка «+», ПКМ в иерархии, меню «Объект»). */
     private void DrawCreateMenu()
     {
         if (ImGui.BeginMenu("3D"u8))
@@ -335,7 +335,7 @@ internal sealed partial class Workspace
         });
     }
 
-    /// <summary>Вложить объект в другой (или сделать корневым). Объект остаётся на месте в мире.</summary>
+    /* Вложить объект в другой (или сделать корневым). Объект остаётся на месте в мире. */
     private void Reparent(GameObject child, GameObject? parent)
     {
         if (ReferenceEquals(child, parent) || child.IsDestroyed)
@@ -354,7 +354,7 @@ internal sealed partial class Workspace
         CommitUndo();
     }
 
-    /// <summary>Бросили файл из окна «Проект» в сцену: картинка — спрайт, префаб — копия, сцена — открыть.</summary>
+    /* Бросили файл из окна «Проект» в сцену: картинка — спрайт, префаб — копия, сцена — открыть. */
     private void DropAssetIntoScene(string fullPath, Vector2 world)
     {
         if (ActiveScene is not { } scene)

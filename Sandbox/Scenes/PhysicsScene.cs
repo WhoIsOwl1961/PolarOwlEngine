@@ -9,11 +9,11 @@ using Engine.UI;
 
 namespace Sandbox;
 
-/// <summary>
-/// Сцена «Физика» (Box2D): ящики и мячи падают, катятся по горкам, ездят на платформе,
-/// влетают в зону-триггер. Лазер — луч (Raycast), взрыв — поиск тел в круге (OverlapCircle).
-/// Панель слева — интерфейс сцены (Scene.UI): гравитация, отладочные формы, лазер.
-/// </summary>
+/*
+ * Сцена «Физика» (Box2D): ящики и мячи падают, катятся по горкам, ездят на платформе,
+ * влетают в зону-триггер. Лазер — луч (Raycast), взрыв — поиск тел в круге (OverlapCircle).
+ * Панель слева — интерфейс сцены (Scene.UI): гравитация, отладочные формы, лазер.
+ */
 public sealed class PhysicsScene : Scene
 {
     private const string DynamicTag = "Dynamic";
@@ -256,7 +256,7 @@ public sealed class PhysicsScene : Scene
         _found.Clear();
     }
 
-    /// <summary>Взрыв: все тела в радиусе получают толчок от центра — тем сильнее, чем ближе.</summary>
+    /* Взрыв: все тела в радиусе получают толчок от центра — тем сильнее, чем ближе. */
     private void Explode(Vector2 center)
     {
         Physics.OverlapCircle(center, ExplosionRadius, _overlaps);
@@ -286,7 +286,7 @@ public sealed class PhysicsScene : Scene
     private static Vector2 RandomOffset(float range) =>
         new((Random.Shared.NextSingle() - 0.5f) * range, (Random.Shared.NextSingle() - 0.5f) * range);
 
-    /// <summary>Картинка ящика 32×32: светлая середина и тёмная рамка (тонируется цветом).</summary>
+    /* Картинка ящика 32×32: светлая середина и тёмная рамка (тонируется цветом). */
     private static Texture CreateBoxTexture()
     {
         const int size = 32;

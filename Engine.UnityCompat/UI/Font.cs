@@ -9,7 +9,7 @@ using Matrix = System.Numerics.Matrix3x2;
 
 namespace UnityEngine;
 
-/// <summary>Выравнивание текста (UI.Text).</summary>
+/* Выравнивание текста (UI.Text). */
 public enum TextAnchor
 {
     UpperLeft = 0,
@@ -43,11 +43,11 @@ public enum VerticalWrapMode
     Overflow = 1,
 }
 
-/// <summary>
-/// Шрифт. По умолчанию — встроенный шрифт движка (DejaVu Sans, латиница и кириллица):
-/// Resources.GetBuiltinResource&lt;Font&gt;("LegacyRuntime.ttf") или просто не задавать font у Text.
-/// Свой шрифт — .json из Tools/bake_font.py через Resources.Load&lt;Font&gt;("Fonts/имя").
-/// </summary>
+/*
+ * Шрифт. По умолчанию — встроенный шрифт движка (DejaVu Sans, латиница и кириллица):
+ * Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") или просто не задавать font у Text.
+ * Свой шрифт — .json из Tools/bake_font.py через Resources.Load<Font>("Fonts/имя").
+ */
 public sealed class Font : Object
 {
     public Font()
@@ -66,7 +66,7 @@ public sealed class Font : Object
         this.name = name;
     }
 
-    /// <summary>Шрифт движка (null — встроенный).</summary>
+    /* Шрифт движка (null — встроенный). */
     public EngineFont Native { get; }
 
     public int fontSize => Native?.Size ?? 20;
@@ -88,12 +88,12 @@ public sealed class Font : Object
     }
 }
 
-/// <summary>Раскладка и рисование текста шрифтом движка (общая для UI.Text и TextMeshProUGUI).</summary>
+/* Раскладка и рисование текста шрифтом движка (общая для UI.Text и TextMeshProUGUI). */
 internal static class TextLayout
 {
     private static readonly Regex Tags = new("<[^>]*>", RegexOptions.Compiled);
 
-    /// <summary>Шрифт движка нужного размера: свой или встроенный (20 или 40 пикселей — что ближе).</summary>
+    /* Шрифт движка нужного размера: свой или встроенный (20 или 40 пикселей — что ближе). */
     public static EngineFont PickFont(Font font, float size)
     {
         if (font?.Native is { } native)
@@ -112,7 +112,7 @@ internal static class TextLayout
         return richText ? Tags.Replace(text, "") : text;
     }
 
-    /// <summary>Разбить на строки; wrapWidth ≤ 0 — без переноса по словам.</summary>
+    /* Разбить на строки; wrapWidth ≤ 0 — без переноса по словам. */
     public static List<string> Lines(EngineFont font, string text, float scale, float wrapWidth)
     {
         var result = new List<string>();
@@ -161,7 +161,7 @@ internal static class TextLayout
         return width;
     }
 
-    /// <summary>Размер текста (ширина самой длинной строки × высота блока).</summary>
+    /* Размер текста (ширина самой длинной строки × высота блока). */
     public static Vector2 Measure(Font font, string text, float fontSize, float lineSpacing, bool richText, float wrapWidth)
     {
         var engineFont = PickFont(font, fontSize);
@@ -175,10 +175,10 @@ internal static class TextLayout
         return new Vector2(width, lines.Count * engineFont.LineHeight * scale * lineSpacing);
     }
 
-    /// <summary>
-    /// Нарисовать текст в прямоугольнике rect (свои координаты, Y вверх).
-    /// horizontal: 0 — влево, 1 — центр, 2 — вправо; vertical: 0 — верх, 1 — середина, 2 — низ.
-    /// </summary>
+    /*
+     * Нарисовать текст в прямоугольнике rect (свои координаты, Y вверх).
+     * horizontal: 0 — влево, 1 — центр, 2 — вправо; vertical: 0 — верх, 1 — середина, 2 — низ.
+     */
     public static void Draw(SpriteBatch batch, Matrix matrix, Rect rect, Font font, string text, float fontSize,
         int horizontal, int vertical, bool wrap, float lineSpacing, bool richText, bool bold, EngineColor color)
     {

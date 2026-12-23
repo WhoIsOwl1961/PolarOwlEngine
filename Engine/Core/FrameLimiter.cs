@@ -3,10 +3,10 @@ using System.Runtime.InteropServices;
 
 namespace Engine;
 
-/// <summary>
-/// Ограничение FPS: после кадра ждёт, пока не наступит время следующего.
-/// Сначала спит (не грузит процессор), последние ~2 мс докручивает точным ожиданием.
-/// </summary>
+/*
+ * Ограничение FPS: после кадра ждёт, пока не наступит время следующего.
+ * Сначала спит (не грузит процессор), последние ~2 мс докручивает точным ожиданием.
+ */
 internal sealed class FrameLimiter : IDisposable
 {
     private readonly bool _timerResolutionRaised;
@@ -20,7 +20,7 @@ internal sealed class FrameLimiter : IDisposable
             _timerResolutionRaised = TimeBeginPeriod(1) == 0;
     }
 
-    /// <summary>Подождать до начала следующего кадра. maxFps &lt;= 0 — без ограничения.</summary>
+    /* Подождать до начала следующего кадра. maxFps <= 0 — без ограничения. */
     public void Wait(int maxFps)
     {
         long now = Stopwatch.GetTimestamp();

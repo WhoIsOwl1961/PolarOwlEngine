@@ -5,10 +5,10 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>Готовые надписи для интерфейса сцен: заголовок, подсказка внизу, подпись в мире.</summary>
+/* Готовые надписи для интерфейса сцен: заголовок, подсказка внизу, подпись в мире. */
 public static class HudText
 {
-    /// <summary>Крупный заголовок в экранных координатах.</summary>
+    /* Крупный заголовок в экранных координатах. */
     public static TextRenderer Title(Scene scene, string text, Vector2 position)
     {
         var title = scene.CreateGameObject("Title");
@@ -22,7 +22,7 @@ public static class HudText
         });
     }
 
-    /// <summary>Строка в экранных координатах обычным шрифтом.</summary>
+    /* Строка в экранных координатах обычным шрифтом. */
     public static TextRenderer Line(Scene scene, string text, Vector2 position)
     {
         var line = scene.CreateGameObject("Text");
@@ -30,7 +30,7 @@ public static class HudText
         return line.AddComponent(new TextRenderer { Text = text, ScreenSpace = true, Shadow = true });
     }
 
-    /// <summary>Подсказка по управлению в левом нижнем углу экрана.</summary>
+    /* Подсказка по управлению в левом нижнем углу экрана. */
     public static TextRenderer Hint(Scene scene, string text)
     {
         var hint = scene.CreateGameObject("Hint");
@@ -45,7 +45,7 @@ public static class HudText
         });
     }
 
-    /// <summary>Подпись в мире: над объектом или местом на карте.</summary>
+    /* Подпись в мире: над объектом или местом на карте. */
     public static TextRenderer WorldLabel(Scene scene, string text, Vector2 position, GameObject? parent = null)
     {
         var label = scene.CreateGameObject("Label", parent);

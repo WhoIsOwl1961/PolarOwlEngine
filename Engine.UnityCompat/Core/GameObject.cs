@@ -7,23 +7,23 @@ using EngineGameObject = Engine.Scenes.GameObject;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Объект сцены в стиле Unity: new GameObject("Имя"), AddComponent, GetComponent, SetActive.
-/// Это обёртка над объектом движка (Engine.Scenes.GameObject): у каждого объекта движка ровно одна обёртка.
-/// </summary>
+/*
+ * Объект сцены в стиле Unity: new GameObject("Имя"), AddComponent, GetComponent, SetActive.
+ * Это обёртка над объектом движка (Engine.Scenes.GameObject): у каждого объекта движка ровно одна обёртка.
+ */
 public sealed class GameObject : Object
 {
     private static readonly ConditionalWeakTable<EngineGameObject, GameObject> s_wrappers = new();
 
     private Transform _transform;
 
-    /// <summary>Новый объект в текущей сцене.</summary>
+    /* Новый объект в текущей сцене. */
     public GameObject()
         : this("New Game Object")
     {
     }
 
-    /// <summary>Новый объект в текущей сцене.</summary>
+    /* Новый объект в текущей сцене. */
     public GameObject(string name)
     {
         var scene = UnityRuntime.RequireScene();
@@ -31,7 +31,7 @@ public sealed class GameObject : Object
         s_wrappers.AddOrUpdate(Native, this);
     }
 
-    /// <summary>Новый объект с компонентами.</summary>
+    /* Новый объект с компонентами. */
     public GameObject(string name, params Type[] components)
         : this(name)
     {
@@ -41,12 +41,12 @@ public sealed class GameObject : Object
 
     private GameObject(EngineGameObject native) => Native = native;
 
-    /// <summary>Объект движка под обёрткой.</summary>
+    /* Объект движка под обёрткой. */
     public EngineGameObject Native { get; }
 
     internal override bool IsAlive => !Native.IsDestroyed;
 
-    /// <summary>Обёртка для объекта движка (создаётся один раз).</summary>
+    /* Обёртка для объекта движка (создаётся один раз). */
     public static GameObject Wrap(EngineGameObject native) =>
         native is null ? null : s_wrappers.GetValue(native, static n => new GameObject(n));
 
@@ -58,7 +58,7 @@ public sealed class GameObject : Object
 
     public Transform transform => _transform ??= new Transform(this);
 
-    /// <summary>Сделать Transform объекта RectTransform (элемент интерфейса), как AddComponent&lt;RectTransform&gt; в Unity.</summary>
+    /* Сделать Transform объекта RectTransform (элемент интерфейса), как AddComponent<RectTransform> в Unity. */
     internal RectTransform EnsureRectTransform()
     {
         if (_transform is RectTransform rect)
@@ -77,23 +77,23 @@ public sealed class GameObject : Object
         set => Native.Tag = value == "Untagged" ? "" : value ?? "";
     }
 
-    /// <summary>Слой Unity (для масок камер и физики). Здесь только хранится.</summary>
+    /* Слой Unity (для масок камер и физики). Здесь только хранится. */
     public int layer { get; set; }
 
     public bool isStatic { get; set; }
 
-    /// <summary>Включён ли сам объект.</summary>
+    /* Включён ли сам объект. */
     public bool activeSelf => Native.IsActive;
 
-    /// <summary>Включён ли объект с учётом родителей.</summary>
+    /* Включён ли объект с учётом родителей. */
     public bool activeInHierarchy => Native.IsActiveInHierarchy;
 
     public bool CompareTag(string tag) => this.tag == tag;
 
-    /// <summary>
-    /// Включить/выключить объект. Выключение вызывает OnDisable и останавливает корутины
-    /// у всех MonoBehaviour объекта и его детей; включение — OnEnable (и Awake, если его ещё не было).
-    /// </summary>
+    /*
+     * Включить/выключить объект. Выключение вызывает OnDisable и останавливает корутины
+     * у всех MonoBehaviour объекта и его детей; включение — OnEnable (и Awake, если его ещё не было).
+     */
     public void SetActive(bool value)
     {
         if (Native.IsActive == value || Native.IsDestroyed)
@@ -119,7 +119,7 @@ public sealed class GameObject : Object
 
     // ---------- Компоненты ----------
 
-    /// <summary>Добавить компонент: gameObject.AddComponent&lt;SpriteRenderer&gt;().</summary>
+    /* Добавить компонент: gameObject.AddComponent<SpriteRenderer>(). */
     public T AddComponent<T>() where T : class
     {
         if (typeof(T) == typeof(RectTransform))
@@ -127,7 +127,7 @@ public sealed class GameObject : Object
         return (T)(object)AddComponent(typeof(T));
     }
 
-    /// <summary>Добавить компонент по типу. Для RectTransform возвращает null (Transform объекта превращается в RectTransform).</summary>
+    /* Добавить компонент по типу. Для RectTransform возвращает null (Transform объекта превращается в RectTransform). */
     public EngineComponent AddComponent(Type componentType)
     {
         if (componentType is null)
@@ -186,7 +186,7 @@ public sealed class GameObject : Object
         return null;
     }
 
-    /// <summary>Компонент по имени типа (как в Unity: GetComponent("Player")).</summary>
+    /* Компонент по имени типа (как в Unity: GetComponent("Player")). */
     public object GetComponent(string type)
     {
         var components = Native.Components;
@@ -258,7 +258,7 @@ public sealed class GameObject : Object
         return results.ToArray();
     }
 
-    /// <summary>Вызвать метод с таким именем у всех MonoBehaviour объекта.</summary>
+    /* Вызвать метод с таким именем у всех MonoBehaviour объекта. */
     public void SendMessage(string methodName, object value = null)
     {
         var components = Native.Components;
@@ -269,7 +269,7 @@ public sealed class GameObject : Object
         }
     }
 
-    /// <summary>Вызвать метод у всех MonoBehaviour объекта и его детей.</summary>
+    /* Вызвать метод у всех MonoBehaviour объекта и его детей. */
     public void BroadcastMessage(string methodName, object value = null)
     {
         SendMessage(methodName, value);
@@ -279,7 +279,7 @@ public sealed class GameObject : Object
 
     // ---------- Поиск объектов ----------
 
-    /// <summary>Активный объект с таким именем в текущей сцене (или путь «Родитель/Ребёнок»).</summary>
+    /* Активный объект с таким именем в текущей сцене (или путь «Родитель/Ребёнок»). */
     public static GameObject Find(string name)
     {
         var scene = UnityRuntime.CurrentScene;

@@ -3,7 +3,7 @@ using Brutal.Numerics;
 
 namespace Engine;
 
-/// <summary>Вид курсора мыши.</summary>
+/* Вид курсора мыши. */
 public enum CursorShape
 {
     Arrow,
@@ -15,10 +15,10 @@ public enum CursorShape
     NotAllowed,
 }
 
-/// <summary>
-/// Окно игры: заголовок, размер, полноэкранный режим, курсор, буфер обмена.
-/// Обёртка над GlfwWindow из BRUTAL, чтобы игры не зависели от GLFW напрямую.
-/// </summary>
+/*
+ * Окно игры: заголовок, размер, полноэкранный режим, курсор, буфер обмена.
+ * Обёртка над GlfwWindow из BRUTAL, чтобы игры не зависели от GLFW напрямую.
+ */
 public sealed class GameWindow
 {
     private readonly GlfwWindow _window;
@@ -45,18 +45,18 @@ public sealed class GameWindow
         set => _window.Title = value;
     }
 
-    /// <summary>Ширина окна в пикселях экрана (не путать с виртуальным разрешением игры).</summary>
+    /* Ширина окна в пикселях экрана (не путать с виртуальным разрешением игры). */
     public int Width => _window.FramebufferSize.X;
 
-    /// <summary>Высота окна в пикселях экрана.</summary>
+    /* Высота окна в пикселях экрана. */
     public int Height => _window.FramebufferSize.Y;
 
     public bool IsFullscreen => _window.IsFullscreen;
 
-    /// <summary>
-    /// Вертикальная синхронизация: FPS не выше частоты монитора, без разрывов картинки.
-    /// Выключи, чтобы увидеть, сколько кадров движок выдаёт на самом деле.
-    /// </summary>
+    /*
+     * Вертикальная синхронизация: FPS не выше частоты монитора, без разрывов картинки.
+     * Выключи, чтобы увидеть, сколько кадров движок выдаёт на самом деле.
+     */
     public bool VSync
     {
         get => _vsync;
@@ -71,7 +71,7 @@ public sealed class GameWindow
 
     public bool IsMinimized => _window.IsIconified;
 
-    /// <summary>Включить или выключить полноэкранный режим (на основном мониторе, в его родном разрешении).</summary>
+    /* Включить или выключить полноэкранный режим (на основном мониторе, в его родном разрешении). */
     public void SetFullscreen(bool fullscreen)
     {
         if (fullscreen == _window.IsFullscreen)
@@ -97,10 +97,10 @@ public sealed class GameWindow
 
     public void ToggleFullscreen() => SetFullscreen(!IsFullscreen);
 
-    /// <summary>
-    /// Вид курсора, который выбрала игра (например, прицел). Над кнопками и полями интерфейс
-    /// временно показывает свой («рука», текстовый курсор), а потом возвращает этот.
-    /// </summary>
+    /*
+     * Вид курсора, который выбрала игра (например, прицел). Над кнопками и полями интерфейс
+     * временно показывает свой («рука», текстовый курсор), а потом возвращает этот.
+     */
     public CursorShape Cursor
     {
         get => _cursor;
@@ -111,14 +111,14 @@ public sealed class GameWindow
         }
     }
 
-    /// <summary>Курсор от интерфейса на этот кадр (null — интерфейс курсором не управляет).</summary>
+    /* Курсор от интерфейса на этот кадр (null — интерфейс курсором не управляет). */
     internal void SetUICursor(CursorShape? shape)
     {
         _uiCursor = shape;
         ApplyCursor();
     }
 
-    /// <summary>Значок окна (заголовок и панель задач) из PNG-файла.</summary>
+    /* Значок окна (заголовок и панель задач) из PNG-файла. */
     public unsafe void SetIcon(string pngPath)
     {
         byte[] rgba = Graphics.Texture.LoadRgba(pngPath, out int width, out int height);
@@ -126,7 +126,7 @@ public sealed class GameWindow
             _window.SetIcon(1, new GlfwImage { Width = width, Height = height, Pixels = pixels }); // GLFW копирует пиксели сразу
     }
 
-    /// <summary>Курсор мог поменять кто-то ещё (редактор) — поставить свой заново.</summary>
+    /* Курсор мог поменять кто-то ещё (редактор) — поставить свой заново. */
     internal void RefreshCursor()
     {
         _applied = null;
@@ -147,7 +147,7 @@ public sealed class GameWindow
         _window.SetCursor(cursor);
     }
 
-    /// <summary>Текст в буфере обмена системы.</summary>
+    /* Текст в буфере обмена системы. */
     public string Clipboard
     {
         get => Glfw.Clipboard ?? "";
@@ -165,6 +165,6 @@ public sealed class GameWindow
         _ => GlfwStandardCursor.Arrow,
     };
 
-    /// <summary>Закрыть окно (игра завершится после текущего кадра).</summary>
+    /* Закрыть окно (игра завершится после текущего кадра). */
     public void Close() => _window.ShouldClose = true;
 }

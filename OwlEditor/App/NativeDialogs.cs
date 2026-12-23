@@ -2,10 +2,10 @@ using System.Runtime.InteropServices;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Системные окна Windows: выбор папки и файла (IFileOpenDialog через COM).
-/// Окно модальное: пока оно открыто, редактор ждёт.
-/// </summary>
+/*
+ * Системные окна Windows: выбор папки и файла (IFileOpenDialog через COM).
+ * Окно модальное: пока оно открыто, редактор ждёт.
+ */
 internal static class NativeDialogs
 {
     private const uint FOS_PICKFOLDERS = 0x20;
@@ -15,11 +15,11 @@ internal static class NativeDialogs
     private const uint SIGDN_FILESYSPATH = 0x80058000;
     private const int ERROR_CANCELLED = unchecked((int)0x800704C7);
 
-    /// <summary>Выбрать папку. null — отмена.</summary>
+    /* Выбрать папку. null — отмена. */
     public static string? PickFolder(string title, string? startFolder, nint owner) =>
         Show(title, startFolder, owner, FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST, filterName: null, filterPattern: null);
 
-    /// <summary>Выбрать файл. filterPattern — например "*.png;*.wav". null — отмена.</summary>
+    /* Выбрать файл. filterPattern — например "*.png;*.wav". null — отмена. */
     public static string? PickFile(string title, string? startFolder, nint owner, string? filterName = null, string? filterPattern = null) =>
         Show(title, startFolder, owner, FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST, filterName, filterPattern);
 

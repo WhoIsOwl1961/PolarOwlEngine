@@ -14,16 +14,16 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Связь слоя Unity с движком: какая игра идёт, время, [RuntimeInitializeOnLoadMethod], Application.quitting,
-/// события мыши (OnMouseDown...), отложенный Destroy, Instantiate.
-/// Подключается сам: в собранной игре — из ProjectGame, в редакторе — по «Играть»,
-/// в остальных случаях — при первом Awake скрипта. Свою игру на Game движка можно подключить вручную:
-/// UnityRuntime.Attach(game).
-/// </summary>
+/*
+ * Связь слоя Unity с движком: какая игра идёт, время, [RuntimeInitializeOnLoadMethod], Application.quitting,
+ * события мыши (OnMouseDown...), отложенный Destroy, Instantiate.
+ * Подключается сам: в собранной игре — из ProjectGame, в редакторе — по «Играть»,
+ * в остальных случаях — при первом Awake скрипта. Свою игру на Game движка можно подключить вручную:
+ * UnityRuntime.Attach(game).
+ */
 public static class UnityRuntime
 {
-    /// <summary>Пикселей виртуального экрана в одной единице мира Unity (при Camera.orthographicSize по умолчанию).</summary>
+    /* Пикселей виртуального экрана в одной единице мира Unity (при Camera.orthographicSize по умолчанию). */
     public const float PixelsPerUnit = 100f;
 
     private static readonly List<MethodInfo> s_afterSceneLoad = new();
@@ -37,16 +37,16 @@ public static class UnityRuntime
     private static int s_deferDepth;
     private static bool s_warnedDontDestroy;
 
-    /// <summary>Игра, к которой подключён слой (или null).</summary>
+    /* Игра, к которой подключён слой (или null). */
     public static Engine.Game Game { get; private set; }
 
-    /// <summary>Текущая сцена игры (не сцена в режиме правки редактора).</summary>
+    /* Текущая сцена игры (не сцена в режиме правки редактора). */
     public static EngineScene CurrentScene => Game?.Scene is { EditMode: false } scene ? scene : null;
 
-    /// <summary>Номер кадра движка (корутины шагают не чаще раза в кадр).</summary>
+    /* Номер кадра движка (корутины шагают не чаще раза в кадр). */
     internal static long FrameId => Game?.Time.FrameCount ?? 0;
 
-    /// <summary>Полный путь к папке ресурсов игры (Assets).</summary>
+    /* Полный путь к папке ресурсов игры (Assets). */
     internal static string ContentRoot =>
         Game is { } game
             ? Path.GetFullPath(game.Content.GetPath(""))
@@ -54,11 +54,11 @@ public static class UnityRuntime
 
     // ---------- Подключение ----------
 
-    /// <summary>
-    /// Подключить слой к игре. assemblies — сборки со скриптами (в них ищутся [RuntimeInitializeOnLoadMethod]);
-    /// без них берутся все загруженные сборки, которые ссылаются на Engine.UnityCompat.
-    /// Можно вызывать повторно — второй раз для той же игры ничего не делает.
-    /// </summary>
+    /*
+     * Подключить слой к игре. assemblies — сборки со скриптами (в них ищутся [RuntimeInitializeOnLoadMethod]);
+     * без них берутся все загруженные сборки, которые ссылаются на Engine.UnityCompat.
+     * Можно вызывать повторно — второй раз для той же игры ничего не делает.
+     */
     public static void Attach(Engine.Game game, params Assembly[] assemblies)
     {
         ArgumentNullException.ThrowIfNull(game);
@@ -81,7 +81,7 @@ public static class UnityRuntime
             EnsureDriver(scene);
     }
 
-    /// <summary>Отключить слой от игры (редактор — по «Стоп»). Сбрасывает всё, что держат статические поля.</summary>
+    /* Отключить слой от игры (редактор — по «Стоп»). Сбрасывает всё, что держат статические поля. */
     public static void Detach(Engine.Game game)
     {
         if (game is null || !ReferenceEquals(Game, game))
@@ -113,7 +113,7 @@ public static class UnityRuntime
         Time.Reset();
     }
 
-    /// <summary>Скрипт проснулся в сцене: подключить слой (если ещё нет) и создать служебный объект сцены.</summary>
+    /* Скрипт проснулся в сцене: подключить слой (если ещё нет) и создать служебный объект сцены. */
     internal static void EnsureAttached(EngineScene scene)
     {
         if (scene is null || scene.EditMode || !scene.IsLoaded)
@@ -123,7 +123,7 @@ public static class UnityRuntime
         EnsureDriver(scene);
     }
 
-    /// <summary>Сцена для new GameObject(...).</summary>
+    /* Сцена для new GameObject(...). */
     internal static EngineScene RequireScene()
     {
         var scene = CurrentScene;
@@ -152,7 +152,7 @@ public static class UnityRuntime
         scene.BeforeDraw = () => Camera.ApplyToScene(scene);
     }
 
-    /// <summary>Сцена слоя Unity (у неё камера в единицах Unity).</summary>
+    /* Сцена слоя Unity (у неё камера в единицах Unity). */
     internal static bool IsUnityScene(EngineScene scene) => scene is not null && ReferenceEquals(scene, s_driverScene);
 
     private static void OnSceneLoaded(EngineScene scene)
@@ -202,7 +202,7 @@ public static class UnityRuntime
 
     // ---------- Кадр ----------
 
-    /// <summary>Раз в кадр: время, отложенные Destroy и инициализация после загрузки сцены.</summary>
+    /* Раз в кадр: время, отложенные Destroy и инициализация после загрузки сцены. */
     internal static void Tick()
     {
         if (Game is null)
@@ -217,7 +217,7 @@ public static class UnityRuntime
         ProcessDelayedDestroy();
     }
 
-    /// <summary>OnMouseEnter/Over/Exit/Down/Drag/Up/UpAsButton по спрайту под курсором.</summary>
+    /* OnMouseEnter/Over/Exit/Down/Drag/Up/UpAsButton по спрайту под курсором. */
     internal static void UpdateMouse(EngineScene scene)
     {
         var game = Game;
@@ -270,7 +270,7 @@ public static class UnityRuntime
         }
     }
 
-    /// <summary>Курсор в мире Unity (через камеру текущей сцены).</summary>
+    /* Курсор в мире Unity (через камеру текущей сцены). */
     internal static Vector2 MouseWorld()
     {
         var game = Game;
@@ -629,7 +629,7 @@ public static class UnityRuntime
         return copy;
     }
 
-    /// <summary>Скопировать настройки компонента: у компонентов Unity — поля, у компонентов движка — свойства.</summary>
+    /* Скопировать настройки компонента: у компонентов Unity — поля, у компонентов движка — свойства. */
     private static void CopyState(EngineComponent source, EngineComponent copy, Dictionary<object, object> map)
     {
         copy.Enabled = source.Enabled;
@@ -693,7 +693,7 @@ public static class UnityRuntime
             && !typeof(IDictionary).IsAssignableFrom(type);
     }
 
-    /// <summary>Ссылки на объекты и компоненты внутри копии переводятся на их копии (как в Unity).</summary>
+    /* Ссылки на объекты и компоненты внутри копии переводятся на их копии (как в Unity). */
     private static object Remap(object value, Dictionary<object, object> map)
     {
         if (value is null)
@@ -798,7 +798,7 @@ public static class UnityRuntime
 
     // ---------- Вызов методов по имени ----------
 
-    /// <summary>Вызвать метод по имени (SendMessage, Invoke). Нет метода — ничего не происходит.</summary>
+    /* Вызвать метод по имени (SendMessage, Invoke). Нет метода — ничего не происходит. */
     internal static void InvokeMessage(object target, string methodName, object argument = null)
     {
         if (target is null || string.IsNullOrEmpty(methodName))
@@ -842,7 +842,7 @@ public static class UnityRuntime
     private readonly record struct DelayedDestroy(object Target, float At);
 }
 
-/// <summary>Служебный компонент сцены слоя Unity: раз в кадр двигает время и рассылает события мыши.</summary>
+/* Служебный компонент сцены слоя Unity: раз в кадр двигает время и рассылает события мыши. */
 internal sealed class UnityDriver : EngineComponent
 {
     protected internal override void Update(float dt)

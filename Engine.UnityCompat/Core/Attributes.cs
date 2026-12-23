@@ -2,13 +2,13 @@ using System;
 
 namespace UnityEngine;
 
-/// <summary>Когда вызвать метод с [RuntimeInitializeOnLoadMethod].</summary>
+/* Когда вызвать метод с [RuntimeInitializeOnLoadMethod]. */
 public enum RuntimeInitializeLoadType
 {
-    /// <summary>После загрузки первой сцены игры (по умолчанию).</summary>
+    /* После загрузки первой сцены игры (по умолчанию). */
     AfterSceneLoad = 0,
 
-    /// <summary>До загрузки первой сцены.</summary>
+    /* До загрузки первой сцены. */
     BeforeSceneLoad = 1,
 
     AfterAssembliesLoaded = 2,
@@ -16,10 +16,10 @@ public enum RuntimeInitializeLoadType
     SubsystemRegistration = 4,
 }
 
-/// <summary>
-/// Статический метод без параметров, помеченный этим атрибутом, вызывается сам при старте игры:
-/// [RuntimeInitializeOnLoadMethod] static void Init() { ... }
-/// </summary>
+/*
+ * Статический метод без параметров, помеченный этим атрибутом, вызывается сам при старте игры:
+ * [RuntimeInitializeOnLoadMethod] static void Init() { ... }
+ */
 [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
 public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute
 {
@@ -33,7 +33,7 @@ public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute
     public RuntimeInitializeLoadType loadType { get; }
 }
 
-/// <summary>При AddComponent сначала добавить на объект эти компоненты (если их ещё нет).</summary>
+/* При AddComponent сначала добавить на объект эти компоненты (если их ещё нет). */
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
 public sealed class RequireComponent : Attribute
 {

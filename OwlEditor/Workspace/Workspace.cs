@@ -9,12 +9,12 @@ using Engine.Serialization;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Рабочее место с открытым проектом. Здесь живут две игры:
-/// игра правки — сцена как данные (свой код не работает), и игра, запущенная кнопкой «Играть», —
-/// копия сцены, в которой работают скрипты. «Стоп» просто выбрасывает вторую: правки не теряются.
-/// Окна редактора — в остальных частях класса (Workspace.*.cs).
-/// </summary>
+/*
+ * Рабочее место с открытым проектом. Здесь живут две игры:
+ * игра правки — сцена как данные (свой код не работает), и игра, запущенная кнопкой «Играть», —
+ * копия сцены, в которой работают скрипты. «Стоп» просто выбрасывает вторую: правки не теряются.
+ * Окна редактора — в остальных частях класса (Workspace.*.cs).
+ */
 internal sealed partial class Workspace : IDisposable
 {
     private const int UndoLimit = 100;
@@ -108,21 +108,21 @@ internal sealed partial class Workspace : IDisposable
 
     public ProjectSettings Project { get; private set; }
 
-    /// <summary>Идёт игра (нажато «Играть»).</summary>
+    /* Идёт игра (нажато «Играть»). */
     public bool IsPlaying => _playGame is not null;
 
-    /// <summary>Игра на паузе.</summary>
+    /* Игра на паузе. */
     public bool IsPaused { get; private set; }
 
     internal bool IsStressTesting => Testing;
 
-    /// <summary>Есть несохранённые изменения сцены.</summary>
+    /* Есть несохранённые изменения сцены. */
     public bool IsDirty => _baseline is not null && _baseline != _savedJson;
 
-    /// <summary>Сцена, открытая для правки (путь внутри Assets) или null — ещё не сохранялась.</summary>
+    /* Сцена, открытая для правки (путь внутри Assets) или null — ещё не сохранялась. */
     public string? ScenePath { get; private set; }
 
-    /// <summary>Выделенный объект (в игре правки или в запущенной игре).</summary>
+    /* Выделенный объект (в игре правки или в запущенной игре). */
     public GameObject? Selected { get; set; }
 
     private Scene? EditScene => _editGame.Scene;
@@ -133,7 +133,7 @@ internal sealed partial class Workspace : IDisposable
 
     // ---------- Кадр ----------
 
-    /// <summary>Один кадр редактора: скрипты, игра, окна, отрисовка сцены и игры в текстуры.</summary>
+    /* Один кадр редактора: скрипты, игра, окна, отрисовка сцены и игры в текстуры. */
     public void Frame(float dt)
     {
         _time += dt;
@@ -248,7 +248,7 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>Сделать после того, как окна дорисованы (действия, меняющие список объектов).</summary>
+    /* Сделать после того, как окна дорисованы (действия, меняющие список объектов). */
     private void Defer(Action action) => _deferred.Enqueue(action);
 
     private void UpdateTitle()
@@ -275,7 +275,7 @@ internal sealed partial class Workspace : IDisposable
         return game;
     }
 
-    /// <summary>Логика кадра: в игре — всё как в настоящей игре; в правке — только смена сцены и уборка.</summary>
+    /* Логика кадра: в игре — всё как в настоящей игре; в правке — только смена сцены и уборка. */
     private void UpdateGame(float dt)
     {
         if (_playGame is not { } game)
@@ -313,7 +313,7 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>Ошибка в коде игры: показать в консоли и поставить игру на паузу (чтобы не сыпались одинаковые).</summary>
+    /* Ошибка в коде игры: показать в консоли и поставить игру на паузу (чтобы не сыпались одинаковые). */
     private void ReportGameException(Exception exception)
     {
         IsPaused = true;
@@ -371,7 +371,7 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>Один шаг игры на паузе.</summary>
+    /* Один шаг игры на паузе. */
     public void Step()
     {
         if (_playGame is not { } game)
@@ -398,7 +398,7 @@ internal sealed partial class Workspace : IDisposable
 
     // ---------- Сцены ----------
 
-    /// <summary>Загрузить сцену для правки из JSON. Выделение сохраняется по номеру объекта.</summary>
+    /* Загрузить сцену для правки из JSON. Выделение сохраняется по номеру объекта. */
     private void LoadEditScene(JsonObject data, string? path, bool keepSelection)
     {
         int selected = keepSelection ? IndexOf(Selected) : -1;
@@ -413,7 +413,7 @@ internal sealed partial class Workspace : IDisposable
     private void LoadEditScene(string json, string? path, bool keepSelection) =>
         LoadEditScene(JsonNode.Parse(json) as JsonObject ?? new JsonObject(), path, keepSelection);
 
-    /// <summary>Открыть сцену из Assets (с вопросом о несохранённых изменениях).</summary>
+    /* Открыть сцену из Assets (с вопросом о несохранённых изменениях). */
     public void OpenScene(string relativePath) => ConfirmDiscard(() => OpenSceneNow(relativePath));
 
     private void OpenSceneNow(string relativePath)
@@ -449,7 +449,7 @@ internal sealed partial class Workspace : IDisposable
         EditorLog.Info("Открыта сцена " + relativePath);
     }
 
-    /// <summary>Новая пустая сцена.</summary>
+    /* Новая пустая сцена. */
     public void NewScene() => ConfirmDiscard(() =>
     {
         if (IsPlaying)
@@ -464,7 +464,7 @@ internal sealed partial class Workspace : IDisposable
         _sceneCamera.Zoom = 1f;
     });
 
-    /// <summary>Сохранить сцену (Ctrl+S). Новая сцена — спросить путь.</summary>
+    /* Сохранить сцену (Ctrl+S). Новая сцена — спросить путь. */
     public void SaveScene()
     {
         if (ScenePath is { } path)
@@ -508,10 +508,10 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>
-    /// Если есть несохранённые изменения — спросить «Сохранить?», потом выполнить действие.
-    /// Иначе выполнить сразу.
-    /// </summary>
+    /*
+     * Если есть несохранённые изменения — спросить «Сохранить?», потом выполнить действие.
+     * Иначе выполнить сразу.
+     */
     public void ConfirmDiscard(Action action)
     {
         if (!IsDirty)
@@ -536,7 +536,7 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>Разрешение игры поменялось — игру правки пересоздать с новыми настройками.</summary>
+    /* Разрешение игры поменялось — игру правки пересоздать с новыми настройками. */
     private void RecreateEditGame()
     {
         if (IsPlaying)
@@ -564,10 +564,10 @@ internal sealed partial class Workspace : IDisposable
         _savedJson = _baseline;
     }
 
-    /// <summary>
-    /// Запомнить шаг для «Отменить», если сцена изменилась. Вызывается после действий и когда
-    /// закончилось редактирование поля (отпустили мышь, ушли из поля ввода).
-    /// </summary>
+    /*
+     * Запомнить шаг для «Отменить», если сцена изменилась. Вызывается после действий и когда
+     * закончилось редактирование поля (отпустили мышь, ушли из поля ввода).
+     */
     private void CommitUndo()
     {
         if (IsPlaying || !_sceneLoaded || EditScene is null)
@@ -657,7 +657,7 @@ internal sealed partial class Workspace : IDisposable
         _scriptsChanged = true; // поток слежения — сам кадр разберётся
     }
 
-    /// <summary>Пересобрать скрипты (Ctrl+R).</summary>
+    /* Пересобрать скрипты (Ctrl+R). */
     public void RebuildScripts()
     {
         if (IsPlaying)
@@ -718,7 +718,7 @@ internal sealed partial class Workspace : IDisposable
 
     private bool _scriptsPending;
 
-    /// <summary>Первая сцена после открытия проекта (когда скрипты уже скомпилированы).</summary>
+    /* Первая сцена после открытия проекта (когда скрипты уже скомпилированы). */
     private void OpenFirstScene()
     {
         string? path = _state.LastScene is { } last && File.Exists(Path.Combine(AssetsDir, last)) ? last
@@ -809,7 +809,7 @@ internal sealed partial class Workspace : IDisposable
         }
     }
 
-    /// <summary>Путь внутри папки проекта?</summary>
+    /* Путь внутри папки проекта? */
     private bool IsInsideProject(string path)
     {
         string full = Path.GetFullPath(path);

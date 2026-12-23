@@ -8,7 +8,7 @@ using Matrix = System.Numerics.Matrix3x2;
 
 namespace TMPro;
 
-/// <summary>Выравнивание TextMeshPro.</summary>
+/* Выравнивание TextMeshPro. */
 public enum TextAlignmentOptions
 {
     TopLeft = 257,
@@ -68,7 +68,7 @@ public enum TextWrappingModes
     PreserveWhitespaceNoWrap = 3,
 }
 
-/// <summary>Шрифт TextMeshPro (здесь — обёртка над шрифтом движка).</summary>
+/* Шрифт TextMeshPro (здесь — обёртка над шрифтом движка). */
 public class TMP_FontAsset : UnityEngine.Object
 {
     public UnityEngine.Font sourceFontFile { get; set; }
@@ -76,7 +76,7 @@ public class TMP_FontAsset : UnityEngine.Object
     public static TMP_FontAsset CreateFontAsset(UnityEngine.Font font) => new() { sourceFontFile = font, name = font?.name ?? "Default" };
 }
 
-/// <summary>Основа текста TextMeshPro.</summary>
+/* Основа текста TextMeshPro. */
 public abstract class TMP_Text : MaskableGraphic
 {
     private static readonly Regex Placeholder = new(@"\{(\d+)(?::([^}]*))?\}", RegexOptions.Compiled);
@@ -90,7 +90,7 @@ public abstract class TMP_Text : MaskableGraphic
 
     public TMP_FontAsset font { get; set; }
 
-    /// <summary>Размер шрифта (у TextMeshProUGUI по умолчанию 36).</summary>
+    /* Размер шрифта (у TextMeshProUGUI по умолчанию 36). */
     public float fontSize { get; set; } = 36f;
 
     public FontStyles fontStyle { get; set; } = FontStyles.Normal;
@@ -103,7 +103,7 @@ public abstract class TMP_Text : MaskableGraphic
         set => alignment = value;
     }
 
-    /// <summary>Перенос по словам.</summary>
+    /* Перенос по словам. */
     public bool enableWordWrapping { get; set; } = true;
 
     public TextWrappingModes textWrappingMode
@@ -114,14 +114,14 @@ public abstract class TMP_Text : MaskableGraphic
 
     public TextOverflowModes overflowMode { get; set; } = TextOverflowModes.Overflow;
 
-    /// <summary>Подбирать размер шрифта между fontSizeMin и fontSizeMax, чтобы текст влез.</summary>
+    /* Подбирать размер шрифта между fontSizeMin и fontSizeMax, чтобы текст влез. */
     public bool enableAutoSizing { get; set; }
 
     public float fontSizeMin { get; set; } = 18f;
 
     public float fontSizeMax { get; set; } = 72f;
 
-    /// <summary>Добавка к межстрочному интервалу (в сотых долях em, как в TMP).</summary>
+    /* Добавка к межстрочному интервалу (в сотых долях em, как в TMP). */
     public float lineSpacing { get; set; }
 
     public float characterSpacing { get; set; }
@@ -158,14 +158,14 @@ public abstract class TMP_Text : MaskableGraphic
 
     public int maxVisibleCharacters { get; set; } = 99999;
 
-    /// <summary>Сколько символов в тексте (без тегов).</summary>
+    /* Сколько символов в тексте (без тегов). */
     public int characterCount => TextLayout.Clean(_text, richText).Length;
 
     public void SetText(string sourceText) => text = sourceText;
 
     public void SetText(string sourceText, bool syncTextInputBox) => text = sourceText;
 
-    /// <summary>SetText("Очки: {0}", score) — как в TMP: {0}, {1:2} (2 знака после запятой).</summary>
+    /* SetText("Очки: {0}", score) — как в TMP: {0}, {1:2} (2 знака после запятой). */
     public void SetText(string sourceText, float arg0) => text = Format(sourceText, arg0, 0f, 0f);
 
     public void SetText(string sourceText, float arg0, float arg1) => text = Format(sourceText, arg0, arg1, 0f);
@@ -263,12 +263,12 @@ public abstract class TMP_Text : MaskableGraphic
     }
 }
 
-/// <summary>Текст TextMeshPro для интерфейса (рисуется шрифтом движка).</summary>
+/* Текст TextMeshPro для интерфейса (рисуется шрифтом движка). */
 public class TextMeshProUGUI : TMP_Text
 {
 }
 
-/// <summary>Текст TextMeshPro в мире: используй TextMeshProUGUI на Canvas в режиме WorldSpace.</summary>
+/* Текст TextMeshPro в мире: используй TextMeshProUGUI на Canvas в режиме WorldSpace. */
 public class TextMeshPro : TMP_Text
 {
 }

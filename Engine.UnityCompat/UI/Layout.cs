@@ -4,11 +4,11 @@ using UnityEngine.EventSystems;
 
 namespace UnityEngine.UI;
 
-/// <summary>
-/// Основа раскладок: дети расставляются сами (каждый кадр перед отрисовкой).
-/// Поддержано упрощённо: padding, spacing, childAlignment, childControlWidth/Height (размер из LayoutElement
-/// или «естественный» размер текста/картинки), childForceExpandWidth/Height (растянуть по свободному месту).
-/// </summary>
+/*
+ * Основа раскладок: дети расставляются сами (каждый кадр перед отрисовкой).
+ * Поддержано упрощённо: padding, spacing, childAlignment, childControlWidth/Height (размер из LayoutElement
+ * или «естественный» размер текста/картинки), childForceExpandWidth/Height (растянуть по свободному месту).
+ */
 [RequireComponent(typeof(RectTransform))]
 public abstract class LayoutGroup : UIBehaviour
 {
@@ -18,13 +18,13 @@ public abstract class LayoutGroup : UIBehaviour
 
     public RectTransform rectTransform => gameObject.EnsureRectTransform();
 
-    /// <summary>Размер содержимого (для ContentSizeFitter).</summary>
+    /* Размер содержимого (для ContentSizeFitter). */
     internal abstract Vector2 PreferredSize();
 
-    /// <summary>Расставить детей.</summary>
+    /* Расставить детей. */
     internal abstract void Arrange();
 
-    /// <summary>Дети, участвующие в раскладке (активные, без LayoutElement.ignoreLayout).</summary>
+    /* Дети, участвующие в раскладке (активные, без LayoutElement.ignoreLayout). */
     internal List<RectTransform> LayoutChildren()
     {
         var result = new List<RectTransform>();
@@ -39,7 +39,7 @@ public abstract class LayoutGroup : UIBehaviour
         return result;
     }
 
-    /// <summary>Предпочтительный размер ребёнка: LayoutElement, иначе естественный размер, иначе текущий.</summary>
+    /* Предпочтительный размер ребёнка: LayoutElement, иначе естественный размер, иначе текущий. */
     internal static Vector2 ChildSize(RectTransform child, bool controlWidth, bool controlHeight, float widthLimit)
     {
         Vector2 current = child.rect.size;
@@ -63,7 +63,7 @@ public abstract class LayoutGroup : UIBehaviour
         return new Vector2(width, height);
     }
 
-    /// <summary>Поставить ребёнка: левый верхний угол (x, top) в координатах родителя, размер (w, h).</summary>
+    /* Поставить ребёнка: левый верхний угол (x, top) в координатах родителя, размер (w, h). */
     internal void Place(RectTransform child, float x, float top, float width, float height)
     {
         Rect parentRect = rectTransform.rect;
@@ -76,13 +76,13 @@ public abstract class LayoutGroup : UIBehaviour
         child.anchoredPosition = pivotPosition - anchor;
     }
 
-    /// <summary>Сдвиг по выравниванию: 0 — начало, 0.5 — середина, 1 — конец.</summary>
+    /* Сдвиг по выравниванию: 0 — начало, 0.5 — середина, 1 — конец. */
     internal float AlignX => (int)childAlignment % 3 * 0.5f;
 
     internal float AlignY => (int)childAlignment / 3 * 0.5f;
 }
 
-/// <summary>Общее для горизонтальной и вертикальной раскладки.</summary>
+/* Общее для горизонтальной и вертикальной раскладки. */
 public abstract class HorizontalOrVerticalLayoutGroup : LayoutGroup
 {
     public float spacing { get; set; }
@@ -189,19 +189,19 @@ public abstract class HorizontalOrVerticalLayoutGroup : LayoutGroup
     }
 }
 
-/// <summary>Дети в столбик сверху вниз.</summary>
+/* Дети в столбик сверху вниз. */
 public class VerticalLayoutGroup : HorizontalOrVerticalLayoutGroup
 {
     internal override bool IsVertical => true;
 }
 
-/// <summary>Дети в ряд слева направо.</summary>
+/* Дети в ряд слева направо. */
 public class HorizontalLayoutGroup : HorizontalOrVerticalLayoutGroup
 {
     internal override bool IsVertical => false;
 }
 
-/// <summary>Сетка ячеек cellSize слева направо, сверху вниз.</summary>
+/* Сетка ячеек cellSize слева направо, сверху вниз. */
 public class GridLayoutGroup : LayoutGroup
 {
     public enum Corner
@@ -302,7 +302,7 @@ public class GridLayoutGroup : LayoutGroup
     }
 }
 
-/// <summary>Свои размеры элемента для раскладок (-1 — не задано).</summary>
+/* Свои размеры элемента для раскладок (-1 — не задано). */
 public class LayoutElement : UIBehaviour
 {
     public bool ignoreLayout { get; set; }
@@ -322,7 +322,7 @@ public class LayoutElement : UIBehaviour
     public int layoutPriority { get; set; } = 1;
 }
 
-/// <summary>Подгоняет размер под содержимое (текст или раскладку детей).</summary>
+/* Подгоняет размер под содержимое (текст или раскладку детей). */
 [RequireComponent(typeof(RectTransform))]
 public class ContentSizeFitter : UIBehaviour
 {
@@ -347,7 +347,7 @@ public class ContentSizeFitter : UIBehaviour
     }
 }
 
-/// <summary>Сохранить пропорции прямоугольника.</summary>
+/* Сохранить пропорции прямоугольника. */
 [RequireComponent(typeof(RectTransform))]
 public class AspectRatioFitter : UIBehaviour
 {
@@ -365,7 +365,7 @@ public class AspectRatioFitter : UIBehaviour
     public float aspectRatio { get; set; } = 1f;
 }
 
-/// <summary>Пересчёт раскладок из кода.</summary>
+/* Пересчёт раскладок из кода. */
 public static class LayoutRebuilder
 {
     public static void ForceRebuildLayoutImmediate(RectTransform layoutRoot)

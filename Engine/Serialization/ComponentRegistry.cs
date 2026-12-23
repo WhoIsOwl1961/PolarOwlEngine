@@ -8,26 +8,26 @@ using Engine.Scenes;
 
 namespace Engine.Serialization;
 
-/// <summary>Не сохранять свойство в сцену и не показывать в редакторе.</summary>
+/* Не сохранять свойство в сцену и не показывать в редакторе. */
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class DontSaveAttribute : Attribute
 {
 }
 
-/// <summary>
-/// Компонент сам сохраняет то, что не лежит в обычных свойствах (список анимаций, клетки карты).
-/// Вызывается вдобавок к сохранению свойств.
-/// </summary>
+/*
+ * Компонент сам сохраняет то, что не лежит в обычных свойствах (список анимаций, клетки карты).
+ * Вызывается вдобавок к сохранению свойств.
+ */
 public interface ICustomSerialization
 {
-    /// <summary>Дописать свои данные в data.</summary>
+    /* Дописать свои данные в data. */
     void SaveData(System.Text.Json.Nodes.JsonObject data);
 
-    /// <summary>Прочитать свои данные (до AddComponent, то есть до Awake).</summary>
+    /* Прочитать свои данные (до AddComponent, то есть до Awake). */
     void LoadData(System.Text.Json.Nodes.JsonObject data);
 }
 
-/// <summary>Сохраняемое свойство компонента.</summary>
+/* Сохраняемое свойство компонента. */
 public sealed class ComponentProperty
 {
     internal ComponentProperty(PropertyInfo info)
@@ -48,11 +48,11 @@ public sealed class ComponentProperty
     public void SetValue(Component component, object? value) => Info.SetValue(component, value);
 }
 
-/// <summary>
-/// Все типы компонентов игры и движка и их сохраняемые свойства.
-/// Сохраняются публичные свойства с публичными get и set поддерживаемых типов
-/// (числа, bool, string, enum, Vector2, Color, RectInt, RectF, ресурсы, ссылки на объекты).
-/// </summary>
+/*
+ * Все типы компонентов игры и движка и их сохраняемые свойства.
+ * Сохраняются публичные свойства с публичными get и set поддерживаемых типов
+ * (числа, bool, string, enum, Vector2, Color, RectInt, RectF, ресурсы, ссылки на объекты).
+ */
 public static class ComponentRegistry
 {
     private static readonly ConcurrentDictionary<Type, IReadOnlyList<ComponentProperty>> s_properties = new();
@@ -60,17 +60,17 @@ public static class ComponentRegistry
     private static IReadOnlyList<Type>? s_types;
     private static Assembly? s_scriptAssembly;
 
-    /// <summary>
-    /// Редактор: сборка со скриптами проекта. После каждой компиляции подгружается новая,
-    /// а старые (выгружаемые) больше не попадают в список компонентов.
-    /// </summary>
+    /*
+     * Редактор: сборка со скриптами проекта. После каждой компиляции подгружается новая,
+     * а старые (выгружаемые) больше не попадают в список компонентов.
+     */
     internal static void SetScriptAssembly(Assembly? assembly)
     {
         s_scriptAssembly = assembly;
         Reset();
     }
 
-    /// <summary>Сбросить все кэши типов и свойств.</summary>
+    /* Сбросить все кэши типов и свойств. */
     internal static void Reset()
     {
         s_types = null;
@@ -79,10 +79,10 @@ public static class ComponentRegistry
         ComponentHooks.Clear();
     }
 
-    /// <summary>Все компоненты, которые можно создать (есть конструктор без параметров), по алфавиту.</summary>
+    /* Все компоненты, которые можно создать (есть конструктор без параметров), по алфавиту. */
     public static IReadOnlyList<Type> ComponentTypes => s_types ??= FindComponentTypes();
 
-    /// <summary>Тип компонента по имени (полному или короткому).</summary>
+    /* Тип компонента по имени (полному или короткому). */
     public static Type? FindType(string name)
     {
         foreach (var type in ComponentTypes)
@@ -111,7 +111,7 @@ public static class ComponentRegistry
                 .Select(p => new ComponentProperty(p))
                 .ToArray());
 
-    /// <summary>Компонент «как после new» — чтобы не сохранять значения по умолчанию.</summary>
+    /* Компонент «как после new» — чтобы не сохранять значения по умолчанию. */
     internal static Component? GetDefaultInstance(Type type) =>
         s_defaults.GetOrAdd(type, static t =>
         {
@@ -135,11 +135,11 @@ public static class ComponentRegistry
             || IsAssetType(underlying) || IsReferenceType(underlying);
     }
 
-    /// <summary>Ресурсы: в файле хранится ключ (путь), а не сами данные.</summary>
+    /* Ресурсы: в файле хранится ключ (путь), а не сами данные. */
     public static bool IsAssetType(Type type) =>
         type == typeof(Texture) || type == typeof(Font) || type == typeof(SpriteSheet) || type == typeof(SoundEffect);
 
-    /// <summary>Ссылки на другие объекты сцены: в файле хранится номер объекта.</summary>
+    /* Ссылки на другие объекты сцены: в файле хранится номер объекта. */
     public static bool IsReferenceType(Type type) => type == typeof(Transform) || type == typeof(GameObject);
 
     private static IReadOnlyList<Type> FindComponentTypes()

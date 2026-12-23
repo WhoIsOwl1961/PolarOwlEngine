@@ -3,23 +3,23 @@ using System.Text.RegularExpressions;
 
 namespace OwlEditor;
 
-/// <summary>Работа с файлами проекта игры: .csproj, путь к движку, сведения о программе.</summary>
+/* Работа с файлами проекта игры: .csproj, путь к движку, сведения о программе. */
 internal static partial class ProjectFiles
 {
-    /// <summary>Файл подключения движка рядом с редактором.</summary>
+    /* Файл подключения движка рядом с редактором. */
     public static string EnginePropsPath => Path.Combine(AppContext.BaseDirectory, "OwlEngine.props");
 
-    /// <summary>Это папка проекта (есть project.owl или .csproj)?</summary>
+    /* Это папка проекта (есть project.owl или .csproj)? */
     public static bool IsProjectFolder(string folder) =>
         Directory.Exists(folder)
         && (File.Exists(Path.Combine(folder, Engine.Project.ProjectSettings.FileName))
             || Directory.EnumerateFiles(folder, "*.csproj").Any());
 
-    /// <summary>.csproj проекта (первый в папке) или null.</summary>
+    /* .csproj проекта (первый в папке) или null. */
     public static string? FindCsproj(string folder) =>
         Directory.Exists(folder) ? Directory.EnumerateFiles(folder, "*.csproj").OrderBy(f => f).FirstOrDefault() : null;
 
-    /// <summary>Имя сборки: из AssemblyName в .csproj, иначе по имени файла.</summary>
+    /* Имя сборки: из AssemblyName в .csproj, иначе по имени файла. */
     public static string GetAssemblyName(string csproj)
     {
         try
@@ -34,10 +34,10 @@ internal static partial class ProjectFiles
         return Path.GetFileNameWithoutExtension(csproj);
     }
 
-    /// <summary>
-    /// Проект ссылается на OwlEngine.props этого редактора. Если редактор переехал
-    /// (или собран в Release вместо Debug) — путь в .csproj исправляется.
-    /// </summary>
+    /*
+     * Проект ссылается на OwlEngine.props этого редактора. Если редактор переехал
+     * (или собран в Release вместо Debug) — путь в .csproj исправляется.
+     */
     public static void EnsureEngineImport(string csproj)
     {
         try
@@ -69,10 +69,10 @@ internal static partial class ProjectFiles
         }
     }
 
-    /// <summary>
-    /// Сборка из командной строки: build.cmd и build.ps1 в папке проекта (ошибки — в build-errors.txt).
-    /// build.ps1 обновляется, если в редакторе новая версия.
-    /// </summary>
+    /*
+     * Сборка из командной строки: build.cmd и build.ps1 в папке проекта (ошибки — в build-errors.txt).
+     * build.ps1 обновляется, если в редакторе новая версия.
+     */
     public static void EnsureBuildScripts(string projectFolder)
     {
         try
@@ -104,7 +104,7 @@ internal static partial class ProjectFiles
         }
     }
 
-    /// <summary>Название, студия и версия — в свойства .exe (Product, Company, Version в .csproj).</summary>
+    /* Название, студия и версия — в свойства .exe (Product, Company, Version в .csproj). */
     public static void UpdateProductInfo(string csproj, string product, string company, string version)
     {
         try

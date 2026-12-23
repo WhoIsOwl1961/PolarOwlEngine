@@ -4,7 +4,7 @@ using EngineColor = Engine.Graphics.Color;
 
 namespace UnityEngine;
 
-/// <summary>Цвет как в Unity: r, g, b, a в 0..1. Неявно превращается в цвет движка и обратно.</summary>
+/* Цвет как в Unity: r, g, b, a в 0..1. Неявно превращается в цвет движка и обратно. */
 [Serializable]
 public struct Color : IEquatable<Color>
 {
@@ -61,7 +61,7 @@ public struct Color : IEquatable<Color>
         }
     }
 
-    /// <summary>Яркость в оттенках серого.</summary>
+    /* Яркость в оттенках серого. */
     public readonly float grayscale => 0.299f * r + 0.587f * g + 0.114f * b;
 
     public readonly float maxColorComponent => MathF.Max(MathF.Max(r, g), b);
@@ -71,7 +71,7 @@ public struct Color : IEquatable<Color>
     public static Color LerpUnclamped(Color a, Color b, float t) => new(
         a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
 
-    /// <summary>Цвет из HSV (всё в 0..1).</summary>
+    /* Цвет из HSV (всё в 0..1). */
     public static Color HSVToRGB(float H, float S, float V) => HSVToRGB(H, S, V, true);
 
     public static Color HSVToRGB(float H, float S, float V, bool hdr)
@@ -146,7 +146,7 @@ public struct Color : IEquatable<Color>
         string.Format(CultureInfo.InvariantCulture, "RGBA({0:F3}, {1:F3}, {2:F3}, {3:F3})", r, g, b, a);
 }
 
-/// <summary>Цвет из байтов 0..255.</summary>
+/* Цвет из байтов 0..255. */
 [Serializable]
 public struct Color32 : IEquatable<Color32>
 {

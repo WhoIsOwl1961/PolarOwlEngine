@@ -4,11 +4,11 @@ using Engine.Input;
 
 namespace Engine.UI;
 
-/// <summary>
-/// Поле ввода текста в одну строку. Клик — фокус (игра перестаёт получать клавиши), Enter — Submitted,
-/// Esc или клик мимо — выход из поля. Стрелки, Home/End, Backspace/Delete, Ctrl+V — вставка, Ctrl+C — копировать всё.
-/// Печатает с учётом раскладки (русский, английский) и Shift.
-/// </summary>
+/*
+ * Поле ввода текста в одну строку. Клик — фокус (игра перестаёт получать клавиши), Enter — Submitted,
+ * Esc или клик мимо — выход из поля. Стрелки, Home/End, Backspace/Delete, Ctrl+V — вставка, Ctrl+C — копировать всё.
+ * Печатает с учётом раскладки (русский, английский) и Shift.
+ */
 public class TextBox : UIElement
 {
     private string _text = "";
@@ -16,10 +16,10 @@ public class TextBox : UIElement
     private float _scroll;
     private float _blink;
 
-    /// <summary>Текст изменился (при каждом символе).</summary>
+    /* Текст изменился (при каждом символе). */
     public event Action<string>? TextChanged;
 
-    /// <summary>Нажат Enter.</summary>
+    /* Нажат Enter. */
     public event Action<string>? Submitted;
 
     public string Text
@@ -38,23 +38,23 @@ public class TextBox : UIElement
         }
     }
 
-    /// <summary>Серый текст-подсказка, пока поле пустое.</summary>
+    /* Серый текст-подсказка, пока поле пустое. */
     public string Placeholder { get; set; } = "";
 
-    /// <summary>Максимум символов (0 — без ограничения).</summary>
+    /* Максимум символов (0 — без ограничения). */
     public int MaxLength { get; set; } = 64;
 
     public Font? Font { get; set; }
 
     public float FontScale { get; set; } = 1f;
 
-    /// <summary>Снимать фокус после Enter.</summary>
+    /* Снимать фокус после Enter. */
     public bool ClearFocusOnSubmit { get; set; } = true;
 
-    /// <summary>Позиция текстового курсора (0 — перед первым символом).</summary>
+    /* Позиция текстового курсора (0 — перед первым символом). */
     public int CaretIndex => _caret;
 
-    /// <summary>Отступ текста от краёв поля.</summary>
+    /* Отступ текста от краёв поля. */
     public float PaddingX { get; set; } = 10f;
 
     protected internal override bool IsInteractive => true;

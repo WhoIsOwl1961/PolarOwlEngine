@@ -6,12 +6,12 @@ using Engine.Scenes;
 
 namespace Engine.Physics;
 
-/// <summary>
-/// Форма объекта для столкновений. Без Rigidbody на том же объекте коллайдер неподвижный (стена, пол).
-/// С Rigidbody — форма тела (можно несколько коллайдеров на одном объекте).
-/// Размеры в пикселях; масштаб объекта (Transform.Scale) учитывается при создании.
-/// Изменил размер или масштаб после создания — вызови Refresh().
-/// </summary>
+/*
+ * Форма объекта для столкновений. Без Rigidbody на том же объекте коллайдер неподвижный (стена, пол).
+ * С Rigidbody — форма тела (можно несколько коллайдеров на одном объекте).
+ * Размеры в пикселях; масштаб объекта (Transform.Scale) учитывается при создании.
+ * Изменил размер или масштаб после создания — вызови Refresh().
+ */
 public abstract class Collider : Component
 {
     private bool _isTrigger;
@@ -32,16 +32,16 @@ public abstract class Collider : Component
     internal Vector2 BuiltPosition;
     internal float BuiltRotation;
 
-    /// <summary>Rigidbody, к которому прикреплён коллайдер (null — неподвижный коллайдер).</summary>
+    /* Rigidbody, к которому прикреплён коллайдер (null — неподвижный коллайдер). */
     public Rigidbody? Rigidbody => AttachedBody;
 
-    /// <summary>Форма создана.</summary>
+    /* Форма создана. */
     public bool HasShape => World is not null && !Shape.IsNull();
 
-    /// <summary>
-    /// Триггер: ничего не толкает, только сообщает OnTriggerEnter / OnTriggerExit
-    /// (зона, монетка, чекпоинт). Срабатывает на тела с Rigidbody.
-    /// </summary>
+    /*
+     * Триггер: ничего не толкает, только сообщает OnTriggerEnter / OnTriggerExit
+     * (зона, монетка, чекпоинт). Срабатывает на тела с Rigidbody.
+     */
     public bool IsTrigger
     {
         get => _isTrigger;
@@ -54,7 +54,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Трение 0..1+: 0 — лёд, 0.6 — обычное, 1 — резина.</summary>
+    /* Трение 0..1+: 0 — лёд, 0.6 — обычное, 1 — резина. */
     public float Friction
     {
         get => _friction;
@@ -66,7 +66,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Упругость 0..1: 0 — не отскакивает, 1 — отскакивает без потерь.</summary>
+    /* Упругость 0..1: 0 — не отскакивает, 1 — отскакивает без потерь. */
     public float Bounciness
     {
         get => _bounciness;
@@ -78,7 +78,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Плотность: масса = плотность × площадь (в метрах, 100 px = 1 м). По умолчанию 1.</summary>
+    /* Плотность: масса = плотность × площадь (в метрах, 100 px = 1 м). По умолчанию 1. */
     public float Density
     {
         get => _density;
@@ -90,7 +90,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Сдвиг формы от центра объекта в пикселях.</summary>
+    /* Сдвиг формы от центра объекта в пикселях. */
     public Vector2 Offset
     {
         get => _offset;
@@ -103,7 +103,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Слой столкновений 0..63 (например, 0 — мир, 1 — игрок, 2 — враги, 3 — пули).</summary>
+    /* Слой столкновений 0..63 (например, 0 — мир, 1 — игрок, 2 — враги, 3 — пули). */
     public int CollisionLayer
     {
         get => _collisionLayer;
@@ -114,11 +114,11 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>
-    /// С какими слоями сталкивается: битовая маска. По умолчанию — со всеми.
-    /// Пример: пули не задевают друг друга — CollisionMask = PhysicsWorld.AllLayersExcept(3).
-    /// Столкновение есть, только если оба коллайдера «согласны».
-    /// </summary>
+    /*
+     * С какими слоями сталкивается: битовая маска. По умолчанию — со всеми.
+     * Пример: пули не задевают друг друга — CollisionMask = PhysicsWorld.AllLayersExcept(3).
+     * Столкновение есть, только если оба коллайдера «согласны».
+     */
     public ulong CollisionMask
     {
         get => _collisionMask;
@@ -129,7 +129,7 @@ public abstract class Collider : Component
         }
     }
 
-    /// <summary>Пересоздать форму (после изменения размера, сдвига или масштаба объекта).</summary>
+    /* Пересоздать форму (после изменения размера, сдвига или масштаба объекта). */
     public void Refresh() => World?.RebuildCollider(this);
 
     protected internal override void Awake() => Scene.Physics.AddCollider(this);
@@ -150,13 +150,13 @@ public abstract class Collider : Component
         return def;
     }
 
-    /// <summary>Создать форму Box2D на теле. scale — масштаб объекта в мире.</summary>
+    /* Создать форму Box2D на теле. scale — масштаб объекта в мире. */
     internal abstract B2Shape CreateShape(B2Body body, in B2ShapeDef def, Vector2 scale);
 
-    /// <summary>Нарисовать форму для отладки (в координатах мира).</summary>
+    /* Нарисовать форму для отладки (в координатах мира). */
     internal abstract void DrawDebug(SpriteBatch sprites, Texture circle, Vector2 position, float rotation, Vector2 scale, Color color);
 
-    /// <summary>Размер спрайта объекта (если есть) — для коллайдеров «по картинке».</summary>
+    /* Размер спрайта объекта (если есть) — для коллайдеров «по картинке». */
     internal bool TryGetSpriteSize(out Vector2 size, out Vector2 pivot)
     {
         var sprite = GameObject.GetComponent<SpriteRenderer>();
@@ -195,16 +195,16 @@ public abstract class Collider : Component
     }
 }
 
-/// <summary>
-/// Прямоугольный коллайдер. Size = 0 — по размеру спрайта объекта.
-/// CornerRadius скругляет углы (персонаж не цепляется за стыки плиток).
-/// </summary>
+/*
+ * Прямоугольный коллайдер. Size = 0 — по размеру спрайта объекта.
+ * CornerRadius скругляет углы (персонаж не цепляется за стыки плиток).
+ */
 public sealed class BoxCollider : Collider
 {
     private Vector2 _size;
     private float _cornerRadius;
 
-    /// <summary>Размер в пикселях (до масштаба объекта). 0 — по спрайту.</summary>
+    /* Размер в пикселях (до масштаба объекта). 0 — по спрайту. */
     public Vector2 Size
     {
         get => _size;
@@ -217,7 +217,7 @@ public sealed class BoxCollider : Collider
         }
     }
 
-    /// <summary>Радиус скругления углов в пикселях.</summary>
+    /* Радиус скругления углов в пикселях. */
     public float CornerRadius
     {
         get => _cornerRadius;
@@ -280,12 +280,12 @@ public sealed class BoxCollider : Collider
     }
 }
 
-/// <summary>Круглый коллайдер. Radius = 0 — по спрайту (половина большей стороны).</summary>
+/* Круглый коллайдер. Radius = 0 — по спрайту (половина большей стороны). */
 public sealed class CircleCollider : Collider
 {
     private float _radius;
 
-    /// <summary>Радиус в пикселях (до масштаба объекта). 0 — по спрайту.</summary>
+    /* Радиус в пикселях (до масштаба объекта). 0 — по спрайту. */
     public float Radius
     {
         get => _radius;
@@ -338,16 +338,16 @@ public sealed class CircleCollider : Collider
     }
 }
 
-/// <summary>
-/// Отрезок: тонкая линия-стена (пол уровня, наклонная горка). Не имеет массы —
-/// используй без Rigidbody или с кинематическим телом.
-/// </summary>
+/*
+ * Отрезок: тонкая линия-стена (пол уровня, наклонная горка). Не имеет массы —
+ * используй без Rigidbody или с кинематическим телом.
+ */
 public sealed class EdgeCollider : Collider
 {
     private Vector2 _start = new(-50f, 0f);
     private Vector2 _end = new(50f, 0f);
 
-    /// <summary>Начало отрезка относительно объекта, в пикселях.</summary>
+    /* Начало отрезка относительно объекта, в пикселях. */
     public Vector2 PointA
     {
         get => _start;
@@ -358,7 +358,7 @@ public sealed class EdgeCollider : Collider
         }
     }
 
-    /// <summary>Конец отрезка относительно объекта, в пикселях.</summary>
+    /* Конец отрезка относительно объекта, в пикселях. */
     public Vector2 PointB
     {
         get => _end;

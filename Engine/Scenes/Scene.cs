@@ -7,11 +7,11 @@ using Engine.UI;
 
 namespace Engine.Scenes;
 
-/// <summary>
-/// Сцена: набор объектов, камера и логика уровня или экрана (меню, уровень, магазин).
-/// Наследуйся, создавай объекты в OnLoad, переключай через Game.LoadScene(new МояСцена()).
-/// Каждый кадр: Start новых компонентов → FixedUpdate → Update → OnUpdate → LateUpdate → отрисовка.
-/// </summary>
+/*
+ * Сцена: набор объектов, камера и логика уровня или экрана (меню, уровень, магазин).
+ * Наследуйся, создавай объекты в OnLoad, переключай через Game.LoadScene(new МояСцена()).
+ * Каждый кадр: Start новых компонентов → FixedUpdate → Update → OnUpdate → LateUpdate → отрисовка.
+ */
 public partial class Scene
 {
     private readonly List<GameObject> _objects = new();
@@ -31,26 +31,26 @@ public partial class Scene
     private UICanvas? _ui;
     private PhysicsWorld? _physics;
 
-    /// <summary>Игра, в которой загружена сцена.</summary>
+    /* Игра, в которой загружена сцена. */
     public Game Game =>
         _game ?? throw new InvalidOperationException("Сцена ещё не загружена: используй Game.LoadScene(...).");
 
-    /// <summary>Камера сцены: через неё рисуется мир.</summary>
+    /* Камера сцены: через неё рисуется мир. */
     public Camera2D Camera { get; } = new();
 
-    /// <summary>
-    /// Интерфейс сцены: кнопки, панели, поля. Добавляй элементы через UI.Add(...).
-    /// Рисуется поверх мира, получает мышь раньше компонентов сцены.
-    /// </summary>
+    /*
+     * Интерфейс сцены: кнопки, панели, поля. Добавляй элементы через UI.Add(...).
+     * Рисуется поверх мира, получает мышь раньше компонентов сцены.
+     */
     public UICanvas UI => _ui ??= new UICanvas(Game);
 
-    /// <summary>
-    /// Физика сцены (Box2D): гравитация, лучи, поиск коллайдеров в области.
-    /// Создаётся сама, когда на сцене появляется первый Rigidbody или коллайдер.
-    /// </summary>
+    /*
+     * Физика сцены (Box2D): гравитация, лучи, поиск коллайдеров в области.
+     * Создаётся сама, когда на сцене появляется первый Rigidbody или коллайдер.
+     */
     public PhysicsWorld Physics => _physics ??= new PhysicsWorld(this);
 
-    /// <summary>Есть ли у сцены физика (чтобы не создавать её лишний раз).</summary>
+    /* Есть ли у сцены физика (чтобы не создавать её лишний раз). */
     public bool HasPhysics => _physics is not null;
 
     public IReadOnlyList<GameObject> Objects => _objects;
@@ -59,11 +59,11 @@ public partial class Scene
 
     public bool IsLoaded => _game is not null;
 
-    /// <summary>
-    /// Сцена открыта в редакторе для правки: это просто данные. Компоненты не просыпаются (Awake),
-    /// не запускаются (Start) и не обновляются — свой код игры работает только после «Играть».
-    /// Задаётся до загрузки сцены.
-    /// </summary>
+    /*
+     * Сцена открыта в редакторе для правки: это просто данные. Компоненты не просыпаются (Awake),
+     * не запускаются (Start) и не обновляются — свой код игры работает только после «Играть».
+     * Задаётся до загрузки сцены.
+     */
     internal bool EditMode { get; set; }
 
     public int ScreenWidth => Game.ScreenWidth;
@@ -78,10 +78,10 @@ public partial class Scene
 
     protected ContentManager Content => Game.Content;
 
-    /// <summary>Создать объект. parent — родитель (позиция объекта станет относительной).</summary>
-    /// <summary>
-    /// Создать объект из префаба: var box = Instantiate(Content.LoadPrefab("Prefabs/box.prefab"), позиция).
-    /// </summary>
+    /* Создать объект. parent — родитель (позиция объекта станет относительной).
+     *
+     * Создать объект из префаба: var box = Instantiate(Content.LoadPrefab("Prefabs/box.prefab"), позиция).
+     */
     public GameObject Instantiate(Prefab prefab, Vector2 position, GameObject? parent = null) =>
         SceneSerializer.Instantiate(this, prefab.Data, position, parent)
         ?? throw new InvalidOperationException($"Префаб «{prefab.Name}» пустой.");
@@ -99,7 +99,7 @@ public partial class Scene
         return gameObject;
     }
 
-    /// <summary>Первый объект с таким именем или null.</summary>
+    /* Первый объект с таким именем или null. */
     public GameObject? Find(string name)
     {
         foreach (var gameObject in _objects)
@@ -110,7 +110,7 @@ public partial class Scene
         return null;
     }
 
-    /// <summary>Первый объект с таким тегом или null.</summary>
+    /* Первый объект с таким тегом или null. */
     public GameObject? FindWithTag(string tag)
     {
         foreach (var gameObject in _objects)
@@ -121,7 +121,7 @@ public partial class Scene
         return null;
     }
 
-    /// <summary>Все объекты с таким тегом — дописываются в results.</summary>
+    /* Все объекты с таким тегом — дописываются в results. */
     public void FindAllWithTag(string tag, List<GameObject> results)
     {
         foreach (var gameObject in _objects)
@@ -131,7 +131,7 @@ public partial class Scene
         }
     }
 
-    /// <summary>Первый компонент нужного типа во всей сцене или null.</summary>
+    /* Первый компонент нужного типа во всей сцене или null. */
     public T? FindComponent<T>() where T : class
     {
         foreach (var gameObject in _objects)
@@ -145,7 +145,7 @@ public partial class Scene
         return null;
     }
 
-    /// <summary>Все компоненты нужного типа во всей сцене — дописываются в results.</summary>
+    /* Все компоненты нужного типа во всей сцене — дописываются в results. */
     public void FindComponents<T>(List<T> results) where T : class
     {
         foreach (var gameObject in _objects)
@@ -155,7 +155,7 @@ public partial class Scene
         }
     }
 
-    /// <summary>Удалить объект вместе с детьми. Объект пропадёт в конце текущего шага.</summary>
+    /* Удалить объект вместе с детьми. Объект пропадёт в конце текущего шага. */
     public void Destroy(GameObject gameObject)
     {
         if (gameObject.IsDestroyed || gameObject.Scene != this)
@@ -163,16 +163,16 @@ public partial class Scene
         MarkDestroyed(gameObject);
     }
 
-    /// <summary>Создание объектов сцены. Здесь уже доступны Game, Keyboard, Mouse и т. д.</summary>
+    /* Создание объектов сцены. Здесь уже доступны Game, Keyboard, Mouse и т. д. */
     protected virtual void OnLoad() { }
 
-    /// <summary>Логика сцены с фиксированным шагом (после FixedUpdate компонентов).</summary>
+    /* Логика сцены с фиксированным шагом (после FixedUpdate компонентов). */
     protected virtual void OnFixedUpdate(float dt) { }
 
-    /// <summary>Логика сцены раз в кадр (после Update компонентов, до LateUpdate).</summary>
+    /* Логика сцены раз в кадр (после Update компонентов, до LateUpdate). */
     protected virtual void OnUpdate(float dt) { }
 
-    /// <summary>Вызывается перед выгрузкой сцены (до удаления объектов).</summary>
+    /* Вызывается перед выгрузкой сцены (до удаления объектов). */
     protected virtual void OnUnload() { }
 
     internal void RegisterComponent(Component component)
@@ -262,7 +262,7 @@ public partial class Scene
         FlushDestroyed();
     }
 
-    /// <summary>Интерфейс сцены обновляется в начале кадра, до физики и компонентов.</summary>
+    /* Интерфейс сцены обновляется в начале кадра, до физики и компонентов. */
     internal void UpdateUI(float dt)
     {
         if (_ui is null) return;
@@ -286,7 +286,7 @@ public partial class Scene
         FlushDestroyed();
     }
 
-    /// <summary>Вызывается перед отрисовкой сцены (слой Unity ставит камеру).</summary>
+    /* Вызывается перед отрисовкой сцены (слой Unity ставит камеру). */
     internal Action? BeforeDraw { get; set; }
 
     internal void DrawInternal(SpriteBatch sprites)
@@ -352,11 +352,11 @@ public partial class Scene
             using (CpuProfiler.Scope("UI.Scene.Draw")) _ui.Draw(sprites);
     }
 
-    /// <summary>
-    /// Редактор: нарисовать сцену через свою матрицу вида (окно «Сцена» со своей камерой).
-    /// Рисуются все включённые объекты — и запущенные, и нет (в режиме правки Start не вызывается).
-    /// screenView — куда рисовать экранные объекты (надписи интерфейса); null — не рисовать их.
-    /// </summary>
+    /*
+     * Редактор: нарисовать сцену через свою матрицу вида (окно «Сцена» со своей камерой).
+     * Рисуются все включённые объекты — и запущенные, и нет (в режиме правки Start не вызывается).
+     * screenView — куда рисовать экранные объекты (надписи интерфейса); null — не рисовать их.
+     */
     internal void DrawEditor(SpriteBatch sprites, Matrix3x2 worldView, Matrix3x2? screenView)
     {
         using var profile = CpuProfiler.Scope("Editor.Scene.Render2D");
@@ -399,18 +399,18 @@ public partial class Scene
         _screenQueue.Clear();
     }
 
-    /// <summary>Редактор: убрать удалённые объекты (в режиме правки шагов игры нет, а список надо чистить).</summary>
+    /* Редактор: убрать удалённые объекты (в режиме правки шагов игры нет, а список надо чистить). */
     internal void EditorFlush() => FlushDestroyed();
 
-    /// <summary>Своё рисование сцены движка (заставки) — после объектов, под интерфейсом.</summary>
+    /* Своё рисование сцены движка (заставки) — после объектов, под интерфейсом. */
     internal virtual void DrawCustom(SpriteBatch sprites)
     {
     }
 
-    /// <summary>
-    /// Вызывает метод нужной фазы у компонентов из списка и попутно убирает из него удалённые.
-    /// В списках только компоненты, которые этот метод действительно переопределили.
-    /// </summary>
+    /*
+     * Вызывает метод нужной фазы у компонентов из списка и попутно убирает из него удалённые.
+     * В списках только компоненты, которые этот метод действительно переопределили.
+     */
     private void RunPhase(List<Component> list, Phase phase, float dt)
     {
         string method = phase switch { Phase.FixedUpdate => "FixedUpdate", Phase.LateUpdate => "LateUpdate", _ => "Update" };

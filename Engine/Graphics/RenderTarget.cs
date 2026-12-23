@@ -2,10 +2,10 @@ using Brutal.OpenGlApi;
 
 namespace Engine.Graphics;
 
-/// <summary>
-/// Картинка в видеопамяти, в которую можно рисовать вместо экрана (кадровый буфер OpenGL).
-/// Редактор рисует в такие картинки окна «Сцена» и «Игра» и показывает их в своих окнах.
-/// </summary>
+/*
+ * Картинка в видеопамяти, в которую можно рисовать вместо экрана (кадровый буфер OpenGL).
+ * Редактор рисует в такие картинки окна «Сцена» и «Игра» и показывает их в своих окнах.
+ */
 internal sealed class RenderTarget : IDisposable
 {
     private readonly GlTexture[] _texture = new GlTexture[1];
@@ -19,12 +19,12 @@ internal sealed class RenderTarget : IDisposable
 
     public int Height { get; private set; }
 
-    /// <summary>Номер текстуры OpenGL (для ImGui.Image).</summary>
+    /* Номер текстуры OpenGL (для ImGui.Image). */
     public uint TextureId => _texture[0].Id;
 
     public bool IsCreated => _created;
 
-    /// <summary>Задать размер в пикселях. Если размер не изменился, ничего не делает.</summary>
+    /* Задать размер в пикселях. Если размер не изменился, ничего не делает. */
     public unsafe void Resize(int width, int height)
     {
         width = Math.Max(1, width);
@@ -62,14 +62,14 @@ internal sealed class RenderTarget : IDisposable
         OpenGl.BindFramebuffer(OpenGl.GL_FRAMEBUFFER, default(GlFramebuffer));
     }
 
-    /// <summary>Рисовать сюда: дальше всё попадает в картинку, а не на экран.</summary>
+    /* Рисовать сюда: дальше всё попадает в картинку, а не на экран. */
     public void Bind()
     {
         OpenGl.BindFramebuffer(OpenGl.GL_FRAMEBUFFER, _framebuffer[0]);
         OpenGl.Viewport(0, 0, Width, Height);
     }
 
-    /// <summary>Снова рисовать на экран (в окно).</summary>
+    /* Снова рисовать на экран (в окно). */
     public static void Unbind() => OpenGl.BindFramebuffer(OpenGl.GL_FRAMEBUFFER, default(GlFramebuffer));
 
     public void Dispose()

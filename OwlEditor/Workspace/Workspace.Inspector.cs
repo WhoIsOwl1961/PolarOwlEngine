@@ -62,7 +62,7 @@ internal sealed partial class Workspace
         ImGui.End();
     }
 
-    /// <summary>Ничего не выбрано — настройки самой сцены: фон и гравитация.</summary>
+    /* Ничего не выбрано — настройки самой сцены: фон и гравитация. */
     private void DrawSceneSettings()
     {
         if (ActiveScene is not { } scene)
@@ -216,7 +216,7 @@ internal sealed partial class Workspace
         ImGui.PopID();
     }
 
-    /// <summary>Подсказки к компонентам движка.</summary>
+    /* Подсказки к компонентам движка. */
     private void DrawComponentInfo(Component component)
     {
         switch (component)
@@ -239,7 +239,7 @@ internal sealed partial class Workspace
         }
     }
 
-    /// <summary>Компоненты, чьих скриптов нет (не скомпилированы или переименованы).</summary>
+    /* Компоненты, чьих скриптов нет (не скомпилированы или переименованы). */
     private void DrawMissingComponents(GameObject gameObject)
     {
         if (gameObject.MissingComponents is not { Count: > 0 } missing)
@@ -598,7 +598,7 @@ internal sealed partial class Workspace
         }
     }
 
-    /// <summary>Загрузить файл как ресурс нужного типа (через Content — с кэшем и ключом для сцены).</summary>
+    /* Загрузить файл как ресурс нужного типа (через Content — с кэшем и ключом для сцены). */
     private object? LoadAssetFor(Type type, string fullPath)
     {
         string relative = ToAssetPath(fullPath);
@@ -676,7 +676,7 @@ internal sealed partial class Workspace
     private bool IsProjectScript(Type type) =>
         _scripts.Assembly is { } assembly && ReferenceEquals(type.Assembly, assembly);
 
-    /// <summary>Открыть файл скрипта с этим классом (ищется в папке проекта).</summary>
+    /* Открыть файл скрипта с этим классом (ищется в папке проекта). */
     private void OpenScriptFor(Type type)
     {
         _scriptFiles ??= FindScriptFiles();
@@ -686,7 +686,7 @@ internal sealed partial class Workspace
             EditorLog.Warning($"Не нашёл файл со скриптом {type.Name} в папке проекта.");
     }
 
-    /// <summary>Класс → файл .cs, где он объявлен.</summary>
+    /* Класс → файл .cs, где он объявлен. */
     private Dictionary<string, string> FindScriptFiles()
     {
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -709,7 +709,7 @@ internal sealed partial class Workspace
         return result;
     }
 
-    /// <summary>Создать скрипт-компонент в папке Scripts. open — открыть файл в редакторе кода.</summary>
+    /* Создать скрипт-компонент в папке Scripts. open — открыть файл в редакторе кода. */
     private bool CreateScript(string name, bool open, string? folder = null)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^[A-Za-z_][A-Za-z0-9_]*$"))
@@ -734,12 +734,12 @@ internal sealed partial class Workspace
 
             namespace {{AssemblyName}};
 
-            /// <summary>
-            /// {{name}}. Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
-            /// </summary>
+            /*
+             * {{name}}. Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
+             */
             public sealed class {{name}} : Component
             {
-                /// <summary>Пример настройки: скорость.</summary>
+                /* Пример настройки: скорость. */
                 public float Speed { get; set; } = 100f;
 
                 // Один раз — перед первым кадром.

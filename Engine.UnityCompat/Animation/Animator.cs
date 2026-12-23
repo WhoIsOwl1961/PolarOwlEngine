@@ -12,7 +12,7 @@ public enum AnimatorControllerParameterType
     Trigger = 9,
 }
 
-/// <summary>Условие перехода.</summary>
+/* Условие перехода. */
 public enum AnimatorConditionMode
 {
     If = 1,
@@ -37,7 +37,7 @@ public enum AnimatorCullingMode
     CullCompletely = 2,
 }
 
-/// <summary>Параметр контроллера (Float, Int, Bool, Trigger).</summary>
+/* Параметр контроллера (Float, Int, Bool, Trigger). */
 public class AnimatorControllerParameter
 {
     public string name { get; set; } = "";
@@ -48,7 +48,7 @@ public class AnimatorControllerParameter
     public int nameHash => Animator.StringToHash(name);
 }
 
-/// <summary>Условие перехода: параметр, режим, порог.</summary>
+/* Условие перехода: параметр, режим, порог. */
 public struct AnimatorCondition
 {
     public AnimatorConditionMode mode { get; set; }
@@ -56,24 +56,24 @@ public struct AnimatorCondition
     public float threshold { get; set; }
 }
 
-/// <summary>Основа контроллеров анимации.</summary>
+/* Основа контроллеров анимации. */
 public class RuntimeAnimatorController : Object
 {
     public virtual AnimationClip[] animationClips => Array.Empty<AnimationClip>();
 }
 
-/// <summary>
-/// Контроллер Animator, собранный кодом (контроллеры .controller из Unity не читаются). API как у UnityEditor.Animations:
-/// <code>
-/// var controller = new AnimatorController();
-/// controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
-/// var idle = controller.AddMotion(idleClip);       // первое состояние — начальное
-/// var run = controller.AddMotion(runClip);
-/// idle.AddTransition(run).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
-/// run.AddTransition(idle).AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
-/// animator.runtimeAnimatorController = controller;
-/// </code>
-/// </summary>
+/*
+ * Контроллер Animator, собранный кодом (контроллеры .controller из Unity не читаются). API как у UnityEditor.Animations:
+ *
+ * var controller = new AnimatorController();
+ * controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
+ * var idle = controller.AddMotion(idleClip);       // первое состояние — начальное
+ * var run = controller.AddMotion(runClip);
+ * idle.AddTransition(run).AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+ * run.AddTransition(idle).AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
+ * animator.runtimeAnimatorController = controller;
+ *
+ */
 public sealed class AnimatorController : RuntimeAnimatorController
 {
     private readonly List<AnimatorControllerParameter> _parameters = new();
@@ -84,7 +84,7 @@ public sealed class AnimatorController : RuntimeAnimatorController
         layers = new[] { new AnimatorControllerLayer { name = "Base Layer", stateMachine = new AnimatorStateMachine() } };
     }
 
-    /// <summary>Слои (здесь работает только первый).</summary>
+    /* Слои (здесь работает только первый). */
     public AnimatorControllerLayer[] layers { get; set; }
 
     public AnimatorStateMachine stateMachine => layers[0].stateMachine;
@@ -125,7 +125,7 @@ public sealed class AnimatorController : RuntimeAnimatorController
 
     public void RemoveParameter(int index) => _parameters.RemoveAt(index);
 
-    /// <summary>Состояние с клипом (имя — имя клипа). Первое добавленное — начальное.</summary>
+    /* Состояние с клипом (имя — имя клипа). Первое добавленное — начальное. */
     public AnimatorState AddMotion(Motion motion) => AddMotion(motion, 0);
 
     public AnimatorState AddMotion(Motion motion, int layerIndex)
@@ -135,10 +135,10 @@ public sealed class AnimatorController : RuntimeAnimatorController
         return state;
     }
 
-    /// <summary>Пустое состояние (клип — через state.motion).</summary>
+    /* Пустое состояние (клип — через state.motion). */
     public AnimatorState AddState(string name) => stateMachine.AddState(name);
 
-    /// <summary>Переход «из любого состояния» (Any State).</summary>
+    /* Переход «из любого состояния» (Any State). */
     public AnimatorStateTransition AddAnyStateTransition(AnimatorState destinationState) =>
         stateMachine.AddAnyStateTransition(destinationState);
 
@@ -154,7 +154,7 @@ public class AnimatorControllerLayer
     public float defaultWeight { get; set; } = 1f;
 }
 
-/// <summary>Состояния и переходы слоя.</summary>
+/* Состояния и переходы слоя. */
 public sealed class AnimatorStateMachine
 {
     private readonly List<AnimatorState> _states = new();
@@ -162,7 +162,7 @@ public sealed class AnimatorStateMachine
 
     public string name { get; set; } = "Base Layer";
 
-    /// <summary>Начальное состояние (по умолчанию — первое добавленное).</summary>
+    /* Начальное состояние (по умолчанию — первое добавленное). */
     public AnimatorState defaultState { get; set; }
 
     public AnimatorState[] states => _states.ToArray();
@@ -208,7 +208,7 @@ public sealed class AnimatorStateMachine
     }
 }
 
-/// <summary>Состояние: клип (motion), скорость, переходы.</summary>
+/* Состояние: клип (motion), скорость, переходы. */
 public sealed class AnimatorState
 {
     private readonly List<AnimatorStateTransition> _transitions = new();
@@ -227,7 +227,7 @@ public sealed class AnimatorState
 
     public AnimatorStateTransition[] transitions => _transitions.ToArray();
 
-    /// <summary>Переход в другое состояние (без времени выхода — сразу по условиям).</summary>
+    /* Переход в другое состояние (без времени выхода — сразу по условиям). */
     public AnimatorStateTransition AddTransition(AnimatorState destinationState)
     {
         var transition = new AnimatorStateTransition { destinationState = destinationState };
@@ -235,7 +235,7 @@ public sealed class AnimatorState
         return transition;
     }
 
-    /// <summary>defaultExitTime = true — переход не раньше 75% клипа (как в Unity по умолчанию).</summary>
+    /* defaultExitTime = true — переход не раньше 75% клипа (как в Unity по умолчанию). */
     public AnimatorStateTransition AddTransition(AnimatorState destinationState, bool defaultExitTime)
     {
         var transition = AddTransition(destinationState);
@@ -252,7 +252,7 @@ public sealed class AnimatorState
     internal IReadOnlyList<AnimatorStateTransition> TransitionList => _transitions;
 }
 
-/// <summary>Переход: куда, условия, время выхода. duration здесь не используется — переходы мгновенные.</summary>
+/* Переход: куда, условия, время выхода. duration здесь не используется — переходы мгновенные. */
 public sealed class AnimatorStateTransition
 {
     private readonly List<AnimatorCondition> _conditions = new();
@@ -261,7 +261,7 @@ public sealed class AnimatorStateTransition
 
     public bool hasExitTime { get; set; }
 
-    /// <summary>Доля клипа (0..1, для зацикленных — внутри текущего круга), после которой можно переходить.</summary>
+    /* Доля клипа (0..1, для зацикленных — внутри текущего круга), после которой можно переходить. */
     public float exitTime { get; set; } = 0.75f;
 
     public float duration { get; set; } = 0.25f;
@@ -285,7 +285,7 @@ public sealed class AnimatorStateTransition
     internal IReadOnlyList<AnimatorCondition> ConditionList => _conditions;
 }
 
-/// <summary>Сведения о текущем состоянии Animator.</summary>
+/* Сведения о текущем состоянии Animator. */
 public struct AnimatorStateInfo
 {
     internal AnimatorStateInfo(AnimatorState state, float time, float length, bool loop, float speed)
@@ -305,7 +305,7 @@ public struct AnimatorStateInfo
     public int nameHash => fullPathHash;
     public int tagHash { get; }
 
-    /// <summary>Сколько клипа прошло: 0..1 за круг, у зацикленных растёт дальше (1.5 — второй круг, середина).</summary>
+    /* Сколько клипа прошло: 0..1 за круг, у зацикленных растёт дальше (1.5 — второй круг, середина). */
     public float normalizedTime { get; }
     public float length { get; }
     public bool loop { get; }
@@ -321,18 +321,18 @@ public struct AnimatorStateInfo
     public bool IsTag(string tag) => Animator.StringToHash(tag) == tagHash;
 }
 
-/// <summary>Клип текущего состояния.</summary>
+/* Клип текущего состояния. */
 public struct AnimatorClipInfo
 {
     public AnimationClip clip { get; internal set; }
     public float weight { get; internal set; }
 }
 
-/// <summary>
-/// Animator как в Unity: параметры (SetFloat/SetBool/SetInteger/SetTrigger), переходы по условиям, Play/CrossFade,
-/// GetCurrentAnimatorStateInfo. Контроллер собирается кодом (AnimatorController). Один слой, переходы мгновенные.
-/// Работает после Update скриптов (в LateUpdate), как в Unity.
-/// </summary>
+/*
+ * Animator как в Unity: параметры (SetFloat/SetBool/SetInteger/SetTrigger), переходы по условиям, Play/CrossFade,
+ * GetCurrentAnimatorStateInfo. Контроллер собирается кодом (AnimatorController). Один слой, переходы мгновенные.
+ * Работает после Update скриптов (в LateUpdate), как в Unity.
+ */
 public sealed class Animator : Behaviour
 {
     private static readonly Dictionary<string, int> s_hashes = new(StringComparer.Ordinal);
@@ -346,7 +346,7 @@ public sealed class Animator : Behaviour
     [NonSerialized] private bool _initialized;
     private RuntimeAnimatorController _controller;
 
-    /// <summary>Контроллер (AnimatorController, собранный кодом).</summary>
+    /* Контроллер (AnimatorController, собранный кодом). */
     public RuntimeAnimatorController runtimeAnimatorController
     {
         get => _controller;
@@ -381,7 +381,7 @@ public sealed class Animator : Behaviour
 
     // ---------- Параметры ----------
 
-    /// <summary>Число для имени (тот же, что у Unity по смыслу: одинаковые имена — одинаковые числа).</summary>
+    /* Число для имени (тот же, что у Unity по смыслу: одинаковые имена — одинаковые числа). */
     public static int StringToHash(string name)
     {
         name ??= "";
@@ -414,7 +414,7 @@ public sealed class Animator : Behaviour
     public bool GetBool(string name) => GetBool(StringToHash(name));
     public bool GetBool(int id) => Value(id) > 0.5f;
 
-    /// <summary>Триггер: срабатывает в ближайшем переходе с этим условием и сбрасывается.</summary>
+    /* Триггер: срабатывает в ближайшем переходе с этим условием и сбрасывается. */
     public void SetTrigger(string name) => SetTrigger(StringToHash(name));
     public void SetTrigger(int id) => _triggers.Add(id);
     public void ResetTrigger(string name) => ResetTrigger(StringToHash(name));
@@ -443,7 +443,7 @@ public sealed class Animator : Behaviour
 
     // ---------- Состояния ----------
 
-    /// <summary>Перейти в состояние сразу. normalizedTime — откуда начать (0..1).</summary>
+    /* Перейти в состояние сразу. normalizedTime — откуда начать (0..1). */
     public void Play(string stateName, int layer = -1, float normalizedTime = float.NegativeInfinity) =>
         Play(StringToHash(stateName), layer, normalizedTime);
 
@@ -538,7 +538,7 @@ public sealed class Animator : Behaviour
     {
     }
 
-    /// <summary>Сбросить: параметры по умолчанию, начальное состояние.</summary>
+    /* Сбросить: параметры по умолчанию, начальное состояние. */
     public void Rebind()
     {
         _values.Clear();
@@ -563,7 +563,7 @@ public sealed class Animator : Behaviour
         }
     }
 
-    /// <summary>Продвинуть анимацию вручную на deltaTime секунд.</summary>
+    /* Продвинуть анимацию вручную на deltaTime секунд. */
     public new void Update(float deltaTime) => Step(deltaTime);
 
     // ---------- Кадр ----------

@@ -6,19 +6,19 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>Относительно чего двигать и поворачивать.</summary>
+/* Относительно чего двигать и поворачивать. */
 public enum Space
 {
     World = 0,
     Self = 1,
 }
 
-/// <summary>
-/// Transform в стиле Unity поверх Transform движка. Координаты — в единицах Unity:
-/// Y вверх, (0,0) — центр экрана при камере в нуле, поворот в градусах против часовой стрелки.
-/// Перевод в пиксели экрана делается в одном месте — в камере сцены (см. Camera).
-/// z хранится здесь (в движке 2D) и задаёт порядок отрисовки: дальше (больше z) — ниже.
-/// </summary>
+/*
+ * Transform в стиле Unity поверх Transform движка. Координаты — в единицах Unity:
+ * Y вверх, (0,0) — центр экрана при камере в нуле, поворот в градусах против часовой стрелки.
+ * Перевод в пиксели экрана делается в одном месте — в камере сцены (см. Camera).
+ * z хранится здесь (в движке 2D) и задаёт порядок отрисовки: дальше (больше z) — ниже.
+ */
 public class Transform : Object, IEnumerable
 {
     private readonly GameObject _gameObject;
@@ -27,7 +27,7 @@ public class Transform : Object, IEnumerable
 
     internal Transform(GameObject gameObject) => _gameObject = gameObject;
 
-    /// <summary>Transform движка под обёрткой.</summary>
+    /* Transform движка под обёрткой. */
     public EngineTransform Native => _gameObject.Native.Transform;
 
     internal override bool IsAlive => _gameObject.IsAlive;
@@ -52,12 +52,12 @@ public class Transform : Object, IEnumerable
 
     public bool CompareTag(string tag) => _gameObject.CompareTag(tag);
 
-    /// <summary>Менялся ли Transform (здесь всегда true — флаг не отслеживается).</summary>
+    /* Менялся ли Transform (здесь всегда true — флаг не отслеживается). */
     public bool hasChanged { get; set; } = true;
 
     // ---------- Позиция ----------
 
-    /// <summary>Позиция в мире (у RectTransform интерфейса — пиксели экрана, Y вверх).</summary>
+    /* Позиция в мире (у RectTransform интерфейса — пиксели экрана, Y вверх). */
     public virtual Vector3 position
     {
         get => new(Native.WorldPosition.X, Native.WorldPosition.Y, WorldZ);
@@ -68,7 +68,7 @@ public class Transform : Object, IEnumerable
         }
     }
 
-    /// <summary>Позиция относительно родителя.</summary>
+    /* Позиция относительно родителя. */
     public virtual Vector3 localPosition
     {
         get => new(Native.Position.X, Native.Position.Y, _localZ);
@@ -81,7 +81,7 @@ public class Transform : Object, IEnumerable
 
     internal float WorldZ => _localZ + ParentWorldZ;
 
-    /// <summary>Свои z и масштаб по z (для превращения в RectTransform).</summary>
+    /* Свои z и масштаб по z (для превращения в RectTransform). */
     internal float LocalZ
     {
         get => _localZ;
@@ -98,14 +98,14 @@ public class Transform : Object, IEnumerable
 
     // ---------- Поворот ----------
 
-    /// <summary>Поворот в мире, градусы (в 2D важен только z: против часовой стрелки).</summary>
+    /* Поворот в мире, градусы (в 2D важен только z: против часовой стрелки). */
     public Vector3 eulerAngles
     {
         get => new(0f, 0f, Quaternion.Wrap(Native.WorldRotation * Mathf.Rad2Deg));
         set => Native.WorldRotation = value.z * Mathf.Deg2Rad;
     }
 
-    /// <summary>Поворот относительно родителя, градусы.</summary>
+    /* Поворот относительно родителя, градусы. */
     public Vector3 localEulerAngles
     {
         get => new(0f, 0f, Quaternion.Wrap(Native.Rotation * Mathf.Rad2Deg));
@@ -136,12 +136,12 @@ public class Transform : Object, IEnumerable
         }
     }
 
-    /// <summary>Масштаб в мире (только чтение, как в Unity).</summary>
+    /* Масштаб в мире (только чтение, как в Unity). */
     public Vector3 lossyScale => new(Native.WorldScale.X, Native.WorldScale.Y, _localScaleZ * (parent?.lossyScale.z ?? 1f));
 
     // ---------- Направления ----------
 
-    /// <summary>Направление «вправо» (красная ось).</summary>
+    /* Направление «вправо» (красная ось). */
     public Vector3 right
     {
         get
@@ -152,7 +152,7 @@ public class Transform : Object, IEnumerable
         set => Native.WorldRotation = MathF.Atan2(value.y, value.x);
     }
 
-    /// <summary>Направление «вверх» (зелёная ось).</summary>
+    /* Направление «вверх» (зелёная ось). */
     public Vector3 up
     {
         get
@@ -163,7 +163,7 @@ public class Transform : Object, IEnumerable
         set => Native.WorldRotation = MathF.Atan2(-value.x, value.y);
     }
 
-    /// <summary>Вперёд (в 2D — вглубь экрана).</summary>
+    /* Вперёд (в 2D — вглубь экрана). */
     public Vector3 forward => Vector3.forward;
 
     // ---------- Иерархия ----------
@@ -189,7 +189,7 @@ public class Transform : Object, IEnumerable
 
     public void SetParent(Transform parent) => SetParent(parent, true);
 
-    /// <summary>Сменить родителя. worldPositionStays = true — объект останется на том же месте в мире.</summary>
+    /* Сменить родителя. worldPositionStays = true — объект останется на том же месте в мире. */
     public virtual void SetParent(Transform parent, bool worldPositionStays)
     {
         float worldZ = WorldZ;
@@ -212,7 +212,7 @@ public class Transform : Object, IEnumerable
 
     public Transform GetChild(int index) => Wrap(Native.Children[index]);
 
-    /// <summary>Ребёнок по имени или пути «Ребёнок/Внук».</summary>
+    /* Ребёнок по имени или пути «Ребёнок/Внук». */
     public Transform Find(string path)
     {
         if (string.IsNullOrEmpty(path))
@@ -255,7 +255,7 @@ public class Transform : Object, IEnumerable
             Wrap(child).SetParent(null, true);
     }
 
-    /// <summary>Порядок среди братьев (только чтение: движок хранит порядок создания).</summary>
+    /* Порядок среди братьев (только чтение: движок хранит порядок создания). */
     public int GetSiblingIndex()
     {
         if (Native.Parent is null)
@@ -269,7 +269,7 @@ public class Transform : Object, IEnumerable
         return 0;
     }
 
-    /// <summary>Место среди братьев: у интерфейса — порядок отрисовки (позже — выше).</summary>
+    /* Место среди братьев: у интерфейса — порядок отрисовки (позже — выше). */
     public void SetSiblingIndex(int index) => Native.SetSiblingIndex(index);
 
     public void SetAsFirstSibling() => Native.SetSiblingIndex(0);
@@ -285,7 +285,7 @@ public class Transform : Object, IEnumerable
 
     // ---------- Движение ----------
 
-    /// <summary>Сдвинуть. По умолчанию — в своих осях (Space.Self), как в Unity.</summary>
+    /* Сдвинуть. По умолчанию — в своих осях (Space.Self), как в Unity. */
     public void Translate(Vector3 translation, Space relativeTo = Space.Self)
     {
         if (relativeTo == Space.World)
@@ -300,7 +300,7 @@ public class Transform : Object, IEnumerable
     public void Translate(Vector3 translation, Transform relativeTo) =>
         position += relativeTo is null ? translation : relativeTo.TransformDirection(translation);
 
-    /// <summary>Повернуть на углы Эйлера (в 2D — eulers.z градусов против часовой стрелки).</summary>
+    /* Повернуть на углы Эйлера (в 2D — eulers.z градусов против часовой стрелки). */
     public void Rotate(Vector3 eulers, Space relativeTo = Space.Self) => Native.Rotation += eulers.z * Mathf.Deg2Rad;
 
     public void Rotate(float xAngle, float yAngle, float zAngle, Space relativeTo = Space.Self) =>
@@ -309,7 +309,7 @@ public class Transform : Object, IEnumerable
     public void Rotate(Vector3 axis, float angle, Space relativeTo = Space.Self) =>
         Native.Rotation += (axis.z >= 0f ? angle : -angle) * Mathf.Deg2Rad;
 
-    /// <summary>Повернуть вокруг точки мира (в 2D — вокруг оси Z).</summary>
+    /* Повернуть вокруг точки мира (в 2D — вокруг оси Z). */
     public void RotateAround(Vector3 point, Vector3 axis, float angle)
     {
         float degrees = axis.z >= 0f ? angle : -angle;
@@ -321,7 +321,7 @@ public class Transform : Object, IEnumerable
 
     // ---------- Перевод координат ----------
 
-    /// <summary>Точка из локальных координат объекта в мир.</summary>
+    /* Точка из локальных координат объекта в мир. */
     public Vector3 TransformPoint(Vector3 position)
     {
         NVector2 world = NVector2.Transform(new NVector2(position.x, position.y), Native.WorldMatrix);
@@ -330,7 +330,7 @@ public class Transform : Object, IEnumerable
 
     public Vector3 TransformPoint(float x, float y, float z) => TransformPoint(new Vector3(x, y, z));
 
-    /// <summary>Точка из мира в локальные координаты объекта.</summary>
+    /* Точка из мира в локальные координаты объекта. */
     public Vector3 InverseTransformPoint(Vector3 position)
     {
         if (!System.Numerics.Matrix3x2.Invert(Native.WorldMatrix, out var inverse))
@@ -339,7 +339,7 @@ public class Transform : Object, IEnumerable
         return new Vector3(local.X, local.Y, position.z - WorldZ);
     }
 
-    /// <summary>Направление из локальных осей в мир (без масштаба).</summary>
+    /* Направление из локальных осей в мир (без масштаба). */
     public Vector3 TransformDirection(Vector3 direction)
     {
         float angle = Native.WorldRotation;
@@ -354,7 +354,7 @@ public class Transform : Object, IEnumerable
         return new Vector3(direction.x * cos - direction.y * sin, direction.x * sin + direction.y * cos, direction.z);
     }
 
-    /// <summary>Вектор из локальных координат в мир (с масштабом).</summary>
+    /* Вектор из локальных координат в мир (с масштабом). */
     public Vector3 TransformVector(Vector3 vector)
     {
         NVector2 world = NVector2.TransformNormal(new NVector2(vector.x, vector.y), Native.WorldMatrix);

@@ -2,9 +2,9 @@ using System.Numerics;
 
 namespace Engine;
 
-/// <summary>
-/// Прямоугольник с дробными координатами (в мире или на экране). X, Y — левый верхний угол.
-/// </summary>
+/*
+ * Прямоугольник с дробными координатами (в мире или на экране). X, Y — левый верхний угол.
+ */
 public readonly record struct RectF(float X, float Y, float Width, float Height)
 {
     public float Left => X;
@@ -25,7 +25,7 @@ public readonly record struct RectF(float X, float Y, float Width, float Height)
     public bool Intersects(RectF other) =>
         X < other.Right && other.X < Right && Y < other.Bottom && other.Y < Bottom;
 
-    /// <summary>Пересекается ли с кругом (удобно для быстрой проверки «виден ли объект»).</summary>
+    /* Пересекается ли с кругом (удобно для быстрой проверки «виден ли объект»). */
     public bool IntersectsCircle(Vector2 center, float radius) =>
         center.X + radius >= X && center.X - radius <= Right &&
         center.Y + radius >= Y && center.Y - radius <= Bottom;

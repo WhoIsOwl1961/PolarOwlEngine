@@ -4,20 +4,20 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Простейшая «физика» мячика: скорость, гравитация, отскок от краёв экрана.
-/// (Настоящая физика на Box2D будет на этапе 5.)
-/// </summary>
+/*
+ * Простейшая «физика» мячика: скорость, гравитация, отскок от краёв экрана.
+ * (Настоящая физика на Box2D будет на этапе 5.)
+ */
 public sealed class Bouncer : Component
 {
     public Vector2 Velocity { get; set; }
 
     public float Gravity { get; set; } = 900f;
 
-    /// <summary>Какая доля скорости сохраняется при ударе о стенку.</summary>
+    /* Какая доля скорости сохраняется при ударе о стенку. */
     public float Bounciness { get; set; } = 0.8f;
 
-    /// <summary>Радиус мячика в пикселях мира.</summary>
+    /* Радиус мячика в пикселях мира. */
     public float Radius { get; set; } = 16f;
 
     protected override void FixedUpdate(float dt)
@@ -38,7 +38,7 @@ public sealed class Bouncer : Component
     }
 }
 
-/// <summary>Удаляет объект через заданное время; в последнюю секунду он плавно тает.</summary>
+/* Удаляет объект через заданное время; в последнюю секунду он плавно тает. */
 public sealed class Lifetime : Component
 {
     private SpriteRenderer? _sprite;

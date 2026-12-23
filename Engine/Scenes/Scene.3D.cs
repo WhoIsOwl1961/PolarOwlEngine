@@ -5,7 +5,7 @@ namespace Engine.Scenes;
 
 public enum Primitive3D { Cube, Sphere, Plane, Capsule, Cylinder }
 
-/// <summary>Local position, Euler angles in degrees and size in world units.</summary>
+/* Local position, Euler angles in degrees and size in world units. */
 public sealed class Model3D : Component
 {
     public Primitive3D Shape { get; set; }

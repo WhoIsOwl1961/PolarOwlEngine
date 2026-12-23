@@ -3,10 +3,10 @@ using System.Text.Json;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Что редактор помнит о проекте между запусками: открытая сцена, где стояла камера окна «Сцена»,
-/// включены ли сетка и коллайдеры. Файл .owl/editor.json в папке проекта (в git не нужен).
-/// </summary>
+/*
+ * Что редактор помнит о проекте между запусками: открытая сцена, где стояла камера окна «Сцена»,
+ * включены ли сетка и коллайдеры. Файл .owl/editor.json в папке проекта (в git не нужен).
+ */
 internal sealed class ProjectState
 {
     private static readonly JsonSerializerOptions s_options = new() { WriteIndented = true };

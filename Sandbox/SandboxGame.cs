@@ -7,11 +7,11 @@ using Engine.UI;
 
 namespace Sandbox;
 
-/// <summary>
-/// Песочница движка. Сама игра почти пустая: грузит общие ресурсы, переключает сцены,
-/// держит меню паузы (Esc), музыку и настройки игрока, рисует статистику поверх любой сцены.
-/// Вся логика — в сценах (папка Scenes) и компонентах (папка Components).
-/// </summary>
+/*
+ * Песочница движка. Сама игра почти пустая: грузит общие ресурсы, переключает сцены,
+ * держит меню паузы (Esc), музыку и настройки игрока, рисует статистику поверх любой сцены.
+ * Вся логика — в сценах (папка Scenes) и компонентах (папка Components).
+ */
 public sealed class SandboxGame : Game
 {
     private float _statsTimer;
@@ -22,10 +22,10 @@ public sealed class SandboxGame : Game
     {
     }
 
-    /// <summary>Показывать панель статистики (F3).</summary>
+    /* Показывать панель статистики (F3). */
     public bool ShowStats { get; set; } = true;
 
-    /// <summary>Имя игрока из меню паузы (сохраняется в настройках).</summary>
+    /* Имя игрока из меню паузы (сохраняется в настройках). */
     public string PlayerName { get; set; } = "Игрок";
 
     protected override void Load()
@@ -54,10 +54,10 @@ public sealed class SandboxGame : Game
             Console.WriteLine("[!] Запущено под отладчиком (F5): это тоже замедляет игру. Для замера скорости запускай через Ctrl+F5.");
     }
 
-    /// <summary>Сцена из файла: собрана в редакторе (F1) и сохранена в JSON.</summary>
+    /* Сцена из файла: собрана в редакторе (F1) и сохранена в JSON. */
     public const string DemoScenePath = "Scenes/demo.scene";
 
-    /// <summary>Следующая сцена по кругу: Площадка → Мячики → Деревня → Физика → Unity → Сцена из файла.</summary>
+    /* Следующая сцена по кругу: Площадка → Мячики → Деревня → Физика → Unity → Сцена из файла. */
     public void NextScene()
     {
         LoadScene(Scene switch
@@ -95,7 +95,7 @@ public sealed class SandboxGame : Game
         Prefs.SetString("playerName", PlayerName);
     }
 
-    /// <summary>Громкость по имени настройки: master, music, sfx (0..1).</summary>
+    /* Громкость по имени настройки: master, music, sfx (0..1). */
     public void SetVolume(string channel, float value)
     {
         switch (channel)

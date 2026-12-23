@@ -3,10 +3,10 @@ using Engine.Audio;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Звук как в Unity. Сгенерированный: AudioClip.Create(name, samples, channels, frequency, false) + SetData(отсчёты, 0).
-/// Из файла: Resources.Load&lt;AudioClip&gt;("Sounds/jump") (WAV).
-/// </summary>
+/*
+ * Звук как в Unity. Сгенерированный: AudioClip.Create(name, samples, channels, frequency, false) + SetData(отсчёты, 0).
+ * Из файла: Resources.Load<AudioClip>("Sounds/jump") (WAV).
+ */
 public sealed class AudioClip : Object
 {
     public delegate void PCMReaderCallback(float[] data);
@@ -27,7 +27,7 @@ public sealed class AudioClip : Object
         _data = new float[lengthSamples * channels];
     }
 
-    /// <summary>Обёртка над звуком движка (данные не читаются: GetData не работает).</summary>
+    /* Обёртка над звуком движка (данные не читаются: GetData не работает). */
     public AudioClip(SoundEffect sound, string name = null)
     {
         _sound = sound ?? throw new ArgumentNullException(nameof(sound));
@@ -39,10 +39,10 @@ public sealed class AudioClip : Object
         _builtVersion = _version;
     }
 
-    /// <summary>Длина в секундах.</summary>
+    /* Длина в секундах. */
     public float length => frequency > 0 ? samples / (float)frequency : 0f;
 
-    /// <summary>Отсчётов на канал.</summary>
+    /* Отсчётов на канал. */
     public int samples { get; }
 
     public int channels { get; }
@@ -55,10 +55,10 @@ public sealed class AudioClip : Object
 
     public AudioDataLoadState loadState => AudioDataLoadState.Loaded;
 
-    /// <summary>
-    /// Пустой звук нужной длины. lengthSamples — отсчётов на канал, channels — 1 (моно) или 2 (стерео),
-    /// frequency — частота (например, 44100). stream здесь не важен: звук всегда целиком в памяти.
-    /// </summary>
+    /*
+     * Пустой звук нужной длины. lengthSamples — отсчётов на канал, channels — 1 (моно) или 2 (стерео),
+     * frequency — частота (например, 44100). stream здесь не важен: звук всегда целиком в памяти.
+     */
     public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream)
     {
         if (lengthSamples <= 0)
@@ -70,7 +70,7 @@ public sealed class AudioClip : Object
         return new AudioClip(name, lengthSamples, channels, frequency);
     }
 
-    /// <summary>Звук, заполняемый функцией (вызывается один раз для всего звука).</summary>
+    /* Звук, заполняемый функцией (вызывается один раз для всего звука). */
     public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream,
         PCMReaderCallback pcmreadercallback)
     {
@@ -90,7 +90,7 @@ public sealed class AudioClip : Object
         return Create(name, lengthSamples, channels, frequency, stream, pcmreadercallback);
     }
 
-    /// <summary>Записать отсчёты (-1..1; у стерео чередуются левый/правый) начиная с отсчёта offsetSamples.</summary>
+    /* Записать отсчёты (-1..1; у стерео чередуются левый/правый) начиная с отсчёта offsetSamples. */
     public bool SetData(float[] data, int offsetSamples)
     {
         if (data is null)
@@ -109,7 +109,7 @@ public sealed class AudioClip : Object
         return true;
     }
 
-    /// <summary>Прочитать отсчёты.</summary>
+    /* Прочитать отсчёты. */
     public bool GetData(float[] data, int offsetSamples)
     {
         if (data is null)
@@ -127,7 +127,7 @@ public sealed class AudioClip : Object
 
     public bool UnloadAudioData() => true;
 
-    /// <summary>Звук движка для этих данных (собирается заново после SetData).</summary>
+    /* Звук движка для этих данных (собирается заново после SetData). */
     internal SoundEffect GetSound(AudioSystem audio)
     {
         if (_builtVersion == _version && _sound is not null)

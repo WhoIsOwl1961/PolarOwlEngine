@@ -6,13 +6,13 @@ using Engine.Serialization;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Скрипт в стиле Unity. Пиши обычные методы Unity — они вызываются сами (приватные тоже):
-/// Awake, OnEnable, Start (можно IEnumerator), Update, FixedUpdate, LateUpdate, OnDisable, OnDestroy,
-/// OnMouseDown/Up/UpAsButton/Enter/Exit/Over/Drag (по спрайту под курсором), OnApplicationQuit.
-/// Корутины: StartCoroutine(IEnumerator), StopCoroutine, StopAllCoroutines; они идут в Update объекта
-/// и останавливаются при Destroy и выключении объекта (SetActive(false)).
-/// </summary>
+/*
+ * Скрипт в стиле Unity. Пиши обычные методы Unity — они вызываются сами (приватные тоже):
+ * Awake, OnEnable, Start (можно IEnumerator), Update, FixedUpdate, LateUpdate, OnDisable, OnDestroy,
+ * OnMouseDown/Up/UpAsButton/Enter/Exit/Over/Drag (по спрайту под курсором), OnApplicationQuit.
+ * Корутины: StartCoroutine(IEnumerator), StopCoroutine, StopAllCoroutines; они идут в Update объекта
+ * и останавливаются при Destroy и выключении объекта (SetActive(false)).
+ */
 public class MonoBehaviour : Behaviour
 {
     [NonSerialized] private readonly Delegate[] _handlers;
@@ -33,10 +33,10 @@ public class MonoBehaviour : Behaviour
         HandlesMouse = mouse;
     }
 
-    /// <summary>У скрипта есть OnMouseDown/Up/Enter/Exit/Over/Drag — его объект ловит мышь.</summary>
+    /* У скрипта есть OnMouseDown/Up/Enter/Exit/Over/Drag — его объект ловит мышь. */
     internal bool HandlesMouse { get; }
 
-    /// <summary>Debug.Log из скрипта.</summary>
+    /* Debug.Log из скрипта. */
     public static void print(object message) => Debug.Log(message);
 
     [DontSave]
@@ -62,7 +62,7 @@ public class MonoBehaviour : Behaviour
             CallOnDisable();
     }
 
-    /// <summary>Объект жив и активен с учётом родителей.</summary>
+    /* Объект жив и активен с учётом родителей. */
     internal bool IsActiveForMessages => IsObjectActive;
 
     private bool IsObjectActive => IsAlive && Owner.IsActiveInHierarchy;
@@ -78,7 +78,7 @@ public class MonoBehaviour : Behaviour
             RunAwake(); // иначе — при включении объекта (как в Unity)
     }
 
-    /// <summary>Отложенный Awake (после Instantiate).</summary>
+    /* Отложенный Awake (после Instantiate). */
     internal void RunDeferredAwake()
     {
         if (!_awoken && !_destroyed && IsObjectActive)
@@ -168,7 +168,7 @@ public class MonoBehaviour : Behaviour
         Send(Message.OnDisable);
     }
 
-    /// <summary>Объект (или родитель) включили через SetActive(true).</summary>
+    /* Объект (или родитель) включили через SetActive(true). */
     internal void HandleActivated()
     {
         if (_destroyed)
@@ -179,7 +179,7 @@ public class MonoBehaviour : Behaviour
             CallOnEnable();
     }
 
-    /// <summary>Объект (или родитель) выключили через SetActive(false).</summary>
+    /* Объект (или родитель) выключили через SetActive(false). */
     internal void HandleDeactivated()
     {
         if (_onEnableCalled)
@@ -226,7 +226,7 @@ public class MonoBehaviour : Behaviour
 
     // ---------- Корутины ----------
 
-    /// <summary>Запустить корутину: выполнится сразу до первого yield, дальше — по кадрам.</summary>
+    /* Запустить корутину: выполнится сразу до первого yield, дальше — по кадрам. */
     public Coroutine StartCoroutine(IEnumerator routine)
     {
         if (routine is null)
@@ -244,7 +244,7 @@ public class MonoBehaviour : Behaviour
         return coroutine;
     }
 
-    /// <summary>Запустить корутину по имени метода (метод возвращает IEnumerator).</summary>
+    /* Запустить корутину по имени метода (метод возвращает IEnumerator). */
     public Coroutine StartCoroutine(string methodName) => StartCoroutine(methodName, null);
 
     public Coroutine StartCoroutine(string methodName, object value)
@@ -322,11 +322,11 @@ public class MonoBehaviour : Behaviour
 
     // ---------- Invoke ----------
 
-    /// <summary>Вызвать метод по имени через time секунд.</summary>
+    /* Вызвать метод по имени через time секунд. */
     public void Invoke(string methodName, float time) =>
         (_invokes ??= new List<InvokeEntry>()).Add(new InvokeEntry(methodName, UnityEngine.Time.time + time, -1f));
 
-    /// <summary>Вызвать через time секунд, потом повторять каждые repeatRate секунд.</summary>
+    /* Вызвать через time секунд, потом повторять каждые repeatRate секунд. */
     public void InvokeRepeating(string methodName, float time, float repeatRate)
     {
         if (repeatRate <= 0.00001f && repeatRate != 0f)
@@ -423,7 +423,7 @@ public class MonoBehaviour : Behaviour
         private static readonly string[] s_names = Enum.GetNames(typeof(Message));
         internal static string Name(Message message) => s_names[(int)message];
 
-        /// <summary>Забыть найденные методы (редактор перезагружает скрипты).</summary>
+        /* Забыть найденные методы (редактор перезагружает скрипты). */
         public static void Clear() => s_cache.Clear();
 
         public static Delegate[] Bind(MonoBehaviour target)

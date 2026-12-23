@@ -5,7 +5,7 @@ using NVector3 = System.Numerics.Vector3;
 
 namespace UnityEngine;
 
-/// <summary>3D-вектор как в Unity. В 2D-играх z — глубина (порядок отрисовки), x/y — позиция.</summary>
+/* 3D-вектор как в Unity. В 2D-играх z — глубина (порядок отрисовки), x/y — позиция. */
 [Serializable]
 public struct Vector3 : IEquatable<Vector3>, IFormattable
 {
@@ -98,7 +98,7 @@ public struct Vector3 : IEquatable<Vector3>, IFormattable
     public static Vector3 LerpUnclamped(Vector3 a, Vector3 b, float t) =>
         new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 
-    /// <summary>Сферическая интерполяция направлений (длина — линейно).</summary>
+    /* Сферическая интерполяция направлений (длина — линейно). */
     public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
     {
         t = Mathf.Clamp01(t);
@@ -217,7 +217,7 @@ public struct Vector3 : IEquatable<Vector3>, IFormattable
     }
 }
 
-/// <summary>4D-вектор (у спрайта — рамка 9-slice: x = левая, y = нижняя, z = правая, w = верхняя).</summary>
+/* 4D-вектор (у спрайта — рамка 9-slice: x = левая, y = нижняя, z = правая, w = верхняя). */
 [Serializable]
 public struct Vector4 : IEquatable<Vector4>
 {

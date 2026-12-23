@@ -4,25 +4,25 @@ using System.Runtime.CompilerServices;
 
 namespace UnityEngine;
 
-/// <summary>Как искать объекты в FindObjectsByType.</summary>
+/* Как искать объекты в FindObjectsByType. */
 public enum FindObjectsSortMode
 {
     None,
     InstanceID,
 }
 
-/// <summary>Искать ли среди выключенных объектов.</summary>
+/* Искать ли среди выключенных объектов. */
 public enum FindObjectsInactive
 {
     Exclude,
     Include,
 }
 
-/// <summary>
-/// Основа объектов Unity: GameObject, Transform, Sprite, Texture2D, AudioClip.
-/// Удалённый объект равен null (obj == null, if (obj) ...), как в Unity.
-/// Компоненты (MonoBehaviour, SpriteRenderer...) — это компоненты движка; у них те же операторы и статические методы.
-/// </summary>
+/*
+ * Основа объектов Unity: GameObject, Transform, Sprite, Texture2D, AudioClip.
+ * Удалённый объект равен null (obj == null, if (obj) ...), как в Unity.
+ * Компоненты (MonoBehaviour, SpriteRenderer...) — это компоненты движка; у них те же операторы и статические методы.
+ */
 public class Object
 {
     private string _name;
@@ -33,10 +33,10 @@ public class Object
         set => _name = value;
     }
 
-    /// <summary>Ресурс освобождён через Destroy.</summary>
+    /* Ресурс освобождён через Destroy. */
     internal bool AssetDestroyed { get; private set; }
 
-    /// <summary>Жив ли объект (не удалён).</summary>
+    /* Жив ли объект (не удалён). */
     internal virtual bool IsAlive => !AssetDestroyed;
 
     public int GetInstanceID() => RuntimeHelpers.GetHashCode(this);
@@ -53,7 +53,7 @@ public class Object
 
     public static implicit operator bool(Object exists) => exists is not null && exists.IsAlive;
 
-    /// <summary>Destroy для ресурса (текстура, спрайт, звук): освободить и считать равным null.</summary>
+    /* Destroy для ресурса (текстура, спрайт, звук): освободить и считать равным null. */
     internal void DestroyAsset()
     {
         if (AssetDestroyed)
@@ -62,30 +62,30 @@ public class Object
         ReleaseAsset();
     }
 
-    /// <summary>Освободить данные ресурса (текстуру в видеопамяти и т. п.).</summary>
+    /* Освободить данные ресурса (текстуру в видеопамяти и т. п.). */
     internal virtual void ReleaseAsset()
     {
     }
 
-    /// <summary>Instantiate для ресурса: поверхностная копия.</summary>
+    /* Instantiate для ресурса: поверхностная копия. */
     internal virtual Object CloneAsset() => (Object)MemberwiseClone();
 
     // ---------- Статические методы Unity ----------
 
-    /// <summary>Удалить объект (через t секунд). GameObject пропадёт в конце кадра вместе с детьми.</summary>
+    /* Удалить объект (через t секунд). GameObject пропадёт в конце кадра вместе с детьми. */
     public static void Destroy(Object obj, float t = 0f) => UnityRuntime.Destroy(obj, t);
 
-    /// <summary>Удалить компонент (через t секунд).</summary>
+    /* Удалить компонент (через t секунд). */
     public static void Destroy(Component obj, float t = 0f) => UnityRuntime.Destroy(obj, t);
 
     public static void DestroyImmediate(Object obj, bool allowDestroyingAssets = false) => UnityRuntime.Destroy(obj, 0f);
 
     public static void DestroyImmediate(Component obj, bool allowDestroyingAssets = false) => UnityRuntime.Destroy(obj, 0f);
 
-    /// <summary>Объекты не переносятся между сценами движка: метод только предупреждает.</summary>
+    /* Объекты не переносятся между сценами движка: метод только предупреждает. */
     public static void DontDestroyOnLoad(object target) => UnityRuntime.WarnDontDestroyOnLoad();
 
-    /// <summary>Копия объекта или компонента (вместе с детьми и компонентами).</summary>
+    /* Копия объекта или компонента (вместе с детьми и компонентами). */
     public static T Instantiate<T>(T original) where T : class =>
         UnityRuntime.Instantiate(original, null, false, null, null);
 
@@ -121,7 +121,7 @@ public class Object
         UnityRuntime.FindObjectsOfType<T>(findObjectsInactive == FindObjectsInactive.Include).ToArray();
 }
 
-/// <summary>Объект-данные (настройки, таблицы). Создаётся через ScriptableObject.CreateInstance&lt;T&gt;().</summary>
+/* Объект-данные (настройки, таблицы). Создаётся через ScriptableObject.CreateInstance<T>(). */
 public class ScriptableObject : Object
 {
     public static T CreateInstance<T>() where T : ScriptableObject => (T)CreateInstance(typeof(T));
@@ -136,7 +136,7 @@ public class ScriptableObject : Object
     }
 }
 
-/// <summary>Текст из Resources (.txt, .json, .xml, .csv, .bytes).</summary>
+/* Текст из Resources (.txt, .json, .xml, .csv, .bytes). */
 public sealed class TextAsset : Object
 {
     private readonly byte[] _bytes;

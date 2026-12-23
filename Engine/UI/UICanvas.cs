@@ -4,15 +4,15 @@ using Engine.Input;
 
 namespace Engine.UI;
 
-/// <summary>
-/// Холст интерфейса: корень дерева элементов, мышь, фокус клавиатуры, курсор.
-/// Их два вида: Game.UI — поверх всего (меню паузы, настройки), Scene.UI — интерфейс сцены (HUD).
-/// Координаты — пиксели экрана игры (как у Mouse.Position), левый верхний угол — (0, 0).
-///
-/// Пример:
-///   var menu = UI.Add(new StackPanel { Anchor = new(0.5f, 0.5f), Pivot = new(0.5f, 0.5f), ShowBackground = true });
-///   menu.Add(new Button("Играть", () => Game.LoadScene(new LevelScene())));
-/// </summary>
+/*
+ * Холст интерфейса: корень дерева элементов, мышь, фокус клавиатуры, курсор.
+ * Их два вида: Game.UI — поверх всего (меню паузы, настройки), Scene.UI — интерфейс сцены (HUD).
+ * Координаты — пиксели экрана игры (как у Mouse.Position), левый верхний угол — (0, 0).
+ *
+ * Пример:
+ *   var menu = UI.Add(new StackPanel { Anchor = new(0.5f, 0.5f), Pivot = new(0.5f, 0.5f), ShowBackground = true });
+ *   menu.Add(new Button("Играть", () => Game.LoadScene(new LevelScene())));
+ */
 public sealed class UICanvas
 {
     private readonly Game _game;
@@ -28,29 +28,29 @@ public sealed class UICanvas
         Root.MakeRoot(this);
     }
 
-    /// <summary>Корень: элементы, добавленные через Add, — его дети. Занимает весь экран.</summary>
+    /* Корень: элементы, добавленные через Add, — его дети. Занимает весь экран. */
     public UIElement Root { get; }
 
-    /// <summary>Цвета, шрифт и скругление. По умолчанию — общая UITheme.Default.</summary>
+    /* Цвета, шрифт и скругление. По умолчанию — общая UITheme.Default. */
     public UITheme Theme { get; set; } = UITheme.Default;
 
-    /// <summary>Скрытый холст не рисуется и не получает ввод.</summary>
+    /* Скрытый холст не рисуется и не получает ввод. */
     public bool Visible { get; set; } = true;
 
-    /// <summary>Элемент, который получает клавиатуру (активное поле ввода), или null.</summary>
+    /* Элемент, который получает клавиатуру (активное поле ввода), или null. */
     public UIElement? Focused { get; private set; }
 
-    /// <summary>Нажимаемый элемент под курсором или null.</summary>
+    /* Нажимаемый элемент под курсором или null. */
     public UIElement? Hovered => _hovered;
 
-    /// <summary>Шрифт по умолчанию: из темы или встроенный.</summary>
+    /* Шрифт по умолчанию: из темы или встроенный. */
     public Font Font => Theme.Font ?? _game.Content.DefaultFont;
 
     public Game Game => _game;
 
     public T Add<T>(T element) where T : UIElement => Root.Add(element);
 
-    /// <summary>Убрать элемент с холста (с любого уровня вложенности).</summary>
+    /* Убрать элемент с холста (с любого уровня вложенности). */
     public bool Remove(UIElement element) =>
         element.Canvas == this && element.Parent is { } parent && parent.Remove(element);
 
@@ -58,7 +58,7 @@ public sealed class UICanvas
 
     public UIElement? FindByName(string name) => Root.FindByName(name);
 
-    /// <summary>Дать элементу клавиатуру (null — снять фокус).</summary>
+    /* Дать элементу клавиатуру (null — снять фокус). */
     public void Focus(UIElement? element)
     {
         if (element is not null && (element.Canvas != this || !element.IsFocusable))
@@ -166,10 +166,10 @@ public sealed class UICanvas
         sprites.End();
     }
 
-    /// <summary>Сцена выгружается: сбросить наведение, нажатие и фокус.</summary>
+    /* Сцена выгружается: сбросить наведение, нажатие и фокус. */
     internal void Shutdown() => ResetInteraction();
 
-    /// <summary>Элемент убрали из дерева: если он (или его потомок) был активен — забыть его.</summary>
+    /* Элемент убрали из дерева: если он (или его потомок) был активен — забыть его. */
     internal void OnDetached(UIElement element)
     {
         if (_hovered is not null && _hovered.IsDescendantOf(element))
@@ -219,10 +219,10 @@ public sealed class UICanvas
     }
 }
 
-/// <summary>
-/// Клавиатура для элементов интерфейса: видит клавиши, даже когда игра их «не слышит».
-/// Нужна, если пишешь свой элемент с вводом (переопредели OnKeyboard).
-/// </summary>
+/*
+ * Клавиатура для элементов интерфейса: видит клавиши, даже когда игра их «не слышит».
+ * Нужна, если пишешь свой элемент с вводом (переопредели OnKeyboard).
+ */
 public sealed class UIKeyboard
 {
     private readonly Game _game;
@@ -233,17 +233,17 @@ public sealed class UIKeyboard
 
     public bool WasPressed(Key key) => _game.Keyboard.RawWasPressed(key);
 
-    /// <summary>Нажата или сработал автоповтор (зажатый Backspace стирает дальше).</summary>
+    /* Нажата или сработал автоповтор (зажатый Backspace стирает дальше). */
     public bool WasPressedOrRepeated(Key key) => _game.Keyboard.RawWasPressedOrRepeated(key);
 
-    /// <summary>Напечатанные за кадр символы (с учётом раскладки и Shift).</summary>
+    /* Напечатанные за кадр символы (с учётом раскладки и Shift). */
     public IReadOnlyList<char> TypedCharacters => _game.Keyboard.TypedCharacters;
 
     public bool Ctrl => IsDown(Key.LeftControl) || IsDown(Key.RightControl);
 
     public bool Shift => IsDown(Key.LeftShift) || IsDown(Key.RightShift);
 
-    /// <summary>Буфер обмена системы.</summary>
+    /* Буфер обмена системы. */
     public string Clipboard
     {
         get => _game.Window.Clipboard;

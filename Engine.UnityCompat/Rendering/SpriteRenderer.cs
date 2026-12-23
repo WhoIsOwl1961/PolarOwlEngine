@@ -9,16 +9,16 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>Как рисовать спрайт.</summary>
+/* Как рисовать спрайт. */
 public enum SpriteDrawMode
 {
-    /// <summary>Как есть: размер спрайта = кадр / pixelsPerUnit.</summary>
+    /* Как есть: размер спрайта = кадр / pixelsPerUnit. */
     Simple = 0,
 
-    /// <summary>9-slice: углы не растягиваются, края тянутся, размер — SpriteRenderer.size.</summary>
+    /* 9-slice: углы не растягиваются, края тянутся, размер — SpriteRenderer.size. */
     Sliced = 1,
 
-    /// <summary>Здесь рисуется как Sliced.</summary>
+    /* Здесь рисуется как Sliced. */
     Tiled = 2,
 }
 
@@ -35,10 +35,10 @@ public enum SpriteMaskInteraction
     VisibleOutsideMask = 2,
 }
 
-/// <summary>
-/// Основа рисующих компонентов. Порядок отрисовки: sortingOrder (меньше — ниже),
-/// при равном — по z (дальше от камеры, то есть больше z, — ниже).
-/// </summary>
+/*
+ * Основа рисующих компонентов. Порядок отрисовки: sortingOrder (меньше — ниже),
+ * при равном — по z (дальше от камеры, то есть больше z, — ниже).
+ */
 public abstract class Renderer : Component, IRenderable
 {
     [DontSave]
@@ -48,20 +48,20 @@ public abstract class Renderer : Component, IRenderable
         set => Enabled = value;
     }
 
-    /// <summary>Порядок внутри слоя: больше — выше.</summary>
+    /* Порядок внутри слоя: больше — выше. */
     public int sortingOrder { get; set; }
 
-    /// <summary>Слой сортировки (здесь только хранится: порядок задаёт sortingOrder).</summary>
+    /* Слой сортировки (здесь только хранится: порядок задаёт sortingOrder). */
     public string sortingLayerName { get; set; } = "Default";
 
     public int sortingLayerID { get; set; }
 
     public bool forceRenderingOff { get; set; }
 
-    /// <summary>Рисуется ли (включён и объект активен).</summary>
+    /* Рисуется ли (включён и объект активен). */
     public bool isVisible => IsAlive && Enabled && Owner.IsActiveInHierarchy && !forceRenderingOff;
 
-    /// <summary>Границы в мире (единицы Unity).</summary>
+    /* Границы в мире (единицы Unity). */
     public virtual Bounds bounds => new(transform?.position ?? Vector3.zero, Vector3.zero);
 
     int IRenderable.Layer => sortingOrder;
@@ -79,10 +79,10 @@ public abstract class Renderer : Component, IRenderable
     internal abstract void Render(SpriteBatch sprites);
 }
 
-/// <summary>
-/// Рисует Sprite как в Unity: sprite, color, flipX/flipY, sortingOrder, drawMode (Simple / Sliced) и size.
-/// bounds — границы в мире; по ним (точнее, по повёрнутому прямоугольнику спрайта) работает попадание мышью (OnMouseDown).
-/// </summary>
+/*
+ * Рисует Sprite как в Unity: sprite, color, flipX/flipY, sortingOrder, drawMode (Simple / Sliced) и size.
+ * bounds — границы в мире; по ним (точнее, по повёрнутому прямоугольнику спрайта) работает попадание мышью (OnMouseDown).
+ */
 public sealed class SpriteRenderer : Renderer
 {
     private static readonly List<SpriteRenderer> s_all = new();
@@ -103,7 +103,7 @@ public sealed class SpriteRenderer : Renderer
         }
     }
 
-    /// <summary>Цвет (умножается на цвет текстуры), a — прозрачность.</summary>
+    /* Цвет (умножается на цвет текстуры), a — прозрачность. */
     public Color color
     {
         get => _color;
@@ -116,7 +116,7 @@ public sealed class SpriteRenderer : Renderer
 
     public SpriteDrawMode drawMode { get; set; } = SpriteDrawMode.Simple;
 
-    /// <summary>Размер в единицах Unity для Sliced/Tiled (в Simple не используется).</summary>
+    /* Размер в единицах Unity для Sliced/Tiled (в Simple не используется). */
     public Vector2 size
     {
         get => _size;
@@ -133,7 +133,7 @@ public sealed class SpriteRenderer : Renderer
 
     public SpriteMaskInteraction maskInteraction { get; set; }
 
-    /// <summary>Прямоугольник спрайта в своих координатах (единицы Unity, от pivot).</summary>
+    /* Прямоугольник спрайта в своих координатах (единицы Unity, от pivot). */
     public Bounds localBounds
     {
         get
@@ -145,7 +145,7 @@ public sealed class SpriteRenderer : Renderer
         }
     }
 
-    /// <summary>Границы в мире (охватывающий прямоугольник с учётом поворота и масштаба).</summary>
+    /* Границы в мире (охватывающий прямоугольник с учётом поворота и масштаба). */
     public override Bounds bounds
     {
         get
@@ -166,7 +166,7 @@ public sealed class SpriteRenderer : Renderer
         }
     }
 
-    /// <summary>Точка мира внутри спрайта (с учётом поворота). По ней работают OnMouseDown и т. п.</summary>
+    /* Точка мира внутри спрайта (с учётом поворота). По ней работают OnMouseDown и т. п. */
     public bool OverlapPoint(Vector2 worldPoint)
     {
         var transform = NativeTransform;
@@ -184,10 +184,10 @@ public sealed class SpriteRenderer : Renderer
 
     internal static void ClearRegistry() => s_all.Clear();
 
-    /// <summary>
-    /// Верхний (по sortingOrder, потом по z) спрайт сцены под точкой мира — среди объектов,
-    /// у которых есть скрипт с OnMouse* (вместо коллайдера Unity). Украшения без таких скриптов мышь не перекрывают.
-    /// </summary>
+    /*
+     * Верхний (по sortingOrder, потом по z) спрайт сцены под точкой мира — среди объектов,
+     * у которых есть скрипт с OnMouse* (вместо коллайдера Unity). Украшения без таких скриптов мышь не перекрывают.
+     */
     internal static SpriteRenderer HitTest(Scene scene, Vector2 worldPoint)
     {
         SpriteRenderer best = null;
@@ -226,7 +226,7 @@ public sealed class SpriteRenderer : Renderer
         return za <= zb; // ближе к камере (меньше z) — выше; при равенстве — созданный позже
     }
 
-    /// <summary>Прямоугольник рисования в своих координатах: левый нижний угол и размер (единицы Unity).</summary>
+    /* Прямоугольник рисования в своих координатах: левый нижний угол и размер (единицы Unity). */
     private bool TryGetLocalRect(out NVector2 min, out NVector2 rectSize)
     {
         var sprite = _sprite;

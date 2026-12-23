@@ -855,10 +855,10 @@ public sealed partial class SceneEditor
         }
     }
 
-    /// <summary>
-    /// Записать файл в Assets рядом с игрой (чтобы сразу работал) и в Assets проекта
-    /// (чтобы не пропал при следующей сборке). Возвращает путь в проекте, если он найден.
-    /// </summary>
+    /*
+     * Записать файл в Assets рядом с игрой (чтобы сразу работал) и в Assets проекта
+     * (чтобы не пропал при следующей сборке). Возвращает путь в проекте, если он найден.
+     */
     private string WriteAsset(string relativePath, string json)
     {
         string output = Path.Combine(_game.Content.AssetsDirectory, relativePath);

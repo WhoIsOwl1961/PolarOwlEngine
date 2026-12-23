@@ -3,11 +3,11 @@ using Engine.Serialization;
 
 namespace Engine.Project;
 
-/// <summary>
-/// Игра из проекта редактора: окно и разрешение берутся из project.owl,
-/// первая сцена — StartScene (файл .scene в Assets). Своя логика — в компонентах (папка Scripts).
-/// Точка входа проекта (Program.cs): ProjectGame.Launch();
-/// </summary>
+/*
+ * Игра из проекта редактора: окно и разрешение берутся из project.owl,
+ * первая сцена — StartScene (файл .scene в Assets). Своя логика — в компонентах (папка Scripts).
+ * Точка входа проекта (Program.cs): ProjectGame.Launch();
+ */
 public class ProjectGame : Game
 {
     public ProjectGame(ProjectSettings settings)
@@ -21,10 +21,10 @@ public class ProjectGame : Game
         Settings = settings;
     }
 
-    /// <summary>Настройки проекта (project.owl).</summary>
+    /* Настройки проекта (project.owl). */
     public ProjectSettings Settings { get; }
 
-    /// <summary>Прочитать project.owl рядом с .exe и запустить игру. Возвращается, когда окно закрыто.</summary>
+    /* Прочитать project.owl рядом с .exe и запустить игру. Возвращается, когда окно закрыто. */
     public static void Launch()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -46,11 +46,11 @@ public class ProjectGame : Game
         LoadScene(new FileScene(Settings.StartScene));
     }
 
-    /// <summary>
-    /// Если код игры написан на слое Unity (ссылается на Engine.UnityCompat), подключить его:
-    /// [RuntimeInitializeOnLoadMethod], Application.quitting, Time, мышь для OnMouseDown.
-    /// Движок о слое ничего не знает — вызов через отражение.
-    /// </summary>
+    /*
+     * Если код игры написан на слое Unity (ссылается на Engine.UnityCompat), подключить его:
+     * [RuntimeInitializeOnLoadMethod], Application.quitting, Time, мышь для OnMouseDown.
+     * Движок о слое ничего не знает — вызов через отражение.
+     */
     internal static void AttachUnityCompat(Game game, Assembly? scripts)
     {
         const string compat = "Engine.UnityCompat";

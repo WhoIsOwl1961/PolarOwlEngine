@@ -3,18 +3,18 @@ using Brutal.OpenAlApi;
 
 namespace Engine.Audio;
 
-/// <summary>
-/// Звук игры (OpenAL Soft): Game.Audio.
-///   var hit = Content.LoadSound("Sounds/hit.wav");
-///   Audio.Play(hit);                          // короткий звук, «выстрелил и забыл»
-///   Audio.Play(hit, volume: 0.5f, pitch: 1.2f, pan: -0.5f);
-///   Audio.PlayMusic(Content.LoadSound("Sounds/music.wav"));   // музыка по кругу, с плавным входом
-/// Громкости: MasterVolume (всё), MusicVolume (музыка), SfxVolume (звуки) — от 0 до 1.
-/// Если звуковой карты нет, игра работает дальше без звука (IsAvailable = false).
-/// </summary>
+/*
+ * Звук игры (OpenAL Soft): Game.Audio.
+ *   var hit = Content.LoadSound("Sounds/hit.wav");
+ *   Audio.Play(hit);                          // короткий звук, «выстрелил и забыл»
+ *   Audio.Play(hit, volume: 0.5f, pitch: 1.2f, pan: -0.5f);
+ *   Audio.PlayMusic(Content.LoadSound("Sounds/music.wav"));   // музыка по кругу, с плавным входом
+ * Громкости: MasterVolume (всё), MusicVolume (музыка), SfxVolume (звуки) — от 0 до 1.
+ * Если звуковой карты нет, игра работает дальше без звука (IsAvailable = false).
+ */
 public sealed class AudioSystem : IDisposable
 {
-    /// <summary>Сколько коротких звуков может звучать одновременно. Новый звук сверх этого заменит самый старый.</summary>
+    /* Сколько коротких звуков может звучать одновременно. Новый звук сверх этого заменит самый старый. */
     public const int VoiceCount = 32;
 
     private readonly AlSource[] _voices = new AlSource[VoiceCount];
@@ -40,10 +40,10 @@ public sealed class AudioSystem : IDisposable
     private bool _muted;
     private bool _disposed;
 
-    /// <summary>Звук работает (устройство открыто).</summary>
+    /* Звук работает (устройство открыто). */
     public bool IsAvailable { get; private set; }
 
-    /// <summary>Общая громкость 0..1.</summary>
+    /* Общая громкость 0..1. */
     public float MasterVolume
     {
         get => _masterVolume;
@@ -54,7 +54,7 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>Громкость музыки 0..1.</summary>
+    /* Громкость музыки 0..1. */
     public float MusicVolume
     {
         get => _musicVolume;
@@ -65,7 +65,7 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>Громкость звуков (всё, кроме музыки) 0..1.</summary>
+    /* Громкость звуков (всё, кроме музыки) 0..1. */
     public float SfxVolume
     {
         get => _sfxVolume;
@@ -76,7 +76,7 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>Выключить весь звук (громкости сохраняются).</summary>
+    /* Выключить весь звук (громкости сохраняются). */
     public bool Muted
     {
         get => _muted;
@@ -87,10 +87,10 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>Сейчас играет музыка.</summary>
+    /* Сейчас играет музыка. */
     public SoundEffect? CurrentMusic => _music;
 
-    /// <summary>Сколько коротких звуков звучит прямо сейчас.</summary>
+    /* Сколько коротких звуков звучит прямо сейчас. */
     public int ActiveVoices
     {
         get
@@ -167,14 +167,14 @@ public sealed class AudioSystem : IDisposable
         return named is not null && !named.IsNull() ? named : null;
     }
 
-    /// <summary>Загрузить звук из WAV-файла (лучше через Content.LoadSound — с кэшем).</summary>
+    /* Загрузить звук из WAV-файла (лучше через Content.LoadSound — с кэшем). */
     public SoundEffect LoadSound(string path) => SoundEffect.Load(this, path);
 
-    /// <summary>
-    /// Короткий звук: выстрел, шаг, монетка. Можно запускать много раз подряд — звуки наложатся.
-    /// volume 0..1, pitch — скорость и высота (1 — как есть, 2 — выше на октаву),
-    /// pan — панорама от -1 (лево) до 1 (право), только для моно-звуков.
-    /// </summary>
+    /*
+     * Короткий звук: выстрел, шаг, монетка. Можно запускать много раз подряд — звуки наложатся.
+     * volume 0..1, pitch — скорость и высота (1 — как есть, 2 — выше на октаву),
+     * pan — панорама от -1 (лево) до 1 (право), только для моно-звуков.
+     */
     public void Play(SoundEffect? sound, float volume = 1f, float pitch = 1f, float pan = 0f)
     {
         if (!IsAvailable || sound is null || sound.Buffer.IsNull() || volume <= 0f)
@@ -201,10 +201,10 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>
-    /// Звук, которым управляешь сам: зациклить (мотор, дождь), менять громкость и высоту на лету, остановить.
-    /// Не забудь Dispose(), когда он больше не нужен.
-    /// </summary>
+    /*
+     * Звук, которым управляешь сам: зациклить (мотор, дождь), менять громкость и высоту на лету, остановить.
+     * Не забудь Dispose(), когда он больше не нужен.
+     */
     public SoundInstance CreateInstance(SoundEffect sound)
     {
         AlSource source = default;
@@ -218,10 +218,10 @@ public sealed class AudioSystem : IDisposable
         return instance;
     }
 
-    /// <summary>
-    /// Включить музыку. Если играет другая — она плавно затихнет за fade секунд, а новая плавно войдёт.
-    /// Та же музыка уже играет — только меняется громкость.
-    /// </summary>
+    /*
+     * Включить музыку. Если играет другая — она плавно затихнет за fade секунд, а новая плавно войдёт.
+     * Та же музыка уже играет — только меняется громкость.
+     */
     public void PlayMusic(SoundEffect? music, float volume = 1f, bool loop = true, float fade = 0.75f)
     {
         if (!IsAvailable || music is null || music.Buffer.IsNull())
@@ -247,7 +247,7 @@ public sealed class AudioSystem : IDisposable
         StartMusic(music, volume, loop, fade);
     }
 
-    /// <summary>Остановить музыку (плавно за fade секунд, 0 — сразу).</summary>
+    /* Остановить музыку (плавно за fade секунд, 0 — сразу). */
     public void StopMusic(float fade = 0.75f)
     {
         _nextMusic = null;
@@ -264,21 +264,21 @@ public sealed class AudioSystem : IDisposable
         FadeMusicTo(0f, fade);
     }
 
-    /// <summary>Пауза музыки (например, в меню паузы).</summary>
+    /* Пауза музыки (например, в меню паузы). */
     public void PauseMusic()
     {
         if (IsAvailable && _music is not null && _musicSource.State == AlSourceState.Playing)
             _musicSource.Pause();
     }
 
-    /// <summary>Продолжить музыку после PauseMusic.</summary>
+    /* Продолжить музыку после PauseMusic. */
     public void ResumeMusic()
     {
         if (IsAvailable && _music is not null && _musicSource.State == AlSourceState.Paused)
             _musicSource.Play();
     }
 
-    /// <summary>Остановить все короткие звуки (музыка и SoundInstance продолжают).</summary>
+    /* Остановить все короткие звуки (музыка и SoundInstance продолжают). */
     public void StopAllSounds()
     {
         if (!IsAvailable)
@@ -324,7 +324,7 @@ public sealed class AudioSystem : IDisposable
         }
     }
 
-    /// <summary>Звук выгружают: отцепить его от всех источников, иначе OpenAL не даст удалить буфер.</summary>
+    /* Звук выгружают: отцепить его от всех источников, иначе OpenAL не даст удалить буфер. */
     internal void Release(SoundEffect sound)
     {
         if (!IsAvailable)

@@ -22,7 +22,7 @@ public enum AnimationCullingType
     BasedOnRenderers = 1,
 }
 
-/// <summary>Состояние клипа в компоненте Animation: время, скорость, зацикливание.</summary>
+/* Состояние клипа в компоненте Animation: время, скорость, зацикливание. */
 public sealed class AnimationState
 {
     internal AnimationState(AnimationClip clip, string name)
@@ -36,7 +36,7 @@ public sealed class AnimationState
 
     public string name { get; set; }
 
-    /// <summary>Время в секундах от начала клипа.</summary>
+    /* Время в секундах от начала клипа. */
     public float time { get; set; }
 
     public float normalizedTime
@@ -60,17 +60,17 @@ public sealed class AnimationState
     internal ClipPlayer Player { get; set; }
 }
 
-/// <summary>
-/// Старый компонент Animation: клипы по именам, Play/CrossFade/Stop, playAutomatically.
-/// Переходы (CrossFade) здесь мгновенные.
-/// </summary>
+/*
+ * Старый компонент Animation: клипы по именам, Play/CrossFade/Stop, playAutomatically.
+ * Переходы (CrossFade) здесь мгновенные.
+ */
 public sealed class Animation : Behaviour, IEnumerable
 {
     [NonSerialized] private readonly Dictionary<string, AnimationState> _states = new(StringComparer.Ordinal);
     [NonSerialized] private readonly Queue<string> _queue = new();
     [NonSerialized] private AnimationState _playing;
 
-    /// <summary>Клип по умолчанию (Play() без имени).</summary>
+    /* Клип по умолчанию (Play() без имени). */
     public AnimationClip clip { get; set; }
 
     public bool playAutomatically { get; set; } = true;
@@ -121,7 +121,7 @@ public sealed class Animation : Behaviour, IEnumerable
         return Play(clip.name, mode);
     }
 
-    /// <summary>Играть клип с начала.</summary>
+    /* Играть клип с начала. */
     public bool Play(string animation, PlayMode mode = PlayMode.StopSameLayer)
     {
         if (animation is null || !_states.TryGetValue(animation, out var state))
@@ -141,12 +141,12 @@ public sealed class Animation : Behaviour, IEnumerable
         return true;
     }
 
-    /// <summary>Плавный переход (здесь — сразу).</summary>
+    /* Плавный переход (здесь — сразу). */
     public void CrossFade(string animation, float fadeLength = 0.3f, PlayMode mode = PlayMode.StopSameLayer) => Play(animation, mode);
 
     public void Blend(string animation, float targetWeight = 1f, float fadeLength = 0.3f) => Play(animation);
 
-    /// <summary>Сыграть после текущего.</summary>
+    /* Сыграть после текущего. */
     public AnimationState PlayQueued(string animation, QueueMode queue = QueueMode.CompleteOthers, PlayMode mode = PlayMode.StopSameLayer)
     {
         if (queue == QueueMode.PlayNow || !isPlaying)
@@ -187,7 +187,7 @@ public sealed class Animation : Behaviour, IEnumerable
             state.time = 0f;
     }
 
-    /// <summary>Применить текущую позу сейчас.</summary>
+    /* Применить текущую позу сейчас. */
     public void Sample() => _playing?.Player?.Sample(ClipPlayer.WrapTime(_playing.clip, _playing.time, wrapMode));
 
     public bool IsPlaying(string name) => _playing is { enabled: true } state && state.name == name;
@@ -234,7 +234,7 @@ public sealed class Animation : Behaviour, IEnumerable
         player.Sample(loops ? time : Mathf.Min(state.time, length));
     }
 
-    /// <summary>События между previous и current с учётом зацикливания.</summary>
+    /* События между previous и current с учётом зацикливания. */
     internal static void FireEvents(ClipPlayer player, float previous, float current, float length, bool loops, AnimationState state)
     {
         if (current <= previous)

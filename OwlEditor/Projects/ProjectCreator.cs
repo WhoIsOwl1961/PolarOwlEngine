@@ -5,16 +5,16 @@ using Engine.Serialization;
 
 namespace OwlEditor;
 
-/// <summary>Что указал человек в окне «Новый проект».</summary>
+/* Что указал человек в окне «Новый проект». */
 internal sealed record NewProjectRequest(string Name, string Location, string Company, ProjectTemplate Template, int Width, int Height, bool PixelArt);
 
-/// <summary>
-/// Создание проекта игры: папка с .csproj и .sln (открывается в Visual Studio), project.owl,
-/// Program.cs, папка Scripts со скриптами шаблона и Assets со стартовой сценой.
-/// </summary>
+/*
+ * Создание проекта игры: папка с .csproj и .sln (открывается в Visual Studio), project.owl,
+ * Program.cs, папка Scripts со скриптами шаблона и Assets со стартовой сценой.
+ */
 internal static class ProjectCreator
 {
-    /// <summary>Имя папки из названия игры (без запрещённых в Windows символов).</summary>
+    /* Имя папки из названия игры (без запрещённых в Windows символов). */
     public static string ToFolderName(string name)
     {
         var invalid = Path.GetInvalidFileNameChars();
@@ -23,9 +23,9 @@ internal static class ProjectCreator
         return cleaned.Length == 0 ? "Game" : cleaned;
     }
 
-    /// <summary>
-    /// Имя для кода (сборка, пространство имён): латиница и цифры. «Моя игра» → MoyaIgra.
-    /// </summary>
+    /*
+     * Имя для кода (сборка, пространство имён): латиница и цифры. «Моя игра» → MoyaIgra.
+     */
     public static string ToCodeName(string name)
     {
         var result = new StringBuilder();
@@ -57,7 +57,7 @@ internal static class ProjectCreator
         return code;
     }
 
-    /// <summary>Проверить запрос: null — всё хорошо, иначе текст ошибки.</summary>
+    /* Проверить запрос: null — всё хорошо, иначе текст ошибки. */
     public static string? Validate(NewProjectRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
@@ -74,7 +74,7 @@ internal static class ProjectCreator
         return null;
     }
 
-    /// <summary>Создать проект. Возвращает папку проекта.</summary>
+    /* Создать проект. Возвращает папку проекта. */
     public static string Create(NewProjectRequest request)
     {
         string folder = Path.Combine(request.Location, ToFolderName(request.Name));
@@ -202,7 +202,7 @@ internal static class ProjectCreator
 
         """;
 
-    /// <summary>Значок .ico из PNG (Windows понимает PNG внутри .ico, если сторона ≤ 256).</summary>
+    /* Значок .ico из PNG (Windows понимает PNG внутри .ico, если сторона ≤ 256). */
     private static void WriteIco(string pngPath, string icoPath)
     {
         try

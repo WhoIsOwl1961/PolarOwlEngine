@@ -4,30 +4,30 @@ using System.Reflection;
 
 namespace UnityEngine;
 
-/// <summary>Платформа, на которой идёт игра.</summary>
+/* Платформа, на которой идёт игра. */
 public enum RuntimePlatform
 {
     WindowsPlayer = 2,
     WindowsEditor = 7,
 }
 
-/// <summary>Сведения об игре и выход, как в Unity.</summary>
+/* Сведения об игре и выход, как в Unity. */
 public static class Application
 {
     private static string s_fallbackDataPath;
 
-    /// <summary>Игра закрывается (окно закрыто, Application.Quit или «Стоп» в редакторе).</summary>
+    /* Игра закрывается (окно закрыто, Application.Quit или «Стоп» в редакторе). */
     public static event Action quitting;
 
-    /// <summary>Каждое сообщение Debug.Log/LogWarning/LogError: (текст, стек, тип).</summary>
+    /* Каждое сообщение Debug.Log/LogWarning/LogError: (текст, стек, тип). */
     public static event LogCallback logMessageReceived;
 
     public delegate void LogCallback(string condition, string stackTrace, LogType type);
 
-    /// <summary>
-    /// Папка для сохранений и настроек: %AppData%\(папка сохранений игры).
-    /// Совпадает с Game.Saves.FolderPath движка.
-    /// </summary>
+    /*
+     * Папка для сохранений и настроек: %AppData%\(папка сохранений игры).
+     * Совпадает с Game.Saves.FolderPath движка.
+     */
     public static string persistentDataPath
     {
         get
@@ -40,10 +40,10 @@ public static class Application
         }
     }
 
-    /// <summary>Папка ресурсов игры (Assets).</summary>
+    /* Папка ресурсов игры (Assets). */
     public static string dataPath => UnityRuntime.ContentRoot;
 
-    /// <summary>Папка Assets/StreamingAssets.</summary>
+    /* Папка Assets/StreamingAssets. */
     public static string streamingAssetsPath => Path.Combine(UnityRuntime.ContentRoot, "StreamingAssets");
 
     public static string temporaryCachePath => Path.Combine(Path.GetTempPath(), productName);
@@ -65,10 +65,10 @@ public static class Application
 
     public static string identifier => companyName + "." + productName;
 
-    /// <summary>Игра идёт (в редакторе — после «Играть»).</summary>
+    /* Игра идёт (в редакторе — после «Играть»). */
     public static bool isPlaying => UnityRuntime.Game is not null;
 
-    /// <summary>Игра запущена из редактора OwlEditor.</summary>
+    /* Игра запущена из редактора OwlEditor. */
     public static bool isEditor => UnityRuntime.Game?.Config.IsEditorPlay
         ?? string.Equals(Assembly.GetEntryAssembly()?.GetName().Name, "OwlEditor", StringComparison.Ordinal);
 
@@ -80,7 +80,7 @@ public static class Application
 
     public static bool runInBackground { get; set; } = true;
 
-    /// <summary>Ограничение FPS: -1 или 0 — без ограничения.</summary>
+    /* Ограничение FPS: -1 или 0 — без ограничения. */
     public static int targetFrameRate
     {
         get => UnityRuntime.Game is { } game && game.MaxFps > 0 ? game.MaxFps : -1;
@@ -91,7 +91,7 @@ public static class Application
         }
     }
 
-    /// <summary>Выйти из игры (в редакторе — остановить её).</summary>
+    /* Выйти из игры (в редакторе — остановить её). */
     public static void Quit() => UnityRuntime.Game?.Quit();
 
     public static void Quit(int exitCode) => Quit();
@@ -113,7 +113,7 @@ public static class Application
     internal static void RaiseLogMessage(string text, string stackTrace, LogType type) =>
         logMessageReceived?.Invoke(text, stackTrace, type);
 
-    /// <summary>Игра закончилась: подписки скриптов больше не нужны (в редакторе следующий запуск — с чистого листа).</summary>
+    /* Игра закончилась: подписки скриптов больше не нужны (в редакторе следующий запуск — с чистого листа). */
     internal static void ClearSubscribers()
     {
         quitting = null;
@@ -121,7 +121,7 @@ public static class Application
     }
 }
 
-/// <summary>Размер экрана игры (виртуальные пиксели) и полноэкранный режим.</summary>
+/* Размер экрана игры (виртуальные пиксели) и полноэкранный режим. */
 public static class Screen
 {
     public static int width => UnityRuntime.Game?.ScreenWidth ?? 1280;

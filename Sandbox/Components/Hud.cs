@@ -5,7 +5,7 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>Полоска выносливости в углу экрана (интерфейс, рисуется поверх мира).</summary>
+/* Полоска выносливости в углу экрана (интерфейс, рисуется поверх мира). */
 public sealed class StaminaBar : Component, IRenderable
 {
     public PlayerController? Player { get; set; }
@@ -29,7 +29,7 @@ public sealed class StaminaBar : Component, IRenderable
     }
 }
 
-/// <summary>Прицел на месте курсора мыши.</summary>
+/* Прицел на месте курсора мыши. */
 public sealed class Crosshair : Component, IRenderable
 {
     int IRenderable.Layer => 100;

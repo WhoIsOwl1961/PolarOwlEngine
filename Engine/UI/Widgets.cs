@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Engine.UI;
 
-/// <summary>Надпись. Без заданного Size подстраивается под текст. Мышь не перехватывает.</summary>
+/* Надпись. Без заданного Size подстраивается под текст. Мышь не перехватывает. */
 public class Label : UIElement
 {
     public Label()
@@ -18,15 +18,15 @@ public class Label : UIElement
 
     public string Text { get; set; } = "";
 
-    /// <summary>Свой шрифт (null — из темы). Крупный: Content.DefaultFontLarge.</summary>
+    /* Свой шрифт (null — из темы). Крупный: Content.DefaultFontLarge. */
     public Font? Font { get; set; }
 
     public float FontScale { get; set; } = 1f;
 
-    /// <summary>Цвет (null — Theme.Text).</summary>
+    /* Цвет (null — Theme.Text). */
     public Color? Color { get; set; }
 
-    /// <summary>Выравнивание текста внутри прямоугольника по горизонтали.</summary>
+    /* Выравнивание текста внутри прямоугольника по горизонтали. */
     public TextAlign Align { get; set; } = TextAlign.Left;
 
     protected override Vector2 MeasureContent()
@@ -54,11 +54,11 @@ public class Label : UIElement
     }
 }
 
-/// <summary>
-/// Кнопка с текстом. Нажатие — событие Clicked:
-///   menu.Add(new Button("Играть", () => Game.LoadScene(new LevelScene())));
-/// Без заданного Size подстраивается под текст.
-/// </summary>
+/*
+ * Кнопка с текстом. Нажатие — событие Clicked:
+ *   menu.Add(new Button("Играть", () => Game.LoadScene(new LevelScene())));
+ * Без заданного Size подстраивается под текст.
+ */
 public class Button : UIElement
 {
     public Button()
@@ -72,7 +72,7 @@ public class Button : UIElement
             Clicked += onClick;
     }
 
-    /// <summary>Нажали (и отпустили) кнопку.</summary>
+    /* Нажали (и отпустили) кнопку. */
     public event Action? Clicked;
 
     public string Text { get; set; } = "";
@@ -81,22 +81,22 @@ public class Button : UIElement
 
     public float FontScale { get; set; } = 1f;
 
-    /// <summary>Свой цвет кнопки (null — из темы). При наведении светлеет, при нажатии темнеет.</summary>
+    /* Свой цвет кнопки (null — из темы). При наведении светлеет, при нажатии темнеет. */
     public Color? Background { get; set; }
 
-    /// <summary>Цвет текста (null — Theme.Text).</summary>
+    /* Цвет текста (null — Theme.Text). */
     public Color? TextColor { get; set; }
 
     public float? CornerRadius { get; set; }
 
-    /// <summary>Отступы текста от краёв (для размера «по тексту»).</summary>
+    /* Отступы текста от краёв (для размера «по тексту»). */
     public Vector2 Padding { get; set; } = new(20f, 10f);
 
     protected internal override bool IsInteractive => true;
 
     protected internal override CursorShape HoverCursor => CursorShape.Hand;
 
-    /// <summary>Нажать кнопку из кода (как будто кликнули).</summary>
+    /* Нажать кнопку из кода (как будто кликнули). */
     public void Click()
     {
         if (IsEnabledInHierarchy)
@@ -142,7 +142,7 @@ public class Button : UIElement
     }
 }
 
-/// <summary>Картинка. Без заданного Size — по размеру текстуры (или кадра Source).</summary>
+/* Картинка. Без заданного Size — по размеру текстуры (или кадра Source). */
 public class Image : UIElement
 {
     public Image()
@@ -157,12 +157,12 @@ public class Image : UIElement
 
     public Texture? Texture { get; set; }
 
-    /// <summary>Кусок текстуры (кадр атласа), null — вся.</summary>
+    /* Кусок текстуры (кадр атласа), null — вся. */
     public RectInt? Source { get; set; }
 
     public Color Color { get; set; } = Color.White;
 
-    /// <summary>Сохранять пропорции (вписать в прямоугольник), иначе растянуть.</summary>
+    /* Сохранять пропорции (вписать в прямоугольник), иначе растянуть. */
     public bool PreserveAspect { get; set; } = true;
 
     protected override Vector2 MeasureContent()
@@ -189,7 +189,7 @@ public class Image : UIElement
     }
 }
 
-/// <summary>Полоска заполнения (здоровье, загрузка). Value — от 0 до 1.</summary>
+/* Полоска заполнения (здоровье, загрузка). Value — от 0 до 1. */
 public class ProgressBar : UIElement
 {
     private float _value;
@@ -205,10 +205,10 @@ public class ProgressBar : UIElement
         set => _value = Math.Clamp(value, 0f, 1f);
     }
 
-    /// <summary>Цвет заполнения (null — Theme.Accent).</summary>
+    /* Цвет заполнения (null — Theme.Accent). */
     public Color? FillColor { get; set; }
 
-    /// <summary>Цвет фона (null — Theme.Track).</summary>
+    /* Цвет фона (null — Theme.Track). */
     public Color? BackgroundColor { get; set; }
 
     public float? CornerRadius { get; set; }
@@ -224,10 +224,10 @@ public class ProgressBar : UIElement
     }
 }
 
-/// <summary>
-/// Ползунок: значение от Min до Max, тянется мышью, крутится колесом.
-/// Step > 0 — значение с шагом (например, 1 для целых).
-/// </summary>
+/*
+ * Ползунок: значение от Min до Max, тянется мышью, крутится колесом.
+ * Step > 0 — значение с шагом (например, 1 для целых).
+ */
 public class Slider : UIElement
 {
     private const float KnobRadius = 9f;
@@ -235,7 +235,7 @@ public class Slider : UIElement
     private float _max = 1f;
     private float _value;
 
-    /// <summary>Значение изменилось (мышью, колесом или из кода через Value).</summary>
+    /* Значение изменилось (мышью, колесом или из кода через Value). */
     public event Action<float>? ValueChanged;
 
     public float Min
@@ -258,7 +258,7 @@ public class Slider : UIElement
         }
     }
 
-    /// <summary>Шаг значения (0 — плавно).</summary>
+    /* Шаг значения (0 — плавно). */
     public float Step { get; set; }
 
     public float Value
@@ -273,10 +273,10 @@ public class Slider : UIElement
         }
     }
 
-    /// <summary>Значение от 0 до 1.</summary>
+    /* Значение от 0 до 1. */
     public float NormalizedValue => _max > _min ? (_value - _min) / (_max - _min) : 0f;
 
-    /// <summary>Поставить значение без события ValueChanged (например, при загрузке настроек).</summary>
+    /* Поставить значение без события ValueChanged (например, при загрузке настроек). */
     public void SetValueWithoutNotify(float value)
     {
         float low = MathF.Min(_min, _max);
@@ -334,10 +334,10 @@ public class Slider : UIElement
     }
 }
 
-/// <summary>
-/// Переключатель «вкл/выкл» с подписью слева (как в настройках телефона).
-/// Изменение — событие Changed.
-/// </summary>
+/*
+ * Переключатель «вкл/выкл» с подписью слева (как в настройках телефона).
+ * Изменение — событие Changed.
+ */
 public class Toggle : UIElement
 {
     private const float SwitchWidth = 44f;
@@ -357,7 +357,7 @@ public class Toggle : UIElement
             Changed += onChanged;
     }
 
-    /// <summary>Переключили (мышью или из кода через IsOn).</summary>
+    /* Переключили (мышью или из кода через IsOn). */
     public event Action<bool>? Changed;
 
     public string Text { get; set; } = "";
@@ -378,7 +378,7 @@ public class Toggle : UIElement
         }
     }
 
-    /// <summary>Поставить состояние без события Changed и без анимации.</summary>
+    /* Поставить состояние без события Changed и без анимации. */
     public void SetIsOnWithoutNotify(bool value)
     {
         _isOn = value;

@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace UnityEngine;
 
-/// <summary>Прямоугольник как в Unity: x, y — левый нижний угол (у спрайта — в пикселях текстуры, снизу вверх).</summary>
+/* Прямоугольник как в Unity: x, y — левый нижний угол (у спрайта — в пикселях текстуры, снизу вверх). */
 [Serializable]
 public struct Rect : IEquatable<Rect>
 {
@@ -147,7 +147,7 @@ public struct Rect : IEquatable<Rect>
         string.Format(CultureInfo.InvariantCulture, "(x:{0:F2}, y:{1:F2}, width:{2:F2}, height:{3:F2})", _x, _y, _width, _height);
 }
 
-/// <summary>Охватывающий прямоугольник (параллелепипед) в мире: центр и размер.</summary>
+/* Охватывающий прямоугольник (параллелепипед) в мире: центр и размер. */
 [Serializable]
 public struct Bounds : IEquatable<Bounds>
 {
@@ -186,7 +186,7 @@ public struct Bounds : IEquatable<Bounds>
 
     public void Expand(float amount) => _extents += new Vector3(amount, amount, amount) * 0.5f;
 
-    /// <summary>Точка внутри (по x и y; z учитывается, только если у границ есть глубина).</summary>
+    /* Точка внутри (по x и y; z учитывается, только если у границ есть глубина). */
     public readonly bool Contains(Vector3 point)
     {
         Vector3 lo = min, hi = max;

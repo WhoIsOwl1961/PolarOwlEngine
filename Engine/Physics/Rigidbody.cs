@@ -4,14 +4,14 @@ using Engine.Scenes;
 
 namespace Engine.Physics;
 
-/// <summary>
-/// Физическое тело: объект падает, сталкивается, толкается (Box2D).
-/// Добавь к объекту Rigidbody и коллайдер (BoxCollider, CircleCollider):
-///   ball.AddComponent(new Rigidbody());
-///   ball.AddComponent(new CircleCollider { Radius = 16, Bounciness = 0.6f });
-/// Все величины — в пикселях и секундах (скорость в пикс/с, сила в пикселях), углы — в радианах.
-/// Тело должно быть корневым объектом (без родителя), иначе родитель будет «перетаскивать» его.
-/// </summary>
+/*
+ * Физическое тело: объект падает, сталкивается, толкается (Box2D).
+ * Добавь к объекту Rigidbody и коллайдер (BoxCollider, CircleCollider):
+ *   ball.AddComponent(new Rigidbody());
+ *   ball.AddComponent(new CircleCollider { Radius = 16, Bounciness = 0.6f });
+ * Все величины — в пикселях и секундах (скорость в пикс/с, сила в пикселях), углы — в радианах.
+ * Тело должно быть корневым объектом (без родителя), иначе родитель будет «перетаскивать» его.
+ */
 public sealed class Rigidbody : Component
 {
     private BodyType _type = BodyType.Dynamic;
@@ -40,10 +40,10 @@ public sealed class Rigidbody : Component
     internal Vector2 MoveTargetPosition;
     internal float MoveTargetRotation;
 
-    /// <summary>Тело создано и живо.</summary>
+    /* Тело создано и живо. */
     public bool HasBody => World is not null && !Body.IsNull();
 
-    /// <summary>Динамическое, кинематическое или статическое.</summary>
+    /* Динамическое, кинематическое или статическое. */
     public BodyType Type
     {
         get => _type;
@@ -57,7 +57,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Множитель гравитации: 0 — невесомость, 2 — падает вдвое быстрее.</summary>
+    /* Множитель гравитации: 0 — невесомость, 2 — падает вдвое быстрее. */
     public float GravityScale
     {
         get => _gravityScale;
@@ -69,7 +69,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Сопротивление движению (как воздух или вода). 0 — нет.</summary>
+    /* Сопротивление движению (как воздух или вода). 0 — нет. */
     public float LinearDamping
     {
         get => _linearDamping;
@@ -81,7 +81,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Сопротивление вращению. 0 — нет.</summary>
+    /* Сопротивление вращению. 0 — нет. */
     public float AngularDamping
     {
         get => _angularDamping;
@@ -93,7 +93,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Не вращаться от ударов (персонаж в платформере).</summary>
+    /* Не вращаться от ударов (персонаж в платформере). */
     public bool FixedRotation
     {
         get => _fixedRotation;
@@ -105,7 +105,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Быстрое тело (пуля): точнее проверяет столкновения, чтобы не пролетать сквозь стены.</summary>
+    /* Быстрое тело (пуля): точнее проверяет столкновения, чтобы не пролетать сквозь стены. */
     public bool IsBullet
     {
         get => _isBullet;
@@ -117,13 +117,13 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>
-    /// Плавность: между шагами физики (60 в секунду) положение рисуется с промежуточными значениями,
-    /// поэтому движение не дёргается при 100+ FPS. Выключи, если нужна точная позиция в Transform.
-    /// </summary>
+    /*
+     * Плавность: между шагами физики (60 в секунду) положение рисуется с промежуточными значениями,
+     * поэтому движение не дёргается при 100+ FPS. Выключи, если нужна точная позиция в Transform.
+     */
     public bool Interpolate { get; set; } = true;
 
-    /// <summary>Скорость в пикселях в секунду.</summary>
+    /* Скорость в пикселях в секунду. */
     public Vector2 Velocity
     {
         get => HasBody ? PhysicsWorld.ToPixels(Body.GetLinearVelocity()) : _initialVelocity;
@@ -136,7 +136,7 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Скорость вращения в радианах в секунду (положительная — по часовой стрелке).</summary>
+    /* Скорость вращения в радианах в секунду (положительная — по часовой стрелке). */
     public float AngularVelocity
     {
         get => HasBody ? Body.GetAngularVelocity() : _initialAngularVelocity;
@@ -149,64 +149,64 @@ public sealed class Rigidbody : Component
         }
     }
 
-    /// <summary>Точное положение тела по физике (Transform может отставать на долю кадра из-за плавности).</summary>
+    /* Точное положение тела по физике (Transform может отставать на долю кадра из-за плавности). */
     public Vector2 Position => HasBody ? PhysicsWorld.ToPixels(Body.GetPosition()) : Transform.WorldPosition;
 
-    /// <summary>Точный угол тела по физике.</summary>
+    /* Точный угол тела по физике. */
     public float Rotation => HasBody ? PhysicsWorld.GetAngle(Body.GetRotation()) : Transform.WorldRotation;
 
-    /// <summary>Масса в килограммах: считается из коллайдеров (плотность × площадь).</summary>
+    /* Масса в килограммах: считается из коллайдеров (плотность × площадь). */
     public float Mass => HasBody ? Body.GetMass() : 0f;
 
-    /// <summary>Тело «уснуло» (лежит неподвижно и не считается — так физика экономит время).</summary>
+    /* Тело «уснуло» (лежит неподвижно и не считается — так физика экономит время). */
     public bool IsSleeping => HasBody && !Body.IsAwake();
 
-    /// <summary>Разбудить тело (например, после того как убрали опору из-под него).</summary>
+    /* Разбудить тело (например, после того как убрали опору из-под него). */
     public void WakeUp()
     {
         if (HasBody)
             Body.SetAwake(true);
     }
 
-    /// <summary>Сила к центру масс (действует, пока вызываешь, — вызывай в FixedUpdate).</summary>
+    /* Сила к центру масс (действует, пока вызываешь, — вызывай в FixedUpdate). */
     public void AddForce(Vector2 force)
     {
         if (HasBody)
             Body.ApplyForceToCenter(PhysicsWorld.ToMeters(force), true);
     }
 
-    /// <summary>Сила в точке мира: тело ещё и закрутится.</summary>
+    /* Сила в точке мира: тело ещё и закрутится. */
     public void AddForceAtPoint(Vector2 force, Vector2 worldPoint)
     {
         if (HasBody)
             Body.ApplyForce(PhysicsWorld.ToMeters(force), PhysicsWorld.ToMeters(worldPoint), true);
     }
 
-    /// <summary>Мгновенный толчок (прыжок, взрыв): меняет скорость на impulse / масса.</summary>
+    /* Мгновенный толчок (прыжок, взрыв): меняет скорость на impulse / масса. */
     public void AddImpulse(Vector2 impulse)
     {
         if (HasBody)
             Body.ApplyLinearImpulseToCenter(PhysicsWorld.ToMeters(impulse), true);
     }
 
-    /// <summary>Крутящий момент (вызывай в FixedUpdate).</summary>
+    /* Крутящий момент (вызывай в FixedUpdate). */
     public void AddTorque(float torque)
     {
         if (HasBody)
             Body.ApplyTorque(torque / (PhysicsWorld.PixelsPerMeter * PhysicsWorld.PixelsPerMeter), true);
     }
 
-    /// <summary>Мгновенный закручивающий толчок.</summary>
+    /* Мгновенный закручивающий толчок. */
     public void AddAngularImpulse(float impulse)
     {
         if (HasBody)
             Body.ApplyAngularImpulse(impulse / (PhysicsWorld.PixelsPerMeter * PhysicsWorld.PixelsPerMeter), true);
     }
 
-    /// <summary>
-    /// Плавно привести кинематическое тело в точку за один шаг физики (лифт, движущаяся платформа).
-    /// В отличие от телепорта, тело толкает тех, кто на нём стоит. Вызывай в FixedUpdate.
-    /// </summary>
+    /*
+     * Плавно привести кинематическое тело в точку за один шаг физики (лифт, движущаяся платформа).
+     * В отличие от телепорта, тело толкает тех, кто на нём стоит. Вызывай в FixedUpdate.
+     */
     public void MovePosition(Vector2 position, float? rotation = null)
     {
         HasMoveTarget = true;
@@ -214,7 +214,7 @@ public sealed class Rigidbody : Component
         MoveTargetRotation = rotation ?? (HasBody ? PhysicsWorld.GetAngle(Body.GetRotation()) : Transform.WorldRotation);
     }
 
-    /// <summary>Мгновенно переставить тело (скорость сохраняется). То же, что записать Transform.Position.</summary>
+    /* Мгновенно переставить тело (скорость сохраняется). То же, что записать Transform.Position. */
     public void Teleport(Vector2 position, float? rotation = null)
     {
         Transform.WorldPosition = position;

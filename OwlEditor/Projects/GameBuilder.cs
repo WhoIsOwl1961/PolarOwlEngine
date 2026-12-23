@@ -2,12 +2,12 @@ using System.Diagnostics;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Сборка готовой игры: dotnet publish (Release, win-x64, .NET внутри — игроку ничего ставить не нужно),
-/// одним файлом: управляемые библиотеки и .NET зашиты в .exe, рядом остаются только нативные .dll
-/// (окно, звук, физика), Assets, project.owl, NOTICE.txt и LICENSES — .exe легко найти.
-/// проверка лицензий рядом с .exe и zip-архив для раздачи. Всё — в фоне.
-/// </summary>
+/*
+ * Сборка готовой игры: dotnet publish (Release, win-x64, .NET внутри — игроку ничего ставить не нужно),
+ * одним файлом: управляемые библиотеки и .NET зашиты в .exe, рядом остаются только нативные .dll
+ * (окно, звук, физика), Assets, project.owl, NOTICE.txt и LICENSES — .exe легко найти.
+ * проверка лицензий рядом с .exe и zip-архив для раздачи. Всё — в фоне.
+ */
 internal sealed class GameBuilder
 {
     private Task? _task;
@@ -78,7 +78,7 @@ internal sealed class GameBuilder
 
     public bool IsBusy => _task is { IsCompleted: false };
 
-    /// <summary>Собрать и проверить новый выпуск, затем безопасно заменить предыдущий.</summary>
+    /* Собрать и проверить новый выпуск, затем безопасно заменить предыдущий. */
     public void Publish(string projectDir, string csproj, string assemblyName, string output, bool zip, bool openFolder,
         CancellationToken token = default, bool keepPreviousBuild = true)
     {
@@ -124,7 +124,7 @@ internal sealed class GameBuilder
         });
     }
 
-    /// <summary>Собрать отладочную версию и запустить её отдельным окном (с заставками и полным экраном, как у игрока).</summary>
+    /* Собрать отладочную версию и запустить её отдельным окном (с заставками и полным экраном, как у игрока). */
     public void RunStandalone(string projectDir, string csproj, string assemblyName)
     {
         if (IsBusy)

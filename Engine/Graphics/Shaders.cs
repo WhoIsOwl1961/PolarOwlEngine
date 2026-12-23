@@ -1,9 +1,9 @@
 namespace Engine.Graphics;
 
-/// <summary>
-/// Шейдеры рендера спрайтов (GLSL 4.10 core, как в примерах BRUTAL).
-/// Позиции приходят уже в clip space: камеру и поворот считает процессор в SpriteBatch.
-/// </summary>
+/*
+ * Шейдеры рендера спрайтов (GLSL 4.10 core, как в примерах BRUTAL).
+ * Позиции приходят уже в clip space: камеру и поворот считает процессор в SpriteBatch.
+ */
 internal static class Shaders
 {
     public static ReadOnlySpan<byte> SpriteVertex => """

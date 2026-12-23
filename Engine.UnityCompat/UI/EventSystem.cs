@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine.EventSystems;
 
-/// <summary>Основа компонентов интерфейса Unity. Методы жизненного цикла можно переопределять (protected override).</summary>
+/* Основа компонентов интерфейса Unity. Методы жизненного цикла можно переопределять (protected override). */
 public class UIBehaviour : MonoBehaviour
 {
     protected new virtual void Awake()
@@ -39,7 +39,7 @@ public enum MoveDirection
     None = 4,
 }
 
-/// <summary>Основа данных события интерфейса.</summary>
+/* Основа данных события интерфейса. */
 public abstract class AbstractEventData
 {
     public virtual bool used { get; protected set; }
@@ -64,7 +64,7 @@ public class BaseEventData : AbstractEventData
     public BaseInputModule currentInputModule => null;
 }
 
-/// <summary>Что под курсором (первый элемент интерфейса).</summary>
+/* Что под курсором (первый элемент интерфейса). */
 public struct RaycastResult
 {
     public GameObject gameObject;
@@ -79,7 +79,7 @@ public struct RaycastResult
     public void Clear() => this = default;
 }
 
-/// <summary>Данные события мыши: позиция (пиксели экрана, (0,0) внизу слева), кнопка, смещение.</summary>
+/* Данные события мыши: позиция (пиксели экрана, (0,0) внизу слева), кнопка, смещение. */
 public class PointerEventData : BaseEventData
 {
     public enum InputButton
@@ -176,15 +176,15 @@ public interface IScrollHandler : IEventSystemHandler
     void OnScroll(PointerEventData eventData);
 }
 
-/// <summary>
-/// Система событий интерфейса. Работает и без объекта EventSystem на сцене; EventSystem.current создаётся сам при обращении.
-/// </summary>
+/*
+ * Система событий интерфейса. Работает и без объекта EventSystem на сцене; EventSystem.current создаётся сам при обращении.
+ */
 public class EventSystem : UIBehaviour
 {
     private static EventSystem s_current;
     private GameObject _selected;
 
-    /// <summary>Текущая система событий (если на сцене её нет — создаётся объект «EventSystem»).</summary>
+    /* Текущая система событий (если на сцене её нет — создаётся объект «EventSystem»). */
     public static EventSystem current
     {
         get
@@ -213,12 +213,12 @@ public class EventSystem : UIBehaviour
 
     public void SetSelectedGameObject(GameObject selected, BaseEventData pointer) => _selected = selected;
 
-    /// <summary>Курсор над элементом интерфейса (у которого raycastTarget).</summary>
+    /* Курсор над элементом интерфейса (у которого raycastTarget). */
     public bool IsPointerOverGameObject() => UI.UISystem.PointerOverUI;
 
     public bool IsPointerOverGameObject(int pointerId) => UI.UISystem.PointerOverUI;
 
-    /// <summary>Все элементы интерфейса под точкой (сверху вниз).</summary>
+    /* Все элементы интерфейса под точкой (сверху вниз). */
     public void RaycastAll(PointerEventData eventData, List<RaycastResult> raycastResults) =>
         UI.UISystem.RaycastAll(eventData.position, raycastResults);
 
@@ -229,12 +229,12 @@ public abstract class BaseInputModule : UIBehaviour
 {
 }
 
-/// <summary>Модуль ввода (здесь мышь обрабатывается сама — компонент нужен только для совместимости).</summary>
+/* Модуль ввода (здесь мышь обрабатывается сама — компонент нужен только для совместимости). */
 public class StandaloneInputModule : BaseInputModule
 {
 }
 
-/// <summary>Вызов событий интерфейса из кода.</summary>
+/* Вызов событий интерфейса из кода. */
 public static class ExecuteEvents
 {
     public delegate void EventFunction<T1>(T1 handler, BaseEventData eventData);
@@ -249,7 +249,7 @@ public static class ExecuteEvents
     public static readonly EventFunction<IEndDragHandler> endDragHandler = (h, e) => h.OnEndDrag((PointerEventData)e);
     public static readonly EventFunction<IScrollHandler> scrollHandler = (h, e) => h.OnScroll((PointerEventData)e);
 
-    /// <summary>Вызвать событие у всех подходящих компонентов объекта. true — кто-то обработал.</summary>
+    /* Вызвать событие у всех подходящих компонентов объекта. true — кто-то обработал. */
     public static bool Execute<T>(GameObject target, BaseEventData eventData, EventFunction<T> functor) where T : IEventSystemHandler
     {
         if (target is null || !target.IsAlive)
@@ -272,7 +272,7 @@ public static class ExecuteEvents
         return handled;
     }
 
-    /// <summary>Вызвать у первого объекта вверх по иерархии, у которого есть такой обработчик.</summary>
+    /* Вызвать у первого объекта вверх по иерархии, у которого есть такой обработчик. */
     public static GameObject ExecuteHierarchy<T>(GameObject root, BaseEventData eventData, EventFunction<T> callbackFunction)
         where T : IEventSystemHandler
     {
@@ -282,7 +282,7 @@ public static class ExecuteEvents
         return target;
     }
 
-    /// <summary>Первый объект вверх по иерархии (начиная с root), у которого есть обработчик T.</summary>
+    /* Первый объект вверх по иерархии (начиная с root), у которого есть обработчик T. */
     public static GameObject GetEventHandler<T>(GameObject root) where T : IEventSystemHandler
     {
         for (var t = root?.Native.Transform; t is not null; t = t.Parent)

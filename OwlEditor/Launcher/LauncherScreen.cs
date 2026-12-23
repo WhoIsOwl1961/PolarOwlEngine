@@ -4,9 +4,9 @@ using float4 = Brutal.Numerics.float4;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Стартовый экран: фирменная колонка и рабочая область выбора проекта.
-/// </summary>
+/*
+ * Стартовый экран: фирменная колонка и рабочая область выбора проекта.
+ */
 internal sealed partial class LauncherScreen : IDisposable
 {
     private const float SidebarWidth = 320f;
@@ -51,14 +51,14 @@ internal sealed partial class LauncherScreen : IDisposable
         }
     }
 
-    /// <summary>Показать ошибку (например, проект не открылся).</summary>
+    /* Показать ошибку (например, проект не открылся). */
     public void ShowError(string message)
     {
         _error = message;
         _creating = false;
     }
 
-    /// <summary>Вернулись из проекта — показать список заново.</summary>
+    /* Вернулись из проекта — показать список заново. */
     public void Refresh()
     {
         _creating = false;
@@ -346,7 +346,7 @@ internal sealed partial class LauncherScreen : IDisposable
         Gui.Colored(Gui.TextColor, label);
     }
 
-    /// <summary>Разрешения — карточками в ряд: размер крупно, подпись мелко.</summary>
+    /* Разрешения — карточками в ряд: размер крупно, подпись мелко. */
     private void DrawResolutionPills(float width)
     {
         int columns = Math.Clamp((int)((width+8f)/126f),1,Resolutions.Length);

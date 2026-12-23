@@ -5,7 +5,7 @@ namespace OwlEditor;
 
 internal enum EditorTheme { Dark, Light, System }
 
-/// <summary>Недавний проект в лаунчере.</summary>
+/* Недавний проект в лаунчере. */
 internal sealed class RecentProject
 {
     public string Path { get; set; } = "";
@@ -15,10 +15,10 @@ internal sealed class RecentProject
     public DateTime LastOpened { get; set; }
 }
 
-/// <summary>
-/// Настройки самого редактора (не проекта): недавние проекты, последняя папка, размер окна.
-/// Файл %AppData%\OwlEngine\editor.json.
-/// </summary>
+/*
+ * Настройки самого редактора (не проекта): недавние проекты, последняя папка, размер окна.
+ * Файл %AppData%\OwlEngine\editor.json.
+ */
 internal sealed class EditorSettings
 {
     private static readonly JsonSerializerOptions s_options = new()
@@ -35,10 +35,10 @@ internal sealed class EditorSettings
 
     public List<RecentProject> Recent { get; set; } = new();
 
-    /// <summary>Где в прошлый раз создавали проект.</summary>
+    /* Где в прошлый раз создавали проект. */
     public string? LastLocation { get; set; }
 
-    /// <summary>Студия по умолчанию для новых проектов.</summary>
+    /* Студия по умолчанию для новых проектов. */
     public string? LastCompany { get; set; }
 
     public string? DefaultProjectFolder { get; set; }
@@ -87,7 +87,7 @@ internal sealed class EditorSettings
         }
     }
 
-    /// <summary>Поднять проект наверх списка недавних.</summary>
+    /* Поднять проект наверх списка недавних. */
     public void Touch(string path, string name)
     {
         string full = System.IO.Path.GetFullPath(path);

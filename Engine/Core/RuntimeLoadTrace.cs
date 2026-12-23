@@ -1,6 +1,6 @@
 namespace Engine;
 
-/// <summary>Ограниченный захват фаз загрузки в обычном запуске на основе CpuProfiler.</summary>
+/* Ограниченный захват фаз загрузки в обычном запуске на основе CpuProfiler. */
 internal sealed class RuntimeLoadTrace
 {
     internal const string EnvironmentKey = "NIGHTOWL_PROFILE_LOADS";

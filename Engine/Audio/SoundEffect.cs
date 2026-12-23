@@ -4,11 +4,11 @@ using Brutal.OpenAlApi;
 
 namespace Engine.Audio;
 
-/// <summary>
-/// Звук в памяти (буфер OpenAL). Загружается из WAV: Content.LoadSound("Sounds/jump.wav").
-/// Поддерживается WAV PCM 8/16/24/32 бит и float 32 бит, моно и стерео (OGG и MP3 — пока нет).
-/// Для коротких звуков лучше моно: у них работает панорама (pan).
-/// </summary>
+/*
+ * Звук в памяти (буфер OpenAL). Загружается из WAV: Content.LoadSound("Sounds/jump.wav").
+ * Поддерживается WAV PCM 8/16/24/32 бит и float 32 бит, моно и стерео (OGG и MP3 — пока нет).
+ * Для коротких звуков лучше моно: у них работает панорама (pan).
+ */
 public sealed class SoundEffect : IDisposable
 {
     private readonly AudioSystem _audio;
@@ -24,25 +24,25 @@ public sealed class SoundEffect : IDisposable
         Duration = duration;
     }
 
-    /// <summary>
-    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
-    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
-    /// </summary>
+    /*
+     * Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+     * По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+     */
     public string? AssetKey { get; internal set; }
 
     public string Name { get; }
 
-    /// <summary>Длительность в секундах.</summary>
+    /* Длительность в секундах. */
     public float Duration { get; }
 
     public int SampleRate { get; }
 
-    /// <summary>1 — моно, 2 — стерео.</summary>
+    /* 1 — моно, 2 — стерео. */
     public int Channels { get; }
 
     internal AlBuffer Buffer { get; private set; }
 
-    /// <summary>Загрузить WAV-файл. Если звука нет (нет устройства), вернётся «тихий» звук — игра не упадёт.</summary>
+    /* Загрузить WAV-файл. Если звука нет (нет устройства), вернётся «тихий» звук — игра не упадёт. */
     public static SoundEffect Load(AudioSystem audio, string path)
     {
         if (!File.Exists(path))
@@ -50,7 +50,7 @@ public sealed class SoundEffect : IDisposable
         return FromWav(audio, File.ReadAllBytes(path), Path.GetFileName(path));
     }
 
-    /// <summary>Звук из байтов WAV-файла (например, из ресурса внутри .dll).</summary>
+    /* Звук из байтов WAV-файла (например, из ресурса внутри .dll). */
     public static SoundEffect FromWav(AudioSystem audio, ReadOnlySpan<byte> wav, string name = "sound")
     {
         var info = ParseWav(wav, name);
@@ -64,10 +64,10 @@ public sealed class SoundEffect : IDisposable
         return Create(audio, name, info.Format, data, info.SampleRate, info.Channels, info.BytesPerFrame);
     }
 
-    /// <summary>
-    /// Звук из отсчётов -1..1 (сгенерированный кодом: писк, шум, тон).
-    /// Для стерео отсчёты чередуются: левый, правый, левый, правый...
-    /// </summary>
+    /*
+     * Звук из отсчётов -1..1 (сгенерированный кодом: писк, шум, тон).
+     * Для стерео отсчёты чередуются: левый, правый, левый, правый...
+     */
     public static SoundEffect FromSamples(AudioSystem audio, ReadOnlySpan<float> samples, int sampleRate, int channels = 1, string name = "generated")
     {
         if (channels is not (1 or 2))
@@ -198,10 +198,10 @@ public sealed class SoundEffect : IDisposable
     }
 }
 
-/// <summary>
-/// Управляемый звук: зацикленный мотор, дождь, речь — можно менять громкость, высоту и панораму на лету.
-/// Создаётся через Audio.CreateInstance(sound). Освободи через Dispose(), когда больше не нужен.
-/// </summary>
+/*
+ * Управляемый звук: зацикленный мотор, дождь, речь — можно менять громкость, высоту и панораму на лету.
+ * Создаётся через Audio.CreateInstance(sound). Освободи через Dispose(), когда больше не нужен.
+ */
 public sealed class SoundInstance : IDisposable
 {
     private readonly AudioSystem _audio;
@@ -235,7 +235,7 @@ public sealed class SoundInstance : IDisposable
         }
     }
 
-    /// <summary>Высота и скорость: 1 — как есть.</summary>
+    /* Высота и скорость: 1 — как есть. */
     public float Pitch
     {
         get => _pitch;
@@ -247,7 +247,7 @@ public sealed class SoundInstance : IDisposable
         }
     }
 
-    /// <summary>Панорама -1 (лево) .. 1 (право). Только для моно-звуков.</summary>
+    /* Панорама -1 (лево) .. 1 (право). Только для моно-звуков. */
     public float Pan
     {
         get => _pan;
@@ -259,7 +259,7 @@ public sealed class SoundInstance : IDisposable
         }
     }
 
-    /// <summary>Повторять по кругу.</summary>
+    /* Повторять по кругу. */
     public bool Loop
     {
         get => _loop;
@@ -275,7 +275,7 @@ public sealed class SoundInstance : IDisposable
 
     public bool IsPaused => !_source.IsNull() && _source.State == AlSourceState.Paused;
 
-    /// <summary>Играть с начала (или продолжить после паузы).</summary>
+    /* Играть с начала (или продолжить после паузы). */
     public void Play()
     {
         if (_source.IsNull())

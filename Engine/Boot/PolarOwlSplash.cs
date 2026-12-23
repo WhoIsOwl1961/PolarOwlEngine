@@ -3,7 +3,7 @@ using Engine.Graphics;
 
 namespace Engine.Boot;
 
-/// <summary>Фирменная заставка движка: взгляд, сова, вращающаяся опора и подпись.</summary>
+/* Фирменная заставка движка: взгляд, сова, вращающаяся опора и подпись. */
 internal sealed class PolarOwlSplash : IDisposable
 {
     internal const float Duration = 2.45f;

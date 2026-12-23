@@ -13,12 +13,12 @@ using float4 = Brutal.Numerics.float4;
 
 namespace Engine.Editor;
 
-/// <summary>
-/// Редактор сцен на Dear ImGui: F1 — открыть/закрыть (если GameConfig.EnableEditor = true).
-/// Пока редактор открыт, сцена стоит: объекты выделяются и таскаются мышью, свойства меняются
-/// в инспекторе, сцена сохраняется в JSON. «Играть» запускает сцену прямо в редакторе,
-/// «Стоп» возвращает её в состояние до запуска.
-/// </summary>
+/*
+ * Редактор сцен на Dear ImGui: F1 — открыть/закрыть (если GameConfig.EnableEditor = true).
+ * Пока редактор открыт, сцена стоит: объекты выделяются и таскаются мышью, свойства меняются
+ * в инспекторе, сцена сохраняется в JSON. «Играть» запускает сцену прямо в редакторе,
+ * «Стоп» возвращает её в состояние до запуска.
+ */
 public sealed partial class SceneEditor : IDisposable
 {
     private const float GridStep = 32f;
@@ -50,19 +50,19 @@ public sealed partial class SceneEditor : IDisposable
         _game = game;
     }
 
-    /// <summary>Редактор открыт.</summary>
+    /* Редактор открыт. */
     public bool IsOpen { get; private set; }
 
-    /// <summary>Сцена запущена кнопкой «Играть» (идёт, хотя редактор открыт).</summary>
+    /* Сцена запущена кнопкой «Играть» (идёт, хотя редактор открыт). */
     public bool IsPlaying { get; private set; }
 
-    /// <summary>Выделенный объект.</summary>
+    /* Выделенный объект. */
     public GameObject? Selected { get; set; }
 
-    /// <summary>Рисовать сетку в сцене.</summary>
+    /* Рисовать сетку в сцене. */
     public bool ShowGrid { get; set; } = true;
 
-    /// <summary>Сцена стоит, пока редактор открыт и не нажато «Играть».</summary>
+    /* Сцена стоит, пока редактор открыт и не нажато «Играть». */
     internal bool PausesScene => IsOpen && !IsPlaying;
 
     private Scene? Scene => _game.Scene;
@@ -131,7 +131,7 @@ public sealed partial class SceneEditor : IDisposable
 
     // ---------- Кадр ----------
 
-    /// <summary>Начало кадра: ввод, окна редактора, работа мышью в сцене. Вызывается до логики игры.</summary>
+    /* Начало кадра: ввод, окна редактора, работа мышью в сцене. Вызывается до логики игры. */
     internal void BeginFrame(float dt)
     {
         if (_game.Keyboard.RawWasPressed(Key.F1))
@@ -192,7 +192,7 @@ public sealed partial class SceneEditor : IDisposable
         }
     }
 
-    /// <summary>Сетка и рамка выделения — поверх сцены, но под окнами редактора.</summary>
+    /* Сетка и рамка выделения — поверх сцены, но под окнами редактора. */
     internal void DrawOverlay(SpriteBatch sprites)
     {
         if (!IsOpen || Scene is not { } scene)
@@ -213,7 +213,7 @@ public sealed partial class SceneEditor : IDisposable
         }
     }
 
-    /// <summary>Конец кадра: нарисовать окна ImGui (или просто закрыть кадр).</summary>
+    /* Конец кадра: нарисовать окна ImGui (или просто закрыть кадр). */
     internal void EndFrame(bool canRender)
     {
         if (!_frameStarted)
@@ -378,7 +378,7 @@ public sealed partial class SceneEditor : IDisposable
 
     // ---------- Выделение ----------
 
-    /// <summary>Самый верхний объект под курсором: сначала интерфейс (ScreenSpace), потом мир.</summary>
+    /* Самый верхний объект под курсором: сначала интерфейс (ScreenSpace), потом мир. */
     private GameObject? Pick(Vector2 world, Vector2 screen)
     {
         if (Scene is not { } scene)
@@ -428,7 +428,7 @@ public sealed partial class SceneEditor : IDisposable
         return false;
     }
 
-    /// <summary>Четыре угла объекта (с учётом поворота): спрайт, текст, коллайдер или маленький квадрат вокруг точки.</summary>
+    /* Четыре угла объекта (с учётом поворота): спрайт, текст, коллайдер или маленький квадрат вокруг точки. */
     private bool GetBounds(GameObject gameObject, out Vector2[] corners, out bool screenSpace)
     {
         var transform = gameObject.Transform;

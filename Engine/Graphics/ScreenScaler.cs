@@ -2,10 +2,10 @@ using System.Numerics;
 
 namespace Engine.Graphics;
 
-/// <summary>
-/// Виртуальное разрешение: игра рисуется в фиксированном размере (например 1280×720)
-/// и вписывается в окно любого размера без искажений. Лишнее место — полосы по краям.
-/// </summary>
+/*
+ * Виртуальное разрешение: игра рисуется в фиксированном размере (например 1280×720)
+ * и вписывается в окно любого размера без искажений. Лишнее место — полосы по краям.
+ */
 public sealed class ScreenScaler
 {
     internal ScreenScaler(int virtualWidth, int virtualHeight, bool integerScaling)
@@ -22,12 +22,12 @@ public sealed class ScreenScaler
 
     public bool IntegerScaling { get; }
 
-    /// <summary>Размер окна в пикселях.</summary>
+    /* Размер окна в пикселях. */
     public int FramebufferWidth { get; private set; }
 
     public int FramebufferHeight { get; private set; }
 
-    /// <summary>Область окна, где рисуется игра (координаты OpenGL: X слева, Y снизу).</summary>
+    /* Область окна, где рисуется игра (координаты OpenGL: X слева, Y снизу). */
     public int ViewportX { get; private set; }
 
     public int ViewportY { get; private set; }
@@ -36,7 +36,7 @@ public sealed class ScreenScaler
 
     public int ViewportHeight { get; private set; }
 
-    /// <summary>Во сколько раз игра увеличена на экране.</summary>
+    /* Во сколько раз игра увеличена на экране. */
     public float Scale { get; private set; } = 1f;
 
     internal void Update(int framebufferWidth, int framebufferHeight)
@@ -57,7 +57,7 @@ public sealed class ScreenScaler
         ViewportY = (framebufferHeight - ViewportHeight) / 2;
     }
 
-    /// <summary>Точка окна в пикселях (Y сверху вниз) → координаты игры (виртуальные пиксели).</summary>
+    /* Точка окна в пикселях (Y сверху вниз) → координаты игры (виртуальные пиксели). */
     public Vector2 WindowToVirtual(float x, float y)
     {
         float top = FramebufferHeight - ViewportY - ViewportHeight;

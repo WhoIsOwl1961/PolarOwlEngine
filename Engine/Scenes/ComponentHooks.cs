@@ -2,11 +2,11 @@ using System.Reflection;
 
 namespace Engine.Scenes;
 
-/// <summary>
-/// Какие методы компонент переопределил (FixedUpdate, Update, LateUpdate).
-/// Движок вызывает только их — как Unity: пустые методы не стоят ничего.
-/// Определяется один раз на тип компонента.
-/// </summary>
+/*
+ * Какие методы компонент переопределил (FixedUpdate, Update, LateUpdate).
+ * Движок вызывает только их — как Unity: пустые методы не стоят ничего.
+ * Определяется один раз на тип компонента.
+ */
 internal static class ComponentHooks
 {
     [Flags]
@@ -20,7 +20,7 @@ internal static class ComponentHooks
 
     private static readonly Dictionary<Type, Hooks> Cache = new();
 
-    /// <summary>Забыть всё (редактор перезагрузил скрипты — старые типы больше не нужны).</summary>
+    /* Забыть всё (редактор перезагрузил скрипты — старые типы больше не нужны). */
     public static void Clear() => Cache.Clear();
 
     public static Hooks Get(Type type)

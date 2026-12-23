@@ -3,16 +3,16 @@ using System.Text;
 
 namespace OwlEditor;
 
-/// <summary>Итог запуска dotnet.</summary>
+/* Итог запуска dotnet. */
 internal sealed record DotnetResult(bool Success, int ErrorCount, int WarningCount, TimeSpan Duration);
 
-/// <summary>
-/// Запуск dotnet build / publish в фоне. Ошибки и предупреждения читаются из файла журнала MSBuild
-/// в UTF-8 (в нём точно не будет «кракозябр» на русской Windows) и уходят в консоль редактора.
-/// </summary>
+/*
+ * Запуск dotnet build / publish в фоне. Ошибки и предупреждения читаются из файла журнала MSBuild
+ * в UTF-8 (в нём точно не будет «кракозябр» на русской Windows) и уходят в консоль редактора.
+ */
 internal static class DotnetRunner
 {
-    /// <summary>dotnet есть на компьютере (идёт вместе с Visual Studio).</summary>
+    /* dotnet есть на компьютере (идёт вместе с Visual Studio). */
     public static async Task<string?> GetSdkVersionAsync()
     {
         try
@@ -37,10 +37,10 @@ internal static class DotnetRunner
         }
     }
 
-    /// <summary>
-    /// Запустить dotnet с аргументами. logFile — куда MSBuild пишет ошибки (UTF-8).
-    /// Строки с ошибками и предупреждениями попадают в консоль редактора по ходу сборки.
-    /// </summary>
+    /*
+     * Запустить dotnet с аргументами. logFile — куда MSBuild пишет ошибки (UTF-8).
+     * Строки с ошибками и предупреждениями попадают в консоль редактора по ходу сборки.
+     */
     public static async Task<DotnetResult> RunAsync(IEnumerable<string> arguments, string workingDirectory, string logFile, CancellationToken cancellation = default)
     {
         var started = DateTime.Now;

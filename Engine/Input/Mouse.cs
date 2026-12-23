@@ -10,10 +10,10 @@ public enum MouseButton
     Middle = 2,
 }
 
-/// <summary>
-/// Состояние мыши. Позиция — в координатах игры (виртуальное разрешение),
-/// поэтому не зависит от размера окна и полноэкранного режима.
-/// </summary>
+/*
+ * Состояние мыши. Позиция — в координатах игры (виртуальное разрешение),
+ * поэтому не зависит от размера окна и полноэкранного режима.
+ */
 public sealed class Mouse
 {
     private const int ButtonCount = 8;
@@ -24,27 +24,27 @@ public sealed class Mouse
     private float _scrollAccumulator;
     private bool _hasPosition;
 
-    /// <summary>Позиция курсора в координатах экрана игры (0..ScreenWidth, 0..ScreenHeight).</summary>
+    /* Позиция курсора в координатах экрана игры (0..ScreenWidth, 0..ScreenHeight). */
     public Vector2 Position { get; private set; }
 
-    /// <summary>Насколько курсор сдвинулся за кадр.</summary>
+    /* Насколько курсор сдвинулся за кадр. */
     public Vector2 Delta { get; private set; }
 
-    /// <summary>Прокрутка колеса за кадр: больше нуля — от себя (вверх), меньше — на себя.</summary>
+    /* Прокрутка колеса за кадр: больше нуля — от себя (вверх), меньше — на себя. */
     public float ScrollDelta { get; private set; }
 
-    /// <summary>Курсор внутри игровой области (не на полосах по краям и не за окном).</summary>
+    /* Курсор внутри игровой области (не на полосах по краям и не за окном). */
     public bool IsInsideScreen { get; private set; }
 
-    /// <summary>
-    /// Курсор над элементом интерфейса. Проверяй перед игровыми кликами,
-    /// чтобы нажатие на кнопку не стреляло и не ставило объекты в мире.
-    /// </summary>
+    /*
+     * Курсор над элементом интерфейса. Проверяй перед игровыми кликами,
+     * чтобы нажатие на кнопку не стреляло и не ставило объекты в мире.
+     */
     public bool IsOverUI { get; private set; }
 
     internal Vector2 ScreenSize { get; set; }
 
-    /// <summary>Интерфейс забрал мышь (верхний слой интерфейса проверяется первым).</summary>
+    /* Интерфейс забрал мышь (верхний слой интерфейса проверяется первым). */
     internal void MarkOverUI() => IsOverUI = true;
 
     public bool IsDown(MouseButton button) => InRange(button) && _down[(int)button];
@@ -53,7 +53,7 @@ public sealed class Mouse
 
     public bool WasReleased(MouseButton button) => InRange(button) && _released[(int)button];
 
-    /// <summary>Позиция курсора в мире с учётом камеры.</summary>
+    /* Позиция курсора в мире с учётом камеры. */
     public Vector2 GetWorldPosition(Camera2D camera) =>
         camera.ScreenToWorld(Position, (int)ScreenSize.X, (int)ScreenSize.Y);
 
@@ -86,7 +86,7 @@ public sealed class Mouse
         IsInsideScreen = position.X >= 0f && position.Y >= 0f && position.X < ScreenSize.X && position.Y < ScreenSize.Y;
     }
 
-    /// <summary>Вызывается движком после обработки событий окна.</summary>
+    /* Вызывается движком после обработки событий окна. */
     internal void BeginFrame()
     {
         ScrollDelta = _scrollAccumulator;
@@ -95,7 +95,7 @@ public sealed class Mouse
         IsOverUI = false;
     }
 
-    /// <summary>Сбрасывает «нажато/отпущено в этом кадре». Вызывается движком в конце кадра.</summary>
+    /* Сбрасывает «нажато/отпущено в этом кадре». Вызывается движком в конце кадра. */
     internal void EndFrame()
     {
         Array.Clear(_pressed);

@@ -11,13 +11,13 @@ public delegate void UnityAction<T0, T1>(T0 arg0, T1 arg1);
 
 public delegate void UnityAction<T0, T1, T2>(T0 arg0, T1 arg1, T2 arg2);
 
-/// <summary>Основа событий Unity (onClick, onValueChanged). Подписчики — только из кода (AddListener).</summary>
+/* Основа событий Unity (onClick, onValueChanged). Подписчики — только из кода (AddListener). */
 [Serializable]
 public abstract class UnityEventBase
 {
     public abstract void RemoveAllListeners();
 
-    /// <summary>Подписчиков из инспектора Unity здесь нет.</summary>
+    /* Подписчиков из инспектора Unity здесь нет. */
     public int GetPersistentEventCount() => 0;
 
     public string GetPersistentMethodName(int index) => "";
@@ -35,7 +35,7 @@ public abstract class UnityEventBase
     }
 }
 
-/// <summary>Событие без параметров: button.onClick.AddListener(() => ...).</summary>
+/* Событие без параметров: button.onClick.AddListener(() => ...). */
 [Serializable]
 public class UnityEvent : UnityEventBase
 {
@@ -61,7 +61,7 @@ public class UnityEvent : UnityEventBase
     }
 }
 
-/// <summary>Событие с одним параметром: slider.onValueChanged.AddListener(v => ...).</summary>
+/* Событие с одним параметром: slider.onValueChanged.AddListener(v => ...). */
 [Serializable]
 public class UnityEvent<T0> : UnityEventBase
 {

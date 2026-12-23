@@ -5,10 +5,10 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Ходьба по тайловой карте: WASD/стрелки, непроходимые тайлы, анимации «стоит» и «идёт».
-/// Столкновения проверяются отдельно по X и по Y — так персонаж скользит вдоль стен, а не застревает.
-/// </summary>
+/*
+ * Ходьба по тайловой карте: WASD/стрелки, непроходимые тайлы, анимации «стоит» и «идёт».
+ * Столкновения проверяются отдельно по X и по Y — так персонаж скользит вдоль стен, а не застревает.
+ */
 public sealed class TileWalker : Component
 {
     private SpriteRenderer? _sprite;
@@ -16,15 +16,15 @@ public sealed class TileWalker : Component
 
     public Tilemap? Map { get; set; }
 
-    /// <summary>Номера тайлов, сквозь которые нельзя пройти.</summary>
+    /* Номера тайлов, сквозь которые нельзя пройти. */
     public HashSet<int> SolidTiles { get; } = new();
 
     public float Speed { get; set; } = 220f;
 
-    /// <summary>Половина размера «ног» персонажа — коробки, которая сталкивается со стенами.</summary>
+    /* Половина размера «ног» персонажа — коробки, которая сталкивается со стенами. */
     public Vector2 HalfSize { get; set; } = new(14f, 8f);
 
-    /// <summary>Сдвиг коробки ног от центра персонажа (вниз — к ногам).</summary>
+    /* Сдвиг коробки ног от центра персонажа (вниз — к ногам). */
     public Vector2 FeetOffset { get; set; } = new(0f, 14f);
 
     protected override void Start()

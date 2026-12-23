@@ -3,13 +3,13 @@ using System.Runtime.CompilerServices;
 
 namespace Engine;
 
-/// <summary>A named group of CPU scopes aggregated over one captured frame.</summary>
+/* A named group of CPU scopes aggregated over one captured frame. */
 public readonly record struct CpuProfileEntry(string Name, string Category, double InclusiveMs, double ExclusiveMs, int Calls);
 
-/// <summary>
-/// Immutable snapshot of the scopes on the thread that called BeginFrame. Inclusive times contain children;
-/// exclusive times can be summed. GC collection counts are process-wide, not attributed to this thread.
-/// </summary>
+/*
+ * Immutable snapshot of the scopes on the thread that called BeginFrame. Inclusive times contain children;
+ * exclusive times can be summed. GC collection counts are process-wide, not attributed to this thread.
+ */
 public sealed class CpuProfileFrame
 {
     internal CpuProfileFrame(CpuProfileEntry[] entries, double wallMs, double exclusiveMs,
@@ -28,29 +28,29 @@ public sealed class CpuProfileFrame
         MainThreadId = threadId;
     }
 
-    /// <summary>Top exclusive time first; includes the overflow bucket if used.</summary>
+    /* Top exclusive time first; includes the overflow bucket if used. */
     public IReadOnlyList<CpuProfileEntry> Entries { get; }
-    /// <summary>Elapsed time from BeginFrame to EndFrame, not necessarily the whole host frame.</summary>
+    /* Elapsed time from BeginFrame to EndFrame, not necessarily the whole host frame. */
     public double WallMs { get; }
     public double TotalExclusiveMs { get; }
     public double CapturedMs => TotalExclusiveMs;
     public int Gen0Collections { get; }
     public int Gen1Collections { get; }
     public int Gen2Collections { get; }
-    /// <summary>Invocations folded into Other or too deep to record individually.</summary>
+    /* Invocations folded into Other or too deep to record individually. */
     public int DroppedScopes { get; }
     public int UnclosedScopes { get; }
-    /// <summary>Completed physics steps and their sum, including physics event callbacks.</summary>
+    /* Completed physics steps and their sum, including physics event callbacks. */
     public int PhysicsSteps { get; }
     public double PhysicsMs { get; }
     public int MainThreadId { get; }
 }
 
-/// <summary>
-/// Opt-in, wall-clock CPU scopes for a single host thread. Inactive by default.
-/// The host owns the frame boundaries; scopes on other threads are not captured automatically.
-/// Keep using scopes synchronous on the host thread (do not hold them across await).
-/// </summary>
+/*
+ * Opt-in, wall-clock CPU scopes for a single host thread. Inactive by default.
+ * The host owns the frame boundaries; scopes on other threads are not captured automatically.
+ * Keep using scopes synchronous on the host thread (do not hold them across await).
+ */
 public static class CpuProfiler
 {
     public const int MaxEntries = 256;
@@ -64,7 +64,7 @@ public static class CpuProfiler
     [ThreadStatic] private static Recorder? reusable;
     public static bool Enabled => active != null;
 
-    /// <summary>Start a new capture, discarding an unfinished previous capture on this thread.</summary>
+    /* Start a new capture, discarding an unfinished previous capture on this thread. */
     public static void BeginFrame(bool enabled = true)
     {
         CancelFrame();
@@ -74,7 +74,7 @@ public static class CpuProfiler
         active = recorder;
     }
 
-    /// <summary>Discard the current capture without creating a snapshot. Stale scope handles are safe.</summary>
+    /* Discard the current capture without creating a snapshot. Stale scope handles are safe. */
     public static void CancelFrame()
     {
         var recorder = active;
@@ -96,7 +96,7 @@ public static class CpuProfiler
         return recorder == null ? default : recorder.Push(name ?? "Other.Unnamed");
     }
 
-    /// <summary>Record a callback under its actual runtime type; names are resolved only when enabled.</summary>
+    /* Record a callback under its actual runtime type; names are resolved only when enabled. */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static CpuScope Scope(object owner, string methodName, string category = "Script")
     {
@@ -105,7 +105,7 @@ public static class CpuProfiler
             recorder.Push(recorder.MethodName(owner.GetType(), category, methodName));
     }
 
-    /// <summary>Time a delegate's actual declaring type and method (including closure methods).</summary>
+    /* Time a delegate's actual declaring type and method (including closure methods). */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static CpuScope ScopeDelegate(Delegate callback)
     {
@@ -147,7 +147,7 @@ public static class CpuProfiler
         }
     }
 
-    /// <summary>Value-type disposable: using var scope = CpuProfiler.Scope("Game.Update");</summary>
+    /* Value-type disposable: using var scope = CpuProfiler.Scope("Game.Update"); */
     public readonly struct CpuScope : IDisposable
     {
         private readonly Recorder? owner;

@@ -3,10 +3,10 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Сцена «Unity»: проверка слоя Engine.UnityCompat. Сцена движка только подключает слой
-/// и создаёт один объект со скриптом UnityPort.UnityDemo — всё остальное написано на API Unity.
-/// </summary>
+/*
+ * Сцена «Unity»: проверка слоя Engine.UnityCompat. Сцена движка только подключает слой
+ * и создаёт один объект со скриптом UnityPort.UnityDemo — всё остальное написано на API Unity.
+ */
 public sealed class UnityDemoScene : Scene
 {
     protected override void OnLoad()

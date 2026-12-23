@@ -5,13 +5,13 @@ using Engine.Serialization;
 
 namespace Engine.Components;
 
-/// <summary>
-/// Проигрывает анимации из атласа: меняет кадр у SpriteRenderer на том же объекте.
-/// Пример:
-///   var animator = hero.AddComponent(new SpriteAnimator { Sheet = sheet });
-///   animator.Add("idle", [0, 1], fps: 2).Add("walk", [4, 5, 6, 7], fps: 10);
-///   animator.Play("walk");
-/// </summary>
+/*
+ * Проигрывает анимации из атласа: меняет кадр у SpriteRenderer на том же объекте.
+ * Пример:
+ *   var animator = hero.AddComponent(new SpriteAnimator { Sheet = sheet });
+ *   animator.Add("idle", [0, 1], fps: 2).Add("walk", [4, 5, 6, 7], fps: 10);
+ *   animator.Play("walk");
+ */
 public sealed class SpriteAnimator : Component, ICustomSerialization
 {
     private readonly Dictionary<string, SpriteAnimation> _animations = new();
@@ -20,27 +20,27 @@ public sealed class SpriteAnimator : Component, ICustomSerialization
     private float _time;
     private int _frameIndex;
 
-    /// <summary>Атлас с кадрами.</summary>
+    /* Атлас с кадрами. */
     public SpriteSheet? Sheet { get; set; }
 
-    /// <summary>Множитель скорости: 2 — вдвое быстрее, 0.5 — вдвое медленнее.</summary>
+    /* Множитель скорости: 2 — вдвое быстрее, 0.5 — вдвое медленнее. */
     public float Speed { get; set; } = 1f;
 
-    /// <summary>Какую анимацию включить при старте (удобно для сцен из файла и редактора).</summary>
+    /* Какую анимацию включить при старте (удобно для сцен из файла и редактора). */
     public string? PlayOnStart { get; set; }
 
-    /// <summary>Добавленные анимации.</summary>
+    /* Добавленные анимации. */
     public IReadOnlyCollection<SpriteAnimation> Animations => _animations.Values;
 
-    /// <summary>Имя текущей анимации или null.</summary>
+    /* Имя текущей анимации или null. */
     public string? CurrentAnimation => _current?.Name;
 
     public bool IsPlaying { get; private set; }
 
-    /// <summary>Номер текущего кадра в атласе.</summary>
+    /* Номер текущего кадра в атласе. */
     public int CurrentFrame => _current is null ? 0 : _current.Frames[_frameIndex];
 
-    /// <summary>Неповторяющаяся анимация дошла до конца (в аргументе — её имя).</summary>
+    /* Неповторяющаяся анимация дошла до конца (в аргументе — её имя). */
     public event Action<string>? Finished;
 
     public SpriteAnimator Add(SpriteAnimation animation)
@@ -52,9 +52,9 @@ public sealed class SpriteAnimator : Component, ICustomSerialization
     public SpriteAnimator Add(string name, int[] frames, float fps = 10f, bool loop = true) =>
         Add(new SpriteAnimation(name, frames, fps, loop));
 
-    /// <summary>
-    /// Включить анимацию. Если она уже играет — продолжит с того же места (restart = true — с начала).
-    /// </summary>
+    /*
+     * Включить анимацию. Если она уже играет — продолжит с того же места (restart = true — с начала).
+     */
     public void Play(string name, bool restart = false)
     {
         if (!_animations.TryGetValue(name, out var animation))

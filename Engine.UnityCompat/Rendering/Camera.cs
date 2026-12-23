@@ -13,12 +13,12 @@ public enum CameraClearFlags
     Nothing = 4,
 }
 
-/// <summary>
-/// Ортографическая 2D-камера как в Unity. Здесь — единственное место перевода координат:
-/// мир Unity (единицы, Y вверх, поворот против часовой) → пиксели экрана игры (Y вниз).
-/// Камера управляет Camera2D сцены движка: позиция, поворот и масштаб осей (высота экрана / (2 · orthographicSize)).
-/// Без камеры на сцене: центр мира в центре экрана, 100 пикселей на единицу.
-/// </summary>
+/*
+ * Ортографическая 2D-камера как в Unity. Здесь — единственное место перевода координат:
+ * мир Unity (единицы, Y вверх, поворот против часовой) → пиксели экрана игры (Y вниз).
+ * Камера управляет Camera2D сцены движка: позиция, поворот и масштаб осей (высота экрана / (2 · orthographicSize)).
+ * Без камеры на сцене: центр мира в центре экрана, 100 пикселей на единицу.
+ */
 public sealed class Camera : Behaviour
 {
     private static readonly List<Camera> s_all = new();
@@ -28,7 +28,7 @@ public sealed class Camera : Behaviour
     private Color _backgroundColor = new(0.19215687f, 0.3019608f, 0.4745098f, 0f);
     private bool _backgroundSet;
 
-    /// <summary>Главная камера сцены (с тегом MainCamera). Если камеры нет — создаётся «Main Camera».</summary>
+    /* Главная камера сцены (с тегом MainCamera). Если камеры нет — создаётся «Main Camera». */
     public static Camera main => FindMain(UnityRuntime.CurrentScene, create: true);
 
     public static Camera current => main;
@@ -37,17 +37,17 @@ public sealed class Camera : Behaviour
 
     public static int allCamerasCount => s_all.FindAll(c => c.isActiveAndEnabled).Count;
 
-    /// <summary>Только ортографическая: перспектива в 2D-движке не поддерживается.</summary>
+    /* Только ортографическая: перспектива в 2D-движке не поддерживается. */
     public bool orthographic { get; set; } = true;
 
-    /// <summary>Половина высоты экрана в единицах мира. По умолчанию — высота экрана / 200 (100 пикселей на единицу).</summary>
+    /* Половина высоты экрана в единицах мира. По умолчанию — высота экрана / 200 (100 пикселей на единицу). */
     public float orthographicSize
     {
         get => _orthographicSize > 0f ? _orthographicSize : DefaultOrthographicSize;
         set => _orthographicSize = Mathf.Max(0.0001f, value);
     }
 
-    /// <summary>Цвет фона (заливка экрана игры). Применяется, если его задали.</summary>
+    /* Цвет фона (заливка экрана игры). Применяется, если его задали. */
     public Color backgroundColor
     {
         get => _backgroundColor;
@@ -82,12 +82,12 @@ public sealed class Camera : Behaviour
 
     private static float DefaultOrthographicSize => Screen.height / (2f * UnityRuntime.PixelsPerUnit);
 
-    /// <summary>Пикселей экрана в одной единице мира при этой камере.</summary>
+    /* Пикселей экрана в одной единице мира при этой камере. */
     private float PixelsPerUnitOnScreen => Screen.height / (2f * orthographicSize);
 
     // ---------- Перевод координат ----------
 
-    /// <summary>Точка экрана (пиксели, (0,0) — левый нижний угол) → мир.</summary>
+    /* Точка экрана (пиксели, (0,0) — левый нижний угол) → мир. */
     public Vector3 ScreenToWorldPoint(Vector3 position)
     {
         var view = BuildView();
@@ -97,7 +97,7 @@ public sealed class Camera : Behaviour
         return new Vector3(world.X, world.Y, CameraZ + position.z);
     }
 
-    /// <summary>Точка мира → экран (пиксели, (0,0) — левый нижний угол; z — расстояние от камеры).</summary>
+    /* Точка мира → экран (пиксели, (0,0) — левый нижний угол; z — расстояние от камеры). */
     public Vector3 WorldToScreenPoint(Vector3 position)
     {
         var screen = NVector2.Transform(new NVector2(position.x, position.y), BuildView());
@@ -121,7 +121,7 @@ public sealed class Camera : Behaviour
 
     private float CameraZ => transform?.position.z ?? 0f;
 
-    /// <summary>Матрица «мир Unity → пиксели экрана игры».</summary>
+    /* Матрица «мир Unity → пиксели экрана игры». */
     private System.Numerics.Matrix3x2 BuildView()
     {
         Configure(s_scratch);
@@ -146,7 +146,7 @@ public sealed class Camera : Behaviour
 
     internal static void ClearRegistry() => s_all.Clear();
 
-    /// <summary>Камера сцены без камеры Unity: (0,0) в центре экрана, Y вверх, 100 пикселей на единицу.</summary>
+    /* Камера сцены без камеры Unity: (0,0) в центре экрана, Y вверх, 100 пикселей на единицу. */
     internal static void ApplyDefault(EngineScene scene)
     {
         var camera = scene.Camera;
@@ -156,7 +156,7 @@ public sealed class Camera : Behaviour
         camera.AxisScale = new NVector2(UnityRuntime.PixelsPerUnit, -UnityRuntime.PixelsPerUnit);
     }
 
-    /// <summary>Перед отрисовкой: камера сцены движка повторяет главную камеру Unity.</summary>
+    /* Перед отрисовкой: камера сцены движка повторяет главную камеру Unity. */
     internal static void ApplyToScene(EngineScene scene)
     {
         var main = FindMain(scene, create: false);

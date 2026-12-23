@@ -6,15 +6,15 @@ using Engine.Scenes;
 
 namespace Engine.Boot;
 
-/// <summary>
-/// Заставки перед игрой:
-/// 1) логотип BRUTAL — всегда, он обязателен по лицензии BRUTAL (пункт 2.2) до начала игры;
-///    официальный логотип вшит в Engine.dll (Engine/Resources/BrutalLogo.png);
-/// 2) фирменная заставка движка, только если GameConfig.ShowPolarOwlSplash;
-/// 3) заставка студии (GameConfig.StudioName / StudioLogo), если GameConfig.ShowSplash.
-/// Пропуск — любая клавиша или клик, но не раньше чем через секунду: логотип должен успеть прочитаться.
-/// Потом загружается сцена, которую игра попросила в Load().
-/// </summary>
+/*
+ * Заставки перед игрой:
+ * 1) логотип BRUTAL — всегда, он обязателен по лицензии BRUTAL (пункт 2.2) до начала игры;
+ *    официальный логотип вшит в Engine.dll (Engine/Resources/BrutalLogo.png);
+ * 2) фирменная заставка движка, только если GameConfig.ShowPolarOwlSplash;
+ * 3) заставка студии (GameConfig.StudioName / StudioLogo), если GameConfig.ShowSplash.
+ * Пропуск — любая клавиша или клик, но не раньше чем через секунду: логотип должен успеть прочитаться.
+ * Потом загружается сцена, которую игра попросила в Load().
+ */
 internal sealed class SplashScene : Scene
 {
     private const float FadeTime = 0.45f;
@@ -217,7 +217,7 @@ internal sealed class SplashScene : Scene
         sprites.DrawString(font, text, new Vector2(MathF.Round(centerX - width / 2f), MathF.Round(y)), color, scale);
     }
 
-    /// <summary>Сова из кругов: тело, живот, уши, глаза с моргающими веками, клюв, лапки и тень.</summary>
+    /* Сова из кругов: тело, живот, уши, глаза с моргающими веками, клюв, лапки и тень. */
     private void DrawOwl(SpriteBatch sprites, Vector2 center, float size, float alpha, float eyeOpen)
     {
         var circle = Content.CircleTexture;

@@ -6,11 +6,11 @@ using Engine.Scenes;
 
 namespace Engine.Components;
 
-/// <summary>
-/// Карта из клеток (тайлов). Каждая клетка — номер кадра в атласе Tileset, -1 — пусто.
-/// Рисует только клетки, попавшие на экран, поэтому карта может быть очень большой.
-/// Позиция объекта — левый верхний угол клетки (0, 0). Поворот и масштаб объекта не учитываются.
-/// </summary>
+/*
+ * Карта из клеток (тайлов). Каждая клетка — номер кадра в атласе Tileset, -1 — пусто.
+ * Рисует только клетки, попавшие на экран, поэтому карта может быть очень большой.
+ * Позиция объекта — левый верхний угол клетки (0, 0). Поворот и масштаб объекта не учитываются.
+ */
 public sealed class Tilemap : Component, IRenderable, ICustomSerialization
 {
     public const int Empty = -1;
@@ -18,10 +18,10 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
     private readonly Dictionary<int, TileAnimation> _animations = new();
     private int[] _tiles = [];
 
-    /// <summary>Атлас с картинками клеток.</summary>
+    /* Атлас с картинками клеток. */
     public SpriteSheet? Tileset { get; set; }
 
-    /// <summary>Размер клетки в мире (пиксели).</summary>
+    /* Размер клетки в мире (пиксели). */
     public float TileSize { get; set; } = 32f;
 
     public int Width { get; private set; }
@@ -36,7 +36,7 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
 
     bool IRenderable.ScreenSpace => false;
 
-    /// <summary>Задать размер карты (все клетки станут пустыми).</summary>
+    /* Задать размер карты (все клетки станут пустыми). */
     public void Resize(int width, int height)
     {
         if (width < 0 || height < 0)
@@ -49,7 +49,7 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
 
     public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
 
-    /// <summary>Номер тайла в клетке или -1 (пусто или за картой).</summary>
+    /* Номер тайла в клетке или -1 (пусто или за картой). */
     public int GetTile(int x, int y) => InBounds(x, y) ? _tiles[y * Width + x] : Empty;
 
     public void SetTile(int x, int y, int tile)
@@ -60,10 +60,10 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
 
     public void Fill(int tile) => Array.Fill(_tiles, tile);
 
-    /// <summary>
-    /// Заполнить карту из строк-рисунка: каждый символ — клетка, legend переводит символ в номер тайла.
-    /// Символы, которых нет в legend, становятся пустыми клетками.
-    /// </summary>
+    /*
+     * Заполнить карту из строк-рисунка: каждый символ — клетка, legend переводит символ в номер тайла.
+     * Символы, которых нет в legend, становятся пустыми клетками.
+     */
     public void LoadFromStrings(IReadOnlyList<string> rows, IReadOnlyDictionary<char, int> legend)
     {
         int width = 0;
@@ -78,7 +78,7 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
         }
     }
 
-    /// <summary>Анимированный тайл: везде, где стоит tile, кадры будут сменяться по списку frames.</summary>
+    /* Анимированный тайл: везде, где стоит tile, кадры будут сменяться по списку frames. */
     public void AnimateTile(int tile, int[] frames, float fps)
     {
         if (frames.Length == 0 || fps <= 0f)
@@ -131,18 +131,18 @@ public sealed class Tilemap : Component, IRenderable, ICustomSerialization
         }
     }
 
-    /// <summary>Клетка, в которой находится точка мира.</summary>
+    /* Клетка, в которой находится точка мира. */
     public (int X, int Y) WorldToCell(Vector2 world)
     {
         Vector2 local = (world - Transform.WorldPosition) / TileSize;
         return ((int)MathF.Floor(local.X), (int)MathF.Floor(local.Y));
     }
 
-    /// <summary>Центр клетки в мире.</summary>
+    /* Центр клетки в мире. */
     public Vector2 CellToWorld(int x, int y) =>
         Transform.WorldPosition + new Vector2((x + 0.5f) * TileSize, (y + 0.5f) * TileSize);
 
-    /// <summary>Тайл в точке мира (-1, если пусто или за картой).</summary>
+    /* Тайл в точке мира (-1, если пусто или за картой). */
     public int GetTileAt(Vector2 world)
     {
         var (x, y) = WorldToCell(world);

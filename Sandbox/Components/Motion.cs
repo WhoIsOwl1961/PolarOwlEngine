@@ -5,26 +5,26 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>Вращает объект. Дети вращаются вокруг него вместе с ним.</summary>
+/* Вращает объект. Дети вращаются вокруг него вместе с ним. */
 public sealed class Rotator : Component
 {
-    /// <summary>Скорость в радианах в секунду (отрицательная — против часовой).</summary>
+    /* Скорость в радианах в секунду (отрицательная — против часовой). */
     public float Speed { get; set; } = 1f;
 
     protected override void Update(float dt) => Transform.Rotation += Speed * dt;
 }
 
-/// <summary>«Дышит»: масштаб объекта плавно колеблется вокруг базового.</summary>
+/* «Дышит»: масштаб объекта плавно колеблется вокруг базового. */
 public sealed class Pulse : Component
 {
     public Vector2 BaseScale { get; set; } = Vector2.One;
 
-    /// <summary>Размах колебания: 0.15 — ±15 %.</summary>
+    /* Размах колебания: 0.15 — ±15 %. */
     public float Amount { get; set; } = 0.15f;
 
     public float Speed { get; set; } = 4f;
 
-    /// <summary>Сдвиг по фазе, чтобы соседние объекты пульсировали вразнобой.</summary>
+    /* Сдвиг по фазе, чтобы соседние объекты пульсировали вразнобой. */
     public float Phase { get; set; }
 
     protected override void Update(float dt)
@@ -34,7 +34,7 @@ public sealed class Pulse : Component
     }
 }
 
-/// <summary>Плавно переливает цвет SpriteRenderer между двумя цветами.</summary>
+/* Плавно переливает цвет SpriteRenderer между двумя цветами. */
 public sealed class ColorCycle : Component
 {
     private SpriteRenderer? _sprite;

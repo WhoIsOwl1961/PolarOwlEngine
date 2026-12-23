@@ -9,13 +9,13 @@ using Engine.Scenes;
 
 namespace Engine.Serialization;
 
-/// <summary>
-/// Сцены и префабы в JSON. Сохраняются объекты (имя, тег, активность, иерархия, Transform)
-/// и их компоненты со всеми публичными свойствами. Ресурсы хранятся ключами Content
-/// (путь к файлу), ссылки на объекты (CameraFollow.Target) — номерами объектов.
-///   SceneSerializer.Save(scene, "Assets/Scenes/level1.scene");
-///   Game.LoadScene(new FileScene("Scenes/level1.scene"));
-/// </summary>
+/*
+ * Сцены и префабы в JSON. Сохраняются объекты (имя, тег, активность, иерархия, Transform)
+ * и их компоненты со всеми публичными свойствами. Ресурсы хранятся ключами Content
+ * (путь к файлу), ссылки на объекты (CameraFollow.Target) — номерами объектов.
+ *   SceneSerializer.Save(scene, "Assets/Scenes/level1.scene");
+ *   Game.LoadScene(new FileScene("Scenes/level1.scene"));
+ */
 public static class SceneSerializer
 {
     public const int FormatVersion = 1;
@@ -24,7 +24,7 @@ public static class SceneSerializer
 
     // ---------- Сохранение ----------
 
-    /// <summary>Сцена целиком: камера, цвет фона, гравитация и все объекты с SaveWithScene = true.</summary>
+    /* Сцена целиком: камера, цвет фона, гравитация и все объекты с SaveWithScene = true. */
     public static JsonObject SaveScene(Scene scene)
     {
         var roots = scene.Objects.Where(o => !o.IsDestroyed && o.SaveWithScene && o.Transform.Parent is null);
@@ -47,7 +47,7 @@ public static class SceneSerializer
         return root;
     }
 
-    /// <summary>Объект с детьми — для префаба.</summary>
+    /* Объект с детьми — для префаба. */
     public static JsonObject SavePrefab(GameObject gameObject) => new()
     {
         ["format"] = FormatVersion,
@@ -57,10 +57,10 @@ public static class SceneSerializer
 
     public static string ToJson(JsonObject data) => data.ToJsonString(s_writeOptions);
 
-    /// <summary>Копия данных через текст — так значения читаются ровно как из файла.</summary>
+    /* Копия данных через текст — так значения читаются ровно как из файла. */
     public static JsonObject Clone(JsonObject data) => (JsonObject)JsonNode.Parse(data.ToJsonString())!;
 
-    /// <summary>Записать сцену в файл (папки создаются сами).</summary>
+    /* Записать сцену в файл (папки создаются сами). */
     public static void Save(Scene scene, string path) => WriteFile(path, ToJson(SaveScene(scene)));
 
     internal static void WriteFile(string path, string json)
@@ -200,7 +200,7 @@ public static class SceneSerializer
 
     // ---------- Загрузка ----------
 
-    /// <summary>Создать в сцене объекты из сохранённой сцены (и применить камеру, фон, гравитацию).</summary>
+    /* Создать в сцене объекты из сохранённой сцены (и применить камеру, фон, гравитацию). */
     public static IReadOnlyList<GameObject> LoadInto(Scene scene, JsonObject data)
     {
         using var profile = CpuProfiler.Scope("Scene.Deserialize");
@@ -220,7 +220,7 @@ public static class SceneSerializer
         return LoadObjects(scene, objects, null, null);
     }
 
-    /// <summary>Создать объекты префаба. Корень встаёт в position (если задана) и вкладывается в parent.</summary>
+    /* Создать объекты префаба. Корень встаёт в position (если задана) и вкладывается в parent. */
     public static GameObject? Instantiate(Scene scene, JsonObject prefabData, Vector2? position = null, GameObject? parent = null)
     {
         var created = LoadObjects(scene, ValidateObjects(prefabData), position, parent);
@@ -393,7 +393,7 @@ public static class SceneSerializer
 
     // ---------- Значения ----------
 
-    /// <summary>Значение свойства → JSON.</summary>
+    /* Значение свойства → JSON. */
     public static JsonNode? EncodeValue(object? value, Type type, IReadOnlyDictionary<GameObject, int>? ids = null)
     {
         if (value is null)
@@ -424,7 +424,7 @@ public static class SceneSerializer
 
     private static JsonNode? AssetKey(string? key) => key is null ? null : JsonValue.Create(key);
 
-    /// <summary>JSON → значение свойства.</summary>
+    /* JSON → значение свойства. */
     public static object? DecodeValue(JsonNode? node, Type type, Scene scene, IReadOnlyDictionary<int, GameObject>? byId = null)
     {
         var underlying = Nullable.GetUnderlyingType(type);
@@ -495,11 +495,11 @@ public static class SceneSerializer
     }
 }
 
-/// <summary>
-/// Префаб — заготовка объекта (с детьми и компонентами) в JSON-файле.
-/// Создать: Prefab.Save(объект, путь) или «Сохранить как префаб» в редакторе.
-/// Использовать: var box = Content.LoadPrefab("Prefabs/box.prefab"); Instantiate(box, позиция).
-/// </summary>
+/*
+ * Префаб — заготовка объекта (с детьми и компонентами) в JSON-файле.
+ * Создать: Prefab.Save(объект, путь) или «Сохранить как префаб» в редакторе.
+ * Использовать: var box = Content.LoadPrefab("Prefabs/box.prefab"); Instantiate(box, позиция).
+ */
 public sealed class Prefab
 {
     internal Prefab(string name, JsonObject data)
@@ -512,7 +512,7 @@ public sealed class Prefab
 
     public JsonObject Data { get; }
 
-    /// <summary>Ключ в Content ("prefab|путь").</summary>
+    /* Ключ в Content ("prefab|путь"). */
     public string? AssetKey { get; internal set; }
 
     public static Prefab Load(string fullPath, string? name = null)
@@ -522,36 +522,36 @@ public sealed class Prefab
         return new Prefab(name ?? Path.GetFileNameWithoutExtension(fullPath), data);
     }
 
-    /// <summary>Сохранить объект с детьми как префаб.</summary>
+    /* Сохранить объект с детьми как префаб. */
     public static void Save(GameObject gameObject, string fullPath) =>
         SceneSerializer.WriteFile(fullPath, SceneSerializer.ToJson(SceneSerializer.SavePrefab(gameObject)));
 
-    /// <summary>Префаб из живого объекта (в памяти, без файла).</summary>
+    /* Префаб из живого объекта (в памяти, без файла). */
     public static Prefab FromObject(GameObject gameObject) => new(gameObject.Name, SceneSerializer.SavePrefab(gameObject));
 }
 
-/// <summary>
-/// Сцена из JSON-файла (Assets/...). Логику можно добавить, унаследовавшись и переопределив OnUpdate.
-///   Game.LoadScene(new FileScene("Scenes/level1.scene"));
-/// </summary>
+/*
+ * Сцена из JSON-файла (Assets/...). Логику можно добавить, унаследовавшись и переопределив OnUpdate.
+ *   Game.LoadScene(new FileScene("Scenes/level1.scene"));
+ */
 public class FileScene : Scene
 {
     private readonly JsonObject? _data;
 
-    /// <summary>Сцена из файла Assets/assetPath. null — пустая новая сцена.</summary>
+    /* Сцена из файла Assets/assetPath. null — пустая новая сцена. */
     public FileScene(string? assetPath)
     {
         AssetPath = assetPath;
     }
 
-    /// <summary>Сцена из уже прочитанного JSON (редактор: «Стоп» после «Играть»).</summary>
+    /* Сцена из уже прочитанного JSON (редактор: «Стоп» после «Играть»). */
     public FileScene(JsonObject data, string? assetPath)
     {
         _data = data;
         AssetPath = assetPath;
     }
 
-    /// <summary>Путь внутри Assets (для «Сохранить» в редакторе). null — сцена ещё не сохранялась.</summary>
+    /* Путь внутри Assets (для «Сохранить» в редакторе). null — сцена ещё не сохранялась. */
     public string? AssetPath { get; internal set; }
 
     protected override void OnLoad()

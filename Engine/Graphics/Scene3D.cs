@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Engine.Graphics;
 
-/// <summary>Right-handed coordinates, +Y up, camera looks along -Z. Angles in radians.</summary>
+/* Right-handed coordinates, +Y up, camera looks along -Z. Angles in radians. */
 public sealed class Transform3D
 {
     public Vector3 Position { get; set; }
@@ -46,7 +46,7 @@ public sealed class Scene3D
     public List<MeshRenderer> Objects { get; } = new();
     private readonly Stack<MeshRenderer> pool = new();
 
-    /// <summary>Returns a transient instance to this scene. Discard external references after success.</summary>
+    /* Returns a transient instance to this scene. Discard external references after success. */
     public bool Recycle(MeshRenderer item)
     {
         if (!Objects.Remove(item)) return false;

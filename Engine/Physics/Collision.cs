@@ -3,9 +3,9 @@ using Engine.Scenes;
 
 namespace Engine.Physics;
 
-/// <summary>
-/// Столкновение двух коллайдеров. Приходит в OnCollisionEnter / OnCollisionExit компонентов объекта.
-/// </summary>
+/*
+ * Столкновение двух коллайдеров. Приходит в OnCollisionEnter / OnCollisionExit компонентов объекта.
+ */
 public readonly struct Collision
 {
     internal Collision(Collider self, Collider other, Vector2 normal, Vector2 point, float impactSpeed)
@@ -17,33 +17,33 @@ public readonly struct Collision
         ImpactSpeed = impactSpeed;
     }
 
-    /// <summary>Свой коллайдер (их может быть несколько на объекте).</summary>
+    /* Свой коллайдер (их может быть несколько на объекте). */
     public Collider Self { get; }
 
-    /// <summary>Коллайдер, с которым столкнулись.</summary>
+    /* Коллайдер, с которым столкнулись. */
     public Collider Other { get; }
 
-    /// <summary>Объект, с которым столкнулись.</summary>
+    /* Объект, с которым столкнулись. */
     public GameObject OtherObject => Other.GameObject;
 
-    /// <summary>
-    /// Направление удара: единичный вектор от своего объекта к другому.
-    /// Например, (0, 1) — другой объект снизу (стоим на нём; ось Y направлена вниз).
-    /// В OnCollisionExit — нулевой.
-    /// </summary>
+    /*
+     * Направление удара: единичный вектор от своего объекта к другому.
+     * Например, (0, 1) — другой объект снизу (стоим на нём; ось Y направлена вниз).
+     * В OnCollisionExit — нулевой.
+     */
     public Vector2 Normal { get; }
 
-    /// <summary>Точка касания в мире (в OnCollisionExit — нулевая).</summary>
+    /* Точка касания в мире (в OnCollisionExit — нулевая). */
     public Vector2 Point { get; }
 
-    /// <summary>
-    /// Сила удара: скорость сближения в пикселях в секунду. 0 — мягкое касание (медленнее 100 px/с).
-    /// Удобно для звука и урона от падения.
-    /// </summary>
+    /*
+     * Сила удара: скорость сближения в пикселях в секунду. 0 — мягкое касание (медленнее 100 px/с).
+     * Удобно для звука и урона от падения.
+     */
     public float ImpactSpeed { get; }
 }
 
-/// <summary>Результат луча (Physics.Raycast).</summary>
+/* Результат луча (Physics.Raycast). */
 public readonly struct RaycastHit
 {
     internal RaycastHit(Collider collider, Vector2 point, Vector2 normal, float distance, float fraction)
@@ -55,33 +55,33 @@ public readonly struct RaycastHit
         Fraction = fraction;
     }
 
-    /// <summary>Во что попал луч.</summary>
+    /* Во что попал луч. */
     public Collider Collider { get; }
 
     public GameObject GameObject => Collider.GameObject;
 
-    /// <summary>Точка попадания в мире.</summary>
+    /* Точка попадания в мире. */
     public Vector2 Point { get; }
 
-    /// <summary>Нормаль поверхности в точке попадания (смотрит навстречу лучу).</summary>
+    /* Нормаль поверхности в точке попадания (смотрит навстречу лучу). */
     public Vector2 Normal { get; }
 
-    /// <summary>Расстояние от начала луча в пикселях.</summary>
+    /* Расстояние от начала луча в пикселях. */
     public float Distance { get; }
 
-    /// <summary>Доля длины луча: 0 — в начале, 1 — в конце.</summary>
+    /* Доля длины луча: 0 — в начале, 1 — в конце. */
     public float Fraction { get; }
 }
 
-/// <summary>Тип тела.</summary>
+/* Тип тела. */
 public enum BodyType
 {
-    /// <summary>Падает, толкается, отскакивает — управляется физикой.</summary>
+    /* Падает, толкается, отскакивает — управляется физикой. */
     Dynamic,
 
-    /// <summary>Двигается только кодом (скорость, MovePosition), толкает динамические тела, само не толкается. Платформы, лифты.</summary>
+    /* Двигается только кодом (скорость, MovePosition), толкает динамические тела, само не толкается. Платформы, лифты. */
     Kinematic,
 
-    /// <summary>Неподвижное: стены, пол. Коллайдер без Rigidbody тоже статический.</summary>
+    /* Неподвижное: стены, пол. Коллайдер без Rigidbody тоже статический. */
     Static,
 }

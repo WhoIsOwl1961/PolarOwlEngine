@@ -8,10 +8,10 @@ using Engine.Graphics;
 
 namespace OwlEditor;
 
-/// <summary>
-/// Приложение редактора: окно, Dear ImGui и два экрана — лаунчер (создать / открыть проект)
-/// и рабочее место с открытым проектом (Workspace).
-/// </summary>
+/*
+ * Приложение редактора: окно, Dear ImGui и два экрана — лаунчер (создать / открыть проект)
+ * и рабочее место с открытым проектом (Workspace).
+ */
 internal sealed class EditorApp : IDisposable
 {
     public static string Version { get; } = typeof(EditorApp).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
@@ -30,13 +30,13 @@ internal sealed class EditorApp : IDisposable
 
     public EditorSettings Settings { get; } = EditorSettings.Load();
 
-    /// <summary>Окно (общее для редактора и игры, запущенной кнопкой «Играть»).</summary>
+    /* Окно (общее для редактора и игры, запущенной кнопкой «Играть»). */
     public GameWindow Window { get; private set; } = null!;
 
-    /// <summary>Рендер спрайтов (общий: окна «Сцена» и «Игра»).</summary>
+    /* Рендер спрайтов (общий: окна «Сцена» и «Игра»). */
     public SpriteBatch Sprites { get; private set; } = null!;
 
-    /// <summary>Версия .NET SDK или null, если dotnet не найден (проверяется в фоне).</summary>
+    /* Версия .NET SDK или null, если dotnet не найден (проверяется в фоне). */
     public Task<string?> SdkVersion { get; } = DotnetRunner.GetSdkVersionAsync();
 
     public Workspace? Workspace => _workspace;
@@ -149,16 +149,16 @@ internal sealed class EditorApp : IDisposable
         }
     }
 
-    /// <summary>Открыть проект (в конце кадра).</summary>
+    /* Открыть проект (в конце кадра). */
     public void OpenProject(string folder) => _pendingOpen = folder;
 
-    /// <summary>Закрыть проект и вернуться в лаунчер (в конце кадра).</summary>
+    /* Закрыть проект и вернуться в лаунчер (в конце кадра). */
     public void CloseProject() => _pendingClose = true;
 
-    /// <summary>Закрыть редактор.</summary>
+    /* Закрыть редактор. */
     public void Quit() => _quit = true;
 
-    /// <summary>Заголовок окна.</summary>
+    /* Заголовок окна. */
     private string? _lastTitle;
     public void SetTitle(string title)
     {

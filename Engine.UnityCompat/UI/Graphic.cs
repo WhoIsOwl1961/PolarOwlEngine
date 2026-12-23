@@ -8,7 +8,7 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine.UI;
 
-/// <summary>Масштаб холста под разные экраны.</summary>
+/* Масштаб холста под разные экраны. */
 [RequireComponent(typeof(Canvas))]
 public class CanvasScaler : UIBehaviour
 {
@@ -30,12 +30,12 @@ public class CanvasScaler : UIBehaviour
 
     public float scaleFactor { get; set; } = 1f;
 
-    /// <summary>Разрешение, под которое рисовали интерфейс (для ScaleWithScreenSize).</summary>
+    /* Разрешение, под которое рисовали интерфейс (для ScaleWithScreenSize). */
     public Vector2 referenceResolution { get; set; } = new(800f, 600f);
 
     public ScreenMatchMode screenMatchMode { get; set; } = ScreenMatchMode.MatchWidthOrHeight;
 
-    /// <summary>0 — подгонять по ширине, 1 — по высоте.</summary>
+    /* 0 — подгонять по ширине, 1 — по высоте. */
     public float matchWidthOrHeight { get; set; }
 
     public float referencePixelsPerUnit { get; set; } = 100f;
@@ -61,16 +61,16 @@ public class CanvasScaler : UIBehaviour
     }
 }
 
-/// <summary>Луч мыши по холсту (здесь холсты ловят мышь сами — компонент для совместимости).</summary>
+/* Луч мыши по холсту (здесь холсты ловят мышь сами — компонент для совместимости). */
 [RequireComponent(typeof(Canvas))]
 public class GraphicRaycaster : UIBehaviour
 {
     public bool ignoreReversedGraphics { get; set; } = true;
 }
 
-/// <summary>
-/// Основа видимых элементов интерфейса: цвет, raycastTarget (ловит ли мышь), плавная смена цвета.
-/// </summary>
+/*
+ * Основа видимых элементов интерфейса: цвет, raycastTarget (ловит ли мышь), плавная смена цвета.
+ */
 [RequireComponent(typeof(RectTransform))]
 [RequireComponent(typeof(CanvasRenderer))]
 public abstract class Graphic : UIBehaviour
@@ -82,14 +82,14 @@ public abstract class Graphic : UIBehaviour
     [NonSerialized] private bool _tintRealtime;
     private Color _color = Color.white;
 
-    /// <summary>Цвет элемента (умножается на текстуру).</summary>
+    /* Цвет элемента (умножается на текстуру). */
     public virtual Color color
     {
         get => _color;
         set => _color = value;
     }
 
-    /// <summary>Ловит ли элемент мышь (клики проходят «сквозь» элементы с false).</summary>
+    /* Ловит ли элемент мышь (клики проходят «сквозь» элементы с false). */
     public virtual bool raycastTarget { get; set; } = true;
 
     public Vector4 raycastPadding { get; set; }
@@ -98,7 +98,7 @@ public abstract class Graphic : UIBehaviour
 
     public CanvasRenderer canvasRenderer => GetComponent<CanvasRenderer>() ?? gameObject.AddComponent<CanvasRenderer>();
 
-    /// <summary>Ближайший Canvas выше по иерархии.</summary>
+    /* Ближайший Canvas выше по иерархии. */
     public Canvas canvas => GetComponentInParent<Canvas>(true);
 
     public int depth => -1;
@@ -107,7 +107,7 @@ public abstract class Graphic : UIBehaviour
 
     public virtual Material material { get; set; }
 
-    /// <summary>Плавно перекрасить (цвет умножается на color) за duration секунд.</summary>
+    /* Плавно перекрасить (цвет умножается на color) за duration секунд. */
     public virtual void CrossFadeColor(Color targetColor, float duration, bool ignoreTimeScale, bool useAlpha) =>
         CrossFadeColor(targetColor, duration, ignoreTimeScale, useAlpha, true);
 
@@ -130,7 +130,7 @@ public abstract class Graphic : UIBehaviour
         _tintDuration = MathF.Max(0f, duration);
     }
 
-    /// <summary>Плавно сменить прозрачность.</summary>
+    /* Плавно сменить прозрачность. */
     public virtual void CrossFadeAlpha(float alpha, float duration, bool ignoreTimeScale) =>
         CrossFadeColor(new Color(1f, 1f, 1f, alpha), duration, ignoreTimeScale, true, false);
 
@@ -154,7 +154,7 @@ public abstract class Graphic : UIBehaviour
     {
     }
 
-    /// <summary>Предпочтительный размер (для раскладок).</summary>
+    /* Предпочтительный размер (для раскладок). */
     internal virtual Vector2 PreferredSize(float widthLimit) => rectTransform.rect.size;
 
     private float Now => _tintRealtime ? Time.realtimeSinceStartup : Time.time;
@@ -170,7 +170,7 @@ public abstract class Graphic : UIBehaviour
         }
     }
 
-    /// <summary>Итоговый цвет: color × оттенок перехода × CanvasRenderer × прозрачность групп.</summary>
+    /* Итоговый цвет: color × оттенок перехода × CanvasRenderer × прозрачность групп. */
     internal EngineColor FinalColor(float groupAlpha)
     {
         Color result = _color * CurrentTint;
@@ -180,10 +180,10 @@ public abstract class Graphic : UIBehaviour
         return result;
     }
 
-    /// <summary>Нарисовать: matrix — «свои координаты → цель холста».</summary>
+    /* Нарисовать: matrix — «свои координаты → цель холста». */
     internal abstract void Draw(SpriteBatch batch, Matrix matrix, float groupAlpha);
 
-    /// <summary>Попадание точки (в своих координатах).</summary>
+    /* Попадание точки (в своих координатах). */
     internal virtual bool Raycast(Vector2 local)
     {
         Rect r = rectTransform.rect;
@@ -193,10 +193,10 @@ public abstract class Graphic : UIBehaviour
     }
 }
 
-/// <summary>Отрисовка прямоугольников интерфейса с любой матрицей (поворот, масштаб, отражение).</summary>
+/* Отрисовка прямоугольников интерфейса с любой матрицей (поворот, масштаб, отражение). */
 internal static class UIDraw
 {
-    /// <summary>Кусок текстуры src в прямоугольник (left, top, width, height) своих координат (Y вверх).</summary>
+    /* Кусок текстуры src в прямоугольник (left, top, width, height) своих координат (Y вверх). */
     public static void Quad(SpriteBatch batch, EngineTexture texture, Engine.RectInt src, Matrix matrix,
         float left, float top, float width, float height, EngineColor color)
     {
@@ -211,7 +211,7 @@ internal static class UIDraw
         batch.Draw(texture, corner, src, color, rotation, NVector2.Zero, scale);
     }
 
-    /// <summary>9-slice: border — рамка в пикселях кадра (слева, снизу, справа, сверху), unitsPerPixel — размер пикселя рамки на холсте.</summary>
+    /* 9-slice: border — рамка в пикселях кадра (слева, снизу, справа, сверху), unitsPerPixel — размер пикселя рамки на холсте. */
     public static void NineSlice(SpriteBatch batch, EngineTexture texture, Engine.RectInt source, Vector4 border, float unitsPerPixel,
         Rect rect, Matrix matrix, EngineColor color, bool fillCenter)
     {

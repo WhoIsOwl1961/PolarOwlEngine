@@ -4,42 +4,42 @@ using Engine.Scenes;
 
 namespace Engine.Components;
 
-/// <summary>
-/// Текст в позиции объекта: подписи, счёт, подсказки.
-/// По умолчанию размер не зависит от масштаба объекта — подпись над увеличенным спрайтом остаётся читаемой.
-/// Поворот объекта на текст не влияет.
-/// </summary>
+/*
+ * Текст в позиции объекта: подписи, счёт, подсказки.
+ * По умолчанию размер не зависит от масштаба объекта — подпись над увеличенным спрайтом остаётся читаемой.
+ * Поворот объекта на текст не влияет.
+ */
 public sealed class TextRenderer : Component, IRenderable
 {
     public string Text { get; set; } = "";
 
-    /// <summary>Шрифт. null — встроенный шрифт движка (Content.DefaultFont).</summary>
+    /* Шрифт. null — встроенный шрифт движка (Content.DefaultFont). */
     public Font? Font { get; set; }
 
-    /// <summary>Размер текста в пикселях. 0 — родной размер шрифта.</summary>
+    /* Размер текста в пикселях. 0 — родной размер шрифта. */
     public float FontSize { get; set; }
 
     public Color Color { get; set; } = Color.White;
 
-    /// <summary>Точка привязки блока текста: (0,0) — левый верхний угол, (0.5,0.5) — центр, (0.5,1) — низ по центру.</summary>
+    /* Точка привязки блока текста: (0,0) — левый верхний угол, (0.5,0.5) — центр, (0.5,1) — низ по центру. */
     public Vector2 Pivot { get; set; } = Vector2.Zero;
 
-    /// <summary>Выравнивание строк внутри блока.</summary>
+    /* Выравнивание строк внутри блока. */
     public TextAlign Align { get; set; } = TextAlign.Left;
 
-    /// <summary>Тень под текстом — читается на любом фоне.</summary>
+    /* Тень под текстом — читается на любом фоне. */
     public bool Shadow { get; set; }
 
     public Color ShadowColor { get; set; } = new(0f, 0f, 0f, 0.6f);
 
-    /// <summary>Учитывать масштаб объекта (и его родителей).</summary>
+    /* Учитывать масштаб объекта (и его родителей). */
     public bool ScaleWithTransform { get; set; }
 
     public int Layer { get; set; }
 
     public int Order { get; set; }
 
-    /// <summary>Рисовать в экранных координатах (интерфейс).</summary>
+    /* Рисовать в экранных координатах (интерфейс). */
     public bool ScreenSpace { get; set; }
 
     float IRenderable.SortKey => Order;

@@ -3,10 +3,10 @@ using Matrix = System.Numerics.Matrix3x2;
 
 namespace UnityEngine.UI;
 
-/// <summary>
-/// Текст интерфейса (Legacy Text) шрифтом движка: text, fontSize, color, alignment, перенос строк,
-/// resizeTextForBestFit. Шрифт по умолчанию — встроенный (латиница и кириллица). Rich text-теги вырезаются.
-/// </summary>
+/*
+ * Текст интерфейса (Legacy Text) шрифтом движка: text, fontSize, color, alignment, перенос строк,
+ * resizeTextForBestFit. Шрифт по умолчанию — встроенный (латиница и кириллица). Rich text-теги вырезаются.
+ */
 public class Text : MaskableGraphic
 {
     private string _text = "";
@@ -40,7 +40,7 @@ public class Text : MaskableGraphic
 
     public VerticalWrapMode verticalOverflow { get; set; } = VerticalWrapMode.Truncate;
 
-    /// <summary>Уменьшать шрифт, пока текст не влезет (от resizeTextMaxSize до resizeTextMinSize).</summary>
+    /* Уменьшать шрифт, пока текст не влезет (от resizeTextMaxSize до resizeTextMinSize). */
     public bool resizeTextForBestFit { get; set; }
 
     public int resizeTextMinSize { get; set; } = 10;

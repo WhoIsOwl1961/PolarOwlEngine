@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine;
 
-/// <summary>Что делать за краями клипа или кривой.</summary>
+/* Что делать за краями клипа или кривой. */
 public enum WrapMode
 {
     Default = 0,
@@ -22,7 +22,7 @@ public enum WeightedMode
     Both = 3,
 }
 
-/// <summary>Ключ кривой: время, значение и наклоны слева/справа.</summary>
+/* Ключ кривой: время, значение и наклоны слева/справа. */
 [Serializable]
 public struct Keyframe
 {
@@ -60,10 +60,10 @@ public struct Keyframe
     public WeightedMode weightedMode { get; set; }
 }
 
-/// <summary>
-/// Кривая как в Unity: Evaluate(t) — значение во времени t (кубическая Эрмитова между ключами).
-/// AnimationCurve.Linear, EaseInOut, Constant; удобно и для своих «твинов»: curve.Evaluate(t).
-/// </summary>
+/*
+ * Кривая как в Unity: Evaluate(t) — значение во времени t (кубическая Эрмитова между ключами).
+ * AnimationCurve.Linear, EaseInOut, Constant; удобно и для своих «твинов»: curve.Evaluate(t).
+ */
 [Serializable]
 public class AnimationCurve : IEquatable<AnimationCurve>
 {
@@ -80,7 +80,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
         Sort();
     }
 
-    /// <summary>Все ключи (копия). Присвоение заменяет ключи.</summary>
+    /* Все ключи (копия). Присвоение заменяет ключи. */
     public Keyframe[] keys
     {
         get => _keys.ToArray();
@@ -101,7 +101,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
 
     public WrapMode postWrapMode { get; set; } = WrapMode.Clamp;
 
-    /// <summary>Прямая от (timeStart, valueStart) до (timeEnd, valueEnd).</summary>
+    /* Прямая от (timeStart, valueStart) до (timeEnd, valueEnd). */
     public static AnimationCurve Linear(float timeStart, float valueStart, float timeEnd, float valueEnd)
     {
         if (Mathf.Approximately(timeStart, timeEnd))
@@ -110,7 +110,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
         return new AnimationCurve(new Keyframe(timeStart, valueStart, 0f, slope), new Keyframe(timeEnd, valueEnd, slope, 0f));
     }
 
-    /// <summary>Плавно разгоняется и плавно тормозит.</summary>
+    /* Плавно разгоняется и плавно тормозит. */
     public static AnimationCurve EaseInOut(float timeStart, float valueStart, float timeEnd, float valueEnd)
     {
         if (Mathf.Approximately(timeStart, timeEnd))
@@ -121,7 +121,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
     public static AnimationCurve Constant(float timeStart, float timeEnd, float value) =>
         new(new Keyframe(timeStart, value, 0f, 0f), new Keyframe(timeEnd, value, 0f, 0f));
 
-    /// <summary>Добавить ключ с плавными наклонами. Возвращает индекс (-1, если ключ на это время уже есть).</summary>
+    /* Добавить ключ с плавными наклонами. Возвращает индекс (-1, если ключ на это время уже есть). */
     public int AddKey(float time, float value)
     {
         int index = AddKey(new Keyframe(time, value));
@@ -160,7 +160,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
 
     public void ClearKeys() => _keys.Clear();
 
-    /// <summary>Сгладить наклоны ключа по соседям.</summary>
+    /* Сгладить наклоны ключа по соседям. */
     public void SmoothTangents(int index, float weight)
     {
         if (index < 0 || index >= _keys.Count)
@@ -180,7 +180,7 @@ public class AnimationCurve : IEquatable<AnimationCurve>
         _keys[index] = key;
     }
 
-    /// <summary>Значение кривой во времени time.</summary>
+    /* Значение кривой во времени time. */
     public float Evaluate(float time)
     {
         int count = _keys.Count;

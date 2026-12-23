@@ -11,10 +11,10 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine.UI;
 
-/// <summary>
-/// Интерфейс Unity: отрисовка холстов, раскладки, луч мыши и события (наведение, нажатие, клик, перетаскивание, колесо).
-/// Мышь над элементом с raycastTarget «съедается» интерфейсом: OnMouseDown по спрайтам мира не срабатывает.
-/// </summary>
+/*
+ * Интерфейс Unity: отрисовка холстов, раскладки, луч мыши и события (наведение, нажатие, клик, перетаскивание, колесо).
+ * Мышь над элементом с raycastTarget «съедается» интерфейсом: OnMouseDown по спрайтам мира не срабатывает.
+ */
 internal static class UISystem
 {
     private const float DragThreshold = 6f;
@@ -28,7 +28,7 @@ internal static class UISystem
     private static bool s_dragging;
     private static float s_lastClickTime = -10f;
 
-    /// <summary>Курсор сейчас над элементом интерфейса.</summary>
+    /* Курсор сейчас над элементом интерфейса. */
     public static bool PointerOverUI { get; private set; }
 
     public static void Reset()
@@ -40,7 +40,7 @@ internal static class UISystem
         PointerOverUI = false;
     }
 
-    /// <summary>Компонент может получать события: не выключен.</summary>
+    /* Компонент может получать события: не выключен. */
     public static bool IsHandlerActive(EngineComponent component) => component switch
     {
         Behaviour behaviour => behaviour.isActiveAndEnabled,
@@ -96,7 +96,7 @@ internal static class UISystem
 
     // ---------- Раскладки ----------
 
-    /// <summary>Подогнать размеры (ContentSizeFitter) и расставить детей раскладок во всём поддереве.</summary>
+    /* Подогнать размеры (ContentSizeFitter) и расставить детей раскладок во всём поддереве. */
     public static void ApplyLayout(RectTransform root)
     {
         if (root is null)
@@ -127,7 +127,7 @@ internal static class UISystem
         }
     }
 
-    /// <summary>Естественный размер элемента: раскладка детей, текст или картинка.</summary>
+    /* Естественный размер элемента: раскладка детей, текст или картинка. */
     public static Vector2 PreferredSize(RectTransform rect, float widthLimit)
     {
         var go = rect.gameObject;
@@ -150,7 +150,7 @@ internal static class UISystem
 
     private readonly record struct Candidate(Graphic Graphic, Matrix Matrix, Canvas Canvas);
 
-    /// <summary>Все элементы с raycastTarget под точкой экрана Unity, сверху вниз.</summary>
+    /* Все элементы с raycastTarget под точкой экрана Unity, сверху вниз. */
     public static void RaycastAll(Vector2 screenPoint, List<RaycastResult> results)
     {
         results.Clear();
@@ -225,7 +225,7 @@ internal static class UISystem
 
     // ---------- События мыши ----------
 
-    /// <summary>Раз в кадр (из служебного объекта сцены). true — мышь над интерфейсом.</summary>
+    /* Раз в кадр (из служебного объекта сцены). true — мышь над интерфейсом. */
     public static bool ProcessPointer(EngineScene scene, Mouse mouse)
     {
         var game = UnityRuntime.Game;
@@ -317,7 +317,7 @@ internal static class UISystem
         return PointerOverUI;
     }
 
-    /// <summary>Наведение: OnPointerExit у тех, с кого ушли, OnPointerEnter у новых (от корня к листу).</summary>
+    /* Наведение: OnPointerExit у тех, с кого ушли, OnPointerEnter у новых (от корня к листу). */
     private static void UpdateHover(GameObject hit, PointerEventData data)
     {
         var chain = new List<GameObject>();

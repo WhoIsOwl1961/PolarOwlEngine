@@ -4,14 +4,14 @@ using Brutal.OpenGlApi;
 
 namespace Engine.Graphics;
 
-/// <summary>
-/// Пакетный рендер 2D-спрайтов: копит спрайты и рисует их одним вызовом на каждую смену текстуры.
-/// Использование: Begin(камера) → Draw(...) много раз → End().
-/// Begin() без камеры — экранные координаты игры (для интерфейса).
-/// </summary>
+/*
+ * Пакетный рендер 2D-спрайтов: копит спрайты и рисует их одним вызовом на каждую смену текстуры.
+ * Использование: Begin(камера) → Draw(...) много раз → End().
+ * Begin() без камеры — экранные координаты игры (для интерфейса).
+ */
 public sealed class SpriteBatch : IDisposable
 {
-    /// <summary>Сколько спрайтов помещается в один вызов отрисовки.</summary>
+    /* Сколько спрайтов помещается в один вызов отрисовки. */
     public const int MaxSprites = 8192;
 
     private readonly SpriteInstance[] _instances = new SpriteInstance[MaxSprites];
@@ -60,16 +60,16 @@ public sealed class SpriteBatch : IDisposable
         Pixel = Texture.CreateSolid(Color.White);
     }
 
-    /// <summary>Белый пиксель 1×1: из него рисуются прямоугольники.</summary>
+    /* Белый пиксель 1×1: из него рисуются прямоугольники. */
     public Texture Pixel { get; }
 
-    /// <summary>Ширина экрана игры в виртуальных пикселях.</summary>
+    /* Ширина экрана игры в виртуальных пикселях. */
     public int ScreenWidth { get; private set; }
 
-    /// <summary>Высота экрана игры в виртуальных пикселях.</summary>
+    /* Высота экрана игры в виртуальных пикселях. */
     public int ScreenHeight { get; private set; }
 
-    /// <summary>Редактор: рисовать в область другого размера (окно «Сцена»). Потом верни размер игры.</summary>
+    /* Редактор: рисовать в область другого размера (окно «Сцена»). Потом верни размер игры. */
     internal void SetScreenSize(int width, int height)
     {
         if (_active)
@@ -78,19 +78,19 @@ public sealed class SpriteBatch : IDisposable
         ScreenHeight = Math.Max(1, height);
     }
 
-    /// <summary>Вызовов отрисовки за прошлый кадр. Чем меньше, тем лучше.</summary>
+    /* Вызовов отрисовки за прошлый кадр. Чем меньше, тем лучше. */
     public int DrawCalls { get; private set; }
 
-    /// <summary>Спрайтов за прошлый кадр.</summary>
+    /* Спрайтов за прошлый кадр. */
     public int SpritesDrawn { get; private set; }
 
-    /// <summary>
-    /// Видимая область в координатах текущего Begin (мир с камерой или экран без неё).
-    /// По ней рисующие компоненты пропускают то, что за краем экрана.
-    /// </summary>
+    /*
+     * Видимая область в координатах текущего Begin (мир с камерой или экран без неё).
+     * По ней рисующие компоненты пропускают то, что за краем экрана.
+     */
     public RectF ViewBounds { get; private set; }
 
-    /// <summary>Виден ли круг с таким центром и радиусом (грубая, но быстрая проверка).</summary>
+    /* Виден ли круг с таким центром и радиусом (грубая, но быстрая проверка). */
     public bool IsVisible(Vector2 center, float radius) => ViewBounds.IntersectsCircle(center, radius);
 
     public void Begin(Camera2D? camera = null)
@@ -109,9 +109,9 @@ public sealed class SpriteBatch : IDisposable
         _worldToClip = view * screenToClip;
     }
 
-    /// <summary>
-    /// Редактор: Begin со своей матрицей «мир → пиксели области рисования» (камера окна «Сцена»).
-    /// </summary>
+    /*
+     * Редактор: Begin со своей матрицей «мир → пиксели области рисования» (камера окна «Сцена»).
+     */
     internal void Begin(Matrix3x2 view)
     {
         if (_active)
@@ -138,18 +138,18 @@ public sealed class SpriteBatch : IDisposable
         _worldToClip = view * screenToClip;
     }
 
-    /// <summary>Нарисовать текстуру целиком, левый верхний угол в position.</summary>
+    /* Нарисовать текстуру целиком, левый верхний угол в position. */
     public void Draw(Texture texture, Vector2 position, Color color) =>
         Draw(texture, position, null, color, 0f, Vector2.Zero, Vector2.One);
 
-    /// <summary>Нарисовать с поворотом и равномерным масштабом. origin — точка вращения в пикселях текстуры.</summary>
+    /* Нарисовать с поворотом и равномерным масштабом. origin — точка вращения в пикселях текстуры. */
     public void Draw(Texture texture, Vector2 position, Color color, float rotation, Vector2 origin, float scale) =>
         Draw(texture, position, null, color, rotation, origin, new Vector2(scale));
 
-    /// <summary>
-    /// Полная версия. source — кусок текстуры (кадр из атласа), null = вся текстура.
-    /// rotation в радианах, origin в пикселях исходного кадра, отрицательный scale.X отражает спрайт.
-    /// </summary>
+    /*
+     * Полная версия. source — кусок текстуры (кадр из атласа), null = вся текстура.
+     * rotation в радианах, origin в пикселях исходного кадра, отрицательный scale.X отражает спрайт.
+     */
     public void Draw(Texture texture, Vector2 position, RectInt? source, Color color,
         float rotation, Vector2 origin, Vector2 scale)
     {
@@ -200,19 +200,19 @@ public sealed class SpriteBatch : IDisposable
         SpritesDrawn++;
     }
 
-    /// <summary>Залитый прямоугольник (например, полоска здоровья).</summary>
+    /* Залитый прямоугольник (например, полоска здоровья). */
     public void DrawRect(Vector2 position, Vector2 size, Color color) =>
         Draw(Pixel, position, null, color, 0f, Vector2.Zero, size);
 
-    /// <summary>Залитый прямоугольник.</summary>
+    /* Залитый прямоугольник. */
     public void DrawRect(RectF rect, Color color) =>
         Draw(Pixel, new Vector2(rect.X, rect.Y), null, color, 0f, Vector2.Zero, new Vector2(rect.Width, rect.Height));
 
-    /// <summary>
-    /// «Девять кусков»: углы текстуры рисуются без растяжения, края тянутся в одну сторону,
-    /// середина — в обе. Так рамки и скруглённые панели любого размера не искажаются.
-    /// border — ширина угла в пикселях текстуры, cornerSize — его размер на экране (по умолчанию = border).
-    /// </summary>
+    /*
+     * «Девять кусков»: углы текстуры рисуются без растяжения, края тянутся в одну сторону,
+     * середина — в обе. Так рамки и скруглённые панели любого размера не искажаются.
+     * border — ширина угла в пикселях текстуры, cornerSize — его размер на экране (по умолчанию = border).
+     */
     public void DrawNineSlice(Texture texture, RectF rect, int border, Color color, float cornerSize = -1f)
     {
         if (rect.Width <= 0f || rect.Height <= 0f)
@@ -254,10 +254,10 @@ public sealed class SpriteBatch : IDisposable
         }
     }
 
-    /// <summary>
-    /// Текст. position — левый верхний угол блока; \n переносит строку.
-    /// align выравнивает строки внутри блока (по самой длинной строке).
-    /// </summary>
+    /*
+     * Текст. position — левый верхний угол блока; \n переносит строку.
+     * align выравнивает строки внутри блока (по самой длинной строке).
+     */
     public void DrawString(Font font, string text, Vector2 position, Color color, float scale = 1f,
         TextAlign align = TextAlign.Left)
     {

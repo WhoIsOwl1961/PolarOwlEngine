@@ -1,41 +1,41 @@
 namespace Engine;
 
-/// <summary>
-/// Время игры. Обновляется движком каждый кадр.
-/// </summary>
+/*
+ * Время игры. Обновляется движком каждый кадр.
+ */
 public sealed class GameTime
 {
-    /// <summary>Сколько секунд прошло с прошлого кадра.</summary>
+    /* Сколько секунд прошло с прошлого кадра. */
     public float DeltaTime { get; internal set; }
 
-    /// <summary>Шаг фиксированного обновления (то же значение, что приходит в FixedUpdate).</summary>
+    /* Шаг фиксированного обновления (то же значение, что приходит в FixedUpdate). */
     public float FixedDeltaTime { get; internal set; }
 
-    /// <summary>Сколько секунд игра работает.</summary>
+    /* Сколько секунд игра работает. */
     public double TotalTime { get; internal set; }
 
-    /// <summary>Номер кадра с начала игры.</summary>
+    /* Номер кадра с начала игры. */
     public long FrameCount { get; internal set; }
 
-    /// <summary>Кадров в секунду по реальному времени кадра, включая ожидание; обновляется примерно раз в секунду.</summary>
+    /* Кадров в секунду по реальному времени кадра, включая ожидание; обновляется примерно раз в секунду. */
     public float Fps { get; internal set; }
 
-    /// <summary>
-    /// Среднее время выполнения логики кадра на CPU (включая UI, FixedUpdate и Update).
-    /// Измеряется по часам, не включает явное ожидание VSync или ограничителя FPS.
-    /// </summary>
+    /*
+     * Среднее время выполнения логики кадра на CPU (включая UI, FixedUpdate и Update).
+     * Измеряется по часам, не включает явное ожидание VSync или ограничителя FPS.
+     */
     public float UpdateMs { get; internal set; }
 
-    /// <summary>
-    /// Среднее время подготовки и отправки отрисовки на CPU. Может включать ожидание драйвера.
-    /// Не включает SwapBuffers; это не измерение времени GPU.
-    /// </summary>
+    /*
+     * Среднее время подготовки и отправки отрисовки на CPU. Может включать ожидание драйвера.
+     * Не включает SwapBuffers; это не измерение времени GPU.
+     */
     public float RenderMs { get; internal set; }
 
-    /// <summary>
-    /// Насколько текущий кадр находится между двумя фиксированными шагами (0..1).
-    /// Нужен для плавной отрисовки: Vector2.Lerp(предыдущая, текущая, Alpha).
-    /// </summary>
+    /*
+     * Насколько текущий кадр находится между двумя фиксированными шагами (0..1).
+     * Нужен для плавной отрисовки: Vector2.Lerp(предыдущая, текущая, Alpha).
+     */
     public float Alpha { get; internal set; }
 
     private double _timingSeconds, _timingUpdate, _timingRender;

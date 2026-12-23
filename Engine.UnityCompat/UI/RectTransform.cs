@@ -4,11 +4,11 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Прямоугольник элемента интерфейса как в Unity: якоря (anchorMin/anchorMax), pivot, anchoredPosition, sizeDelta.
-/// Координаты — единицы холста (у Canvas в режиме Overlay — пиксели экрана с учётом CanvasScaler), Y вверх.
-/// Появляется сам у объектов с Canvas, Image, Text, Button... (или AddComponent&lt;RectTransform&gt;()).
-/// </summary>
+/*
+ * Прямоугольник элемента интерфейса как в Unity: якоря (anchorMin/anchorMax), pivot, anchoredPosition, sizeDelta.
+ * Координаты — единицы холста (у Canvas в режиме Overlay — пиксели экрана с учётом CanvasScaler), Y вверх.
+ * Появляется сам у объектов с Canvas, Image, Text, Button... (или AddComponent<RectTransform>()).
+ */
 public sealed class RectTransform : Transform
 {
     public enum Edge
@@ -53,14 +53,14 @@ public sealed class RectTransform : Transform
         set => _anchorMax = value;
     }
 
-    /// <summary>Точка опоры в долях размера: (0.5, 0.5) — центр, (0, 1) — левый верхний угол.</summary>
+    /* Точка опоры в долях размера: (0.5, 0.5) — центр, (0, 1) — левый верхний угол. */
     public Vector2 pivot
     {
         get => _pivot;
         set => _pivot = value;
     }
 
-    /// <summary>Позиция pivot относительно точки якорей.</summary>
+    /* Позиция pivot относительно точки якорей. */
     public Vector2 anchoredPosition
     {
         get => _anchoredPosition;
@@ -77,14 +77,14 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>Размер сверх расстояния между якорями. При совпадающих якорях — просто размер.</summary>
+    /* Размер сверх расстояния между якорями. При совпадающих якорях — просто размер. */
     public Vector2 sizeDelta
     {
         get => _sizeDelta;
         set => _sizeDelta = value;
     }
 
-    /// <summary>Отступ левого нижнего угла от левого нижнего якоря.</summary>
+    /* Отступ левого нижнего угла от левого нижнего якоря. */
     public Vector2 offsetMin
     {
         get => _anchoredPosition - Vector2.Scale(_sizeDelta, _pivot);
@@ -96,7 +96,7 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>Отступ правого верхнего угла от правого верхнего якоря.</summary>
+    /* Отступ правого верхнего угла от правого верхнего якоря. */
     public Vector2 offsetMax
     {
         get => _anchoredPosition + Vector2.Scale(_sizeDelta, Vector2.one - _pivot);
@@ -108,7 +108,7 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>Прямоугольник в своих координатах (относительно pivot).</summary>
+    /* Прямоугольник в своих координатах (относительно pivot). */
     public Rect rect
     {
         get
@@ -125,7 +125,7 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>Позиция pivot относительно pivot родителя.</summary>
+    /* Позиция pivot относительно pivot родителя. */
     public override Vector3 localPosition
     {
         get
@@ -147,10 +147,10 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>
-    /// Позиция в «мире» интерфейса: у Canvas Overlay — пиксели экрана игры ((0,0) — левый нижний угол),
-    /// у Canvas WorldSpace — мир Unity.
-    /// </summary>
+    /*
+     * Позиция в «мире» интерфейса: у Canvas Overlay — пиксели экрана игры ((0,0) — левый нижний угол),
+     * у Canvas WorldSpace — мир Unity.
+     */
     public override Vector3 position
     {
         get
@@ -184,7 +184,7 @@ public sealed class RectTransform : Transform
         position = keep;
     }
 
-    /// <summary>Задать размер по оси, не трогая якоря.</summary>
+    /* Задать размер по оси, не трогая якоря. */
     public void SetSizeWithCurrentAnchors(Axis axis, float size)
     {
         int i = (int)axis;
@@ -194,7 +194,7 @@ public sealed class RectTransform : Transform
         _sizeDelta = delta;
     }
 
-    /// <summary>Прижать к краю родителя: inset — отступ от края, size — размер.</summary>
+    /* Прижать к краю родителя: inset — отступ от края, size — размер. */
     public void SetInsetAndSizeFromParentEdge(Edge edge, float inset, float size)
     {
         int axis = edge is Edge.Top or Edge.Bottom ? 1 : 0;
@@ -213,7 +213,7 @@ public sealed class RectTransform : Transform
         _anchoredPosition = position;
     }
 
-    /// <summary>Углы в своих координатах: левый нижний, левый верхний, правый верхний, правый нижний.</summary>
+    /* Углы в своих координатах: левый нижний, левый верхний, правый верхний, правый нижний. */
     public void GetLocalCorners(Vector3[] fourCornersArray)
     {
         if (fourCornersArray is not { Length: >= 4 })
@@ -225,7 +225,7 @@ public sealed class RectTransform : Transform
         fourCornersArray[3] = new Vector3(r.xMax, r.yMin, 0f);
     }
 
-    /// <summary>Углы в «мире» интерфейса (у Overlay — пиксели экрана, Y вверх).</summary>
+    /* Углы в «мире» интерфейса (у Overlay — пиксели экрана, Y вверх). */
     public void GetWorldCorners(Vector3[] fourCornersArray)
     {
         GetLocalCorners(fourCornersArray);
@@ -244,10 +244,10 @@ public sealed class RectTransform : Transform
 
     // ---------- Внутреннее ----------
 
-    /// <summary>Canvas на этом объекте, если он корневой.</summary>
+    /* Canvas на этом объекте, если он корневой. */
     internal Canvas OwnRootCanvas => gameObject.GetComponent<Canvas>() is { } canvas && canvas.isRootCanvas ? canvas : null;
 
-    /// <summary>Матрица «свои координаты → координаты родителя».</summary>
+    /* Матрица «свои координаты → координаты родителя». */
     internal Matrix LocalMatrix
     {
         get
@@ -258,10 +258,10 @@ public sealed class RectTransform : Transform
         }
     }
 
-    /// <summary>
-    /// Матрица «свои координаты → пиксели экрана игры (Y вниз)» для Overlay или «→ мир Unity» для WorldSpace.
-    /// false — элемент не под Canvas.
-    /// </summary>
+    /*
+     * Матрица «свои координаты → пиксели экрана игры (Y вниз)» для Overlay или «→ мир Unity» для WorldSpace.
+     * false — элемент не под Canvas.
+     */
     internal bool TryGetLocalToTarget(out Matrix matrix, out Canvas canvas)
     {
         var own = OwnRootCanvas;
@@ -281,7 +281,7 @@ public sealed class RectTransform : Transform
         return false;
     }
 
-    /// <summary>Точка экрана Unity (пиксели, Y вверх) → свои координаты.</summary>
+    /* Точка экрана Unity (пиксели, Y вверх) → свои координаты. */
     internal bool ScreenToLocal(Vector2 screenPoint, out Vector2 local)
     {
         local = Vector2.zero;
@@ -292,17 +292,17 @@ public sealed class RectTransform : Transform
     }
 }
 
-/// <summary>Помощники RectTransform, как в Unity.</summary>
+/* Помощники RectTransform, как в Unity. */
 public static class RectTransformUtility
 {
-    /// <summary>Точка экрана (пиксели, (0,0) внизу слева) внутри прямоугольника?</summary>
+    /* Точка экрана (пиксели, (0,0) внизу слева) внутри прямоугольника? */
     public static bool RectangleContainsScreenPoint(RectTransform rect, Vector2 screenPoint) =>
         rect is not null && rect.ScreenToLocal(screenPoint, out var local) && rect.rect.Contains(local);
 
     public static bool RectangleContainsScreenPoint(RectTransform rect, Vector2 screenPoint, Camera cam) =>
         RectangleContainsScreenPoint(rect, screenPoint);
 
-    /// <summary>Точка экрана → координаты прямоугольника (относительно его pivot).</summary>
+    /* Точка экрана → координаты прямоугольника (относительно его pivot). */
     public static bool ScreenPointToLocalPointInRectangle(RectTransform rect, Vector2 screenPoint, Camera cam, out Vector2 localPoint)
     {
         localPoint = Vector2.zero;
@@ -318,7 +318,7 @@ public static class RectTransformUtility
         return true;
     }
 
-    /// <summary>Мир → экран (для Overlay-интерфейса: где на экране объект мира).</summary>
+    /* Мир → экран (для Overlay-интерфейса: где на экране объект мира). */
     public static Vector2 WorldToScreenPoint(Camera cam, Vector3 worldPoint) =>
         (cam ?? Camera.main) is { } camera ? (Vector2)camera.WorldToScreenPoint(worldPoint) : (Vector2)worldPoint;
 }

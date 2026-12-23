@@ -5,7 +5,7 @@ using NVector3 = System.Numerics.Vector3;
 
 namespace UnityEngine;
 
-/// <summary>2D-вектор как в Unity. Неявно превращается в System.Numerics.Vector2 (API движка) и обратно.</summary>
+/* 2D-вектор как в Unity. Неявно превращается в System.Numerics.Vector2 (API движка) и обратно. */
 [Serializable]
 public struct Vector2 : IEquatable<Vector2>, IFormattable
 {
@@ -111,12 +111,12 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
         return new Vector2(factor * inNormal.x + inDirection.x, factor * inNormal.y + inDirection.y);
     }
 
-    /// <summary>Перпендикуляр (поворот на 90° против часовой стрелки).</summary>
+    /* Перпендикуляр (поворот на 90° против часовой стрелки). */
     public static Vector2 Perpendicular(Vector2 inDirection) => new(-inDirection.y, inDirection.x);
 
     public static float Dot(Vector2 lhs, Vector2 rhs) => lhs.x * rhs.x + lhs.y * rhs.y;
 
-    /// <summary>Угол между векторами в градусах (0..180).</summary>
+    /* Угол между векторами в градусах (0..180). */
     public static float Angle(Vector2 from, Vector2 to)
     {
         float denominator = MathF.Sqrt(from.sqrMagnitude * to.sqrMagnitude);
@@ -126,7 +126,7 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
         return MathF.Acos(dot) * Mathf.Rad2Deg;
     }
 
-    /// <summary>Угол со знаком (-180..180): плюс — против часовой стрелки.</summary>
+    /* Угол со знаком (-180..180): плюс — против часовой стрелки. */
     public static float SignedAngle(Vector2 from, Vector2 to)
     {
         float unsigned = Angle(from, to);
@@ -176,7 +176,7 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
     public static Vector2 operator *(float d, Vector2 a) => new(a.x * d, a.y * d);
     public static Vector2 operator /(Vector2 a, float d) => new(a.x / d, a.y / d);
 
-    /// <summary>Равны с точностью 1e-5 (как в Unity).</summary>
+    /* Равны с точностью 1e-5 (как в Unity). */
     public static bool operator ==(Vector2 lhs, Vector2 rhs)
     {
         float dx = lhs.x - rhs.x;
@@ -207,7 +207,7 @@ public struct Vector2 : IEquatable<Vector2>, IFormattable
     }
 }
 
-/// <summary>Целочисленный 2D-вектор (клетки сетки).</summary>
+/* Целочисленный 2D-вектор (клетки сетки). */
 [Serializable]
 public struct Vector2Int : IEquatable<Vector2Int>
 {

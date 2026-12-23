@@ -6,19 +6,19 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Рисование спрайтов в мире Unity (Y вверх, единицы) через SpriteBatch движка:
-/// кусок атласа и 9-slice с поворотом, масштабом и отражением.
-/// </summary>
+/*
+ * Рисование спрайтов в мире Unity (Y вверх, единицы) через SpriteBatch движка:
+ * кусок атласа и 9-slice с поворотом, масштабом и отражением.
+ */
 public static class SpriteBatchExtensions
 {
-    /// <summary>
-    /// 9-slice в мире: кадр source из атласа (пиксели, сверху вниз) с рамкой border
-    /// (x — слева, y — снизу, z — справа, w — сверху, пиксели) растягивается на прямоугольник
-    /// localMin..localMin+localSize (единицы Unity, от точки объекта). Углы — border / pixelsPerUnit единиц
-    /// и не растягиваются; если прямоугольник меньше рамки, углы уменьшаются.
-    /// position, rotation (радианы, против часовой) и scale — Transform объекта в мире.
-    /// </summary>
+    /*
+     * 9-slice в мире: кадр source из атласа (пиксели, сверху вниз) с рамкой border
+     * (x — слева, y — снизу, z — справа, w — сверху, пиксели) растягивается на прямоугольник
+     * localMin..localMin+localSize (единицы Unity, от точки объекта). Углы — border / pixelsPerUnit единиц
+     * и не растягиваются; если прямоугольник меньше рамки, углы уменьшаются.
+     * position, rotation (радианы, против часовой) и scale — Transform объекта в мире.
+     */
     public static void DrawNineSlice(this SpriteBatch batch, EngineTexture texture, Engine.RectInt source, Vector4 border,
         float pixelsPerUnit, NVector2 position, float rotation, NVector2 scale, NVector2 localMin, NVector2 localSize,
         EngineColor color)
@@ -73,10 +73,10 @@ public static class SpriteBatchExtensions
         }
     }
 
-    /// <summary>
-    /// Кусок атласа source, растянутый на прямоугольник объекта: левый верхний угол (left, top) и размер
-    /// (width, height) — в единицах Unity в своих координатах объекта (Y вверх).
-    /// </summary>
+    /*
+     * Кусок атласа source, растянутый на прямоугольник объекта: левый верхний угол (left, top) и размер
+     * (width, height) — в единицах Unity в своих координатах объекта (Y вверх).
+     */
     public static void DrawSpritePiece(this SpriteBatch batch, EngineTexture texture, Engine.RectInt source,
         float left, float top, float width, float height, NVector2 position, float rotation, NVector2 scale, EngineColor color)
     {

@@ -5,12 +5,12 @@ using System.Linq;
 
 namespace UnityEngine;
 
-/// <summary>Основа «ожиданий» внутри корутины: yield return new WaitForSeconds(1).</summary>
+/* Основа «ожиданий» внутри корутины: yield return new WaitForSeconds(1). */
 public class YieldInstruction
 {
 }
 
-/// <summary>Подождать столько секунд игрового времени (учитывает Time.timeScale).</summary>
+/* Подождать столько секунд игрового времени (учитывает Time.timeScale). */
 public sealed class WaitForSeconds : YieldInstruction
 {
     internal readonly float Seconds;
@@ -18,17 +18,17 @@ public sealed class WaitForSeconds : YieldInstruction
     public WaitForSeconds(float seconds) => Seconds = seconds;
 }
 
-/// <summary>Подождать до конца кадра (здесь — до следующего кадра).</summary>
+/* Подождать до конца кадра (здесь — до следующего кадра). */
 public sealed class WaitForEndOfFrame : YieldInstruction
 {
 }
 
-/// <summary>Подождать шага физики (здесь — до следующего кадра).</summary>
+/* Подождать шага физики (здесь — до следующего кадра). */
 public sealed class WaitForFixedUpdate : YieldInstruction
 {
 }
 
-/// <summary>Своё ожидание: корутина стоит, пока keepWaiting == true (проверяется раз в кадр).</summary>
+/* Своё ожидание: корутина стоит, пока keepWaiting == true (проверяется раз в кадр). */
 public abstract class CustomYieldInstruction : IEnumerator
 {
     public abstract bool keepWaiting { get; }
@@ -42,7 +42,7 @@ public abstract class CustomYieldInstruction : IEnumerator
     }
 }
 
-/// <summary>Подождать столько настоящих секунд (не зависит от Time.timeScale).</summary>
+/* Подождать столько настоящих секунд (не зависит от Time.timeScale). */
 public sealed class WaitForSecondsRealtime : CustomYieldInstruction
 {
     private float _waitUntil = -1f;
@@ -67,7 +67,7 @@ public sealed class WaitForSecondsRealtime : CustomYieldInstruction
     public override void Reset() => _waitUntil = -1f;
 }
 
-/// <summary>Ждать, пока условие не станет true.</summary>
+/* Ждать, пока условие не станет true. */
 public sealed class WaitUntil : CustomYieldInstruction
 {
     private readonly Func<bool> _predicate;
@@ -77,7 +77,7 @@ public sealed class WaitUntil : CustomYieldInstruction
     public override bool keepWaiting => !_predicate();
 }
 
-/// <summary>Ждать, пока условие true.</summary>
+/* Ждать, пока условие true. */
 public sealed class WaitWhile : CustomYieldInstruction
 {
     private readonly Func<bool> _predicate;
@@ -87,10 +87,10 @@ public sealed class WaitWhile : CustomYieldInstruction
     public override bool keepWaiting => _predicate();
 }
 
-/// <summary>
-/// Запущенная корутина (результат StartCoroutine). Её можно остановить (StopCoroutine)
-/// или дождаться из другой корутины: yield return StartCoroutine(...).
-/// </summary>
+/*
+ * Запущенная корутина (результат StartCoroutine). Её можно остановить (StopCoroutine)
+ * или дождаться из другой корутины: yield return StartCoroutine(...).
+ */
 public sealed class Coroutine : YieldInstruction
 {
     private readonly Stack<IEnumerator> _stack = new();
@@ -107,15 +107,15 @@ public sealed class Coroutine : YieldInstruction
 
     internal MonoBehaviour Owner { get; }
 
-    /// <summary>Перечислитель, с которого корутина началась (по нему работает StopCoroutine(IEnumerator)).</summary>
+    /* Перечислитель, с которого корутина началась (по нему работает StopCoroutine(IEnumerator)). */
     internal IEnumerator Routine { get; }
 
     internal bool IsDone { get; private set; }
 
-    /// <summary>Имя метода, если корутину запустили по имени (для StopCoroutine(string)).</summary>
+    /* Имя метода, если корутину запустили по имени (для StopCoroutine(string)). */
     internal string MethodName { get; set; }
 
-    /// <summary>Кадр, в котором корутину уже продвинули (чтобы новая не шагнула дважды за кадр).</summary>
+    /* Кадр, в котором корутину уже продвинули (чтобы новая не шагнула дважды за кадр). */
     internal long LastStepFrame { get; set; } = -1;
 
     internal void Stop()
@@ -138,10 +138,10 @@ public sealed class Coroutine : YieldInstruction
         catch (Exception exception) { Debug.LogException(exception); }
     }
 
-    /// <summary>
-    /// Продвинуть корутину, если её ожидание закончилось. Вложенные IEnumerator выполняются сразу,
-    /// закончившийся вложенный передаёт управление родителю в том же кадре.
-    /// </summary>
+    /*
+     * Продвинуть корутину, если её ожидание закончилось. Вложенные IEnumerator выполняются сразу,
+     * закончившийся вложенный передаёт управление родителю в том же кадре.
+     */
     internal void Step()
     {
         if (IsDone || _stepping)

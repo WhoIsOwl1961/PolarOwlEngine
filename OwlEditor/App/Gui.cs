@@ -6,7 +6,7 @@ using float4 = Brutal.Numerics.float4;
 
 namespace OwlEditor;
 
-/// <summary>Мелкие помощники для окон на Dear ImGui.</summary>
+/* Мелкие помощники для окон на Dear ImGui. */
 internal static class Gui
 {
     public static readonly float4 Accent = new(0.98f, 0.66f, 0.25f, 1f);
@@ -17,15 +17,15 @@ internal static class Gui
     public static float4 WarningColor => IsLightTheme ? new(.52f,.30f,.05f,1f) : new(1f,.8f,.35f,1f);
     public static float4 GoodColor => IsLightTheme ? new(.15f,.44f,.24f,1f) : new(.45f,.85f,.5f,1f);
 
-    /// <summary>Цвет для рисования (ImDrawList).</summary>
+    /* Цвет для рисования (ImDrawList). */
     public static ImColor8 Rgba(float r, float g, float b, float a = 1f) =>
         new((byte)(Math.Clamp(r, 0f, 1f) * 255f), (byte)(Math.Clamp(g, 0f, 1f) * 255f), (byte)(Math.Clamp(b, 0f, 1f) * 255f), (byte)(Math.Clamp(a, 0f, 1f) * 255f));
 
     public static ImColor8 Rgba(float4 c, float alpha = 1f) => Rgba(c.X, c.Y, c.Z, c.W * alpha);
 
-    /// <summary>
-    /// Тёмная тема редактора с тёплым оранжевым акцентом (цвет совы One Owl Step).
-    /// </summary>
+    /*
+     * Тёмная тема редактора с тёплым оранжевым акцентом (цвет совы One Owl Step).
+     */
     internal static bool IsLightTheme { get; private set; }
     private static long _nextSystemThemePoll;
 
@@ -204,16 +204,16 @@ internal static class Gui
         ['T'] = ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     };
 
-    /// <summary>Ширина пиксельной совы в клетках.</summary>
+    /* Ширина пиксельной совы в клетках. */
     public const int OwlCells = 24;
 
-    /// <summary>Высота пиксельной совы в клетках.</summary>
+    /* Высота пиксельной совы в клетках. */
     public const int OwlRows = 28;
 
-    /// <summary>
-    /// Пиксельная сова: квадратики pixel×pixel, левый верхний угол — topLeft.
-    /// Глаза светятся и «дышат», раз в несколько секунд сова моргает.
-    /// </summary>
+    /*
+     * Пиксельная сова: квадратики pixel×pixel, левый верхний угол — topLeft.
+     * Глаза светятся и «дышат», раз в несколько секунд сова моргает.
+     */
     public static void DrawPixelOwl(ImDrawListPtr draw, float2 topLeft, float pixel, float time)
     {
         bool blink = time % 4.6f > 4.42f;
@@ -264,7 +264,7 @@ internal static class Gui
         }
     }
 
-    /// <summary>Надпись пиксельным шрифтом (буквы N I G H T O W L E и пробел), с тенью на пиксель.</summary>
+    /* Надпись пиксельным шрифтом (буквы N I G H T O W L E и пробел), с тенью на пиксель. */
     public static void DrawPixelText(ImDrawListPtr draw, float2 position, float pixel, string text, ImColor8 color, bool drawShadow = true)
     {
         var shadow = Rgba(0f, 0f, 0f, 0.55f);
@@ -272,7 +272,7 @@ internal static class Gui
         DrawPixelGlyphs(draw, position, pixel, text, color);
     }
 
-    /// <summary>Ширина надписи пиксельным шрифтом.</summary>
+    /* Ширина надписи пиксельным шрифтом. */
     public static float PixelTextWidth(string text, float pixel)
     {
         float width = 0f;
@@ -306,7 +306,7 @@ internal static class Gui
         }
     }
 
-    /// <summary>Текстура OpenGL для ImGui.Image.</summary>
+    /* Текстура OpenGL для ImGui.Image. */
     public static ImTextureRef Texture(uint glTexture) => new() { _TexID = new ImTextureID((nint)glTexture) };
 
     public static float2 F2(float x, float y) => new(x, y);
@@ -319,35 +319,35 @@ internal static class Gui
 
     public static Color ToColor(float4 v) => new(v.X, v.Y, v.Z, v.W);
 
-    /// <summary>Цветной текст.</summary>
+    /* Цветной текст. */
     public static void Colored(float4 color, string text)
     {
         var c = color;
         ImGui.TextColored(in c, text);
     }
 
-    /// <summary>Подсказка при наведении на последний элемент.</summary>
+    /* Подсказка при наведении на последний элемент. */
     public static void Tooltip(string text)
     {
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.DelayShort))
             ImGui.SetTooltip(text);
     }
 
-    /// <summary>Кнопка заданной ширины (высота — обычная).</summary>
+    /* Кнопка заданной ширины (высота — обычная). */
     public static bool Button(string label, float width)
     {
         float2? size = new float2(width, 0f);
         return ImGui.Button(label, in size);
     }
 
-    /// <summary>Кнопка заданного размера.</summary>
+    /* Кнопка заданного размера. */
     public static bool Button(string label, float width, float height)
     {
         float2? size = new float2(width, height);
         return ImGui.Button(label, in size);
     }
 
-    /// <summary>Кнопка с подсветкой (основное действие).</summary>
+    /* Кнопка с подсветкой (основное действие). */
     public static bool AccentButton(string label, float width = 0f, float height = 0f)
     {
         var normal = new float4(0.85f, 0.52f, 0.16f, 1f);
@@ -361,7 +361,7 @@ internal static class Gui
         return pressed;
     }
 
-    /// <summary>Картинка-превью текстуры, вписанная в квадрат size×size.</summary>
+    /* Картинка-превью текстуры, вписанная в квадрат size×size. */
     public static void Thumbnail(Texture texture, float size)
     {
         float scale = MathF.Min(size / texture.Width, size / texture.Height);
@@ -371,14 +371,14 @@ internal static class Gui
         ImGui.Image(Texture(texture.GlId), in imageSize, in uv0, in uv1);
     }
 
-    /// <summary>Отступ по вертикали.</summary>
+    /* Отступ по вертикали. */
     public static void VSpace(float height)
     {
         var size = new float2(1f, height);
         ImGui.Dummy(in size);
     }
 
-    /// <summary>Текст крупнее обычного (шрифт тот же, размер другой).</summary>
+    /* Текст крупнее обычного (шрифт тот же, размер другой). */
     public static void Title(string text, float size)
     {
         ImGui.PushFont(default, size);

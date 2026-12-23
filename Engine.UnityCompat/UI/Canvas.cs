@@ -7,23 +7,23 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>Как рисуется Canvas.</summary>
+/* Как рисуется Canvas. */
 public enum RenderMode
 {
-    /// <summary>Поверх игры в пикселях экрана (как и ScreenSpaceCamera здесь).</summary>
+    /* Поверх игры в пикселях экрана (как и ScreenSpaceCamera здесь). */
     ScreenSpaceOverlay = 0,
 
     ScreenSpaceCamera = 1,
 
-    /// <summary>В мире Unity (полоски здоровья над врагами и т. п.).</summary>
+    /* В мире Unity (полоски здоровья над врагами и т. п.). */
     WorldSpace = 2,
 }
 
-/// <summary>
-/// Холст интерфейса как в Unity. Корневой Canvas рисует всех детей с RectTransform: Image, Text, Button...
-/// Overlay: (0,0) холста — центр экрана, размер = экран / scaleFactor (см. CanvasScaler).
-/// Порядок: sortingOrder холста, внутри — порядок в иерархии (позже — выше).
-/// </summary>
+/*
+ * Холст интерфейса как в Unity. Корневой Canvas рисует всех детей с RectTransform: Image, Text, Button...
+ * Overlay: (0,0) холста — центр экрана, размер = экран / scaleFactor (см. CanvasScaler).
+ * Порядок: sortingOrder холста, внутри — порядок в иерархии (позже — выше).
+ */
 [RequireComponent(typeof(RectTransform))]
 public sealed class Canvas : Behaviour, IRenderable
 {
@@ -33,7 +33,7 @@ public sealed class Canvas : Behaviour, IRenderable
 
     public RenderMode renderMode { get; set; } = RenderMode.ScreenSpaceOverlay;
 
-    /// <summary>Порядок холстов: больше — выше.</summary>
+    /* Порядок холстов: больше — выше. */
     public int sortingOrder { get; set; }
 
     public bool overrideSorting { get; set; }
@@ -48,10 +48,10 @@ public sealed class Canvas : Behaviour, IRenderable
 
     public bool pixelPerfect { get; set; }
 
-    /// <summary>Пикселей спрайта на единицу холста (для рамок 9-slice).</summary>
+    /* Пикселей спрайта на единицу холста (для рамок 9-slice). */
     public float referencePixelsPerUnit { get; set; } = 100f;
 
-    /// <summary>Масштаб холста (его ставит CanvasScaler).</summary>
+    /* Масштаб холста (его ставит CanvasScaler). */
     [DontSave]
     public float scaleFactor
     {
@@ -59,7 +59,7 @@ public sealed class Canvas : Behaviour, IRenderable
         set => _scaleFactor = value > 0f ? value : 1f;
     }
 
-    /// <summary>Нет Canvas выше по иерархии.</summary>
+    /* Нет Canvas выше по иерархии. */
     public bool isRootCanvas
     {
         get
@@ -97,7 +97,7 @@ public sealed class Canvas : Behaviour, IRenderable
 
     public Rect pixelRect => new(0f, 0f, Screen.width, Screen.height);
 
-    /// <summary>Пересчитать раскладки всех холстов сейчас.</summary>
+    /* Пересчитать раскладки всех холстов сейчас. */
     public static void ForceUpdateCanvases()
     {
         foreach (var canvas in s_all.ToArray())
@@ -119,7 +119,7 @@ public sealed class Canvas : Behaviour, IRenderable
 
     internal static void ClearRegistry() => s_all.Clear();
 
-    /// <summary>Размер корневого Overlay-холста в его единицах.</summary>
+    /* Размер корневого Overlay-холста в его единицах. */
     internal Vector2 CanvasSize
     {
         get
@@ -140,7 +140,7 @@ public sealed class Canvas : Behaviour, IRenderable
         }
     }
 
-    /// <summary>Матрица «координаты корневого RectTransform → пиксели экрана (Overlay) или мир (WorldSpace)».</summary>
+    /* Матрица «координаты корневого RectTransform → пиксели экрана (Overlay) или мир (WorldSpace)». */
     internal Matrix RootMatrix()
     {
         if (renderMode == RenderMode.WorldSpace)
@@ -150,7 +150,7 @@ public sealed class Canvas : Behaviour, IRenderable
         return Matrix.CreateScale(scale, -scale) * Matrix.CreateTranslation(Screen.width / 2f, Screen.height / 2f);
     }
 
-    /// <summary>Точка цели (пиксели экрана Y вниз / мир) → координаты Unity (экран Y вверх / мир).</summary>
+    /* Точка цели (пиксели экрана Y вниз / мир) → координаты Unity (экран Y вверх / мир). */
     internal Vector3 TargetToUnity(NVector2 target, float z) =>
         renderMode == RenderMode.WorldSpace
             ? new Vector3(target.X, target.Y, z)
@@ -161,7 +161,7 @@ public sealed class Canvas : Behaviour, IRenderable
             ? new NVector2(point.x, point.y)
             : new NVector2(point.x, Screen.height - point.y);
 
-    /// <summary>Точка экрана Unity (пиксели, Y вверх) → цель холста.</summary>
+    /* Точка экрана Unity (пиксели, Y вверх) → цель холста. */
     internal NVector2 ScreenToTarget(Vector2 screenPoint)
     {
         if (renderMode != RenderMode.WorldSpace)
@@ -184,7 +184,7 @@ public sealed class Canvas : Behaviour, IRenderable
     }
 }
 
-/// <summary>Группа элементов: общая прозрачность, кликабельность, блокировка мыши.</summary>
+/* Группа элементов: общая прозрачность, кликабельность, блокировка мыши. */
 public sealed class CanvasGroup : Behaviour
 {
     private float _alpha = 1f;
@@ -202,7 +202,7 @@ public sealed class CanvasGroup : Behaviour
     public bool ignoreParentGroups { get; set; }
 }
 
-/// <summary>Прозрачность рисования элемента (как CanvasRenderer в Unity: SetAlpha/GetAlpha).</summary>
+/* Прозрачность рисования элемента (как CanvasRenderer в Unity: SetAlpha/GetAlpha). */
 public sealed class CanvasRenderer : Component
 {
     private float _alpha = 1f;

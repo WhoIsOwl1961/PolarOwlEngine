@@ -2,11 +2,11 @@ using System.Numerics;
 
 namespace Engine.Scenes;
 
-/// <summary>
-/// Положение объекта: позиция, поворот, масштаб и иерархия «родитель → дети».
-/// Position / Rotation / Scale — относительно родителя (или мира, если родителя нет).
-/// Дети двигаются, вращаются и масштабируются вместе с родителем.
-/// </summary>
+/*
+ * Положение объекта: позиция, поворот, масштаб и иерархия «родитель → дети».
+ * Position / Rotation / Scale — относительно родителя (или мира, если родителя нет).
+ * Дети двигаются, вращаются и масштабируются вместе с родителем.
+ */
 public sealed class Transform
 {
     // Список детей создаётся только когда они появляются: у большинства объектов детей нет.
@@ -16,46 +16,46 @@ public sealed class Transform
 
     public GameObject GameObject { get; }
 
-    /// <summary>Позиция относительно родителя.</summary>
+    /* Позиция относительно родителя. */
     public Vector2 Position { get; set; }
 
-    /// <summary>Поворот относительно родителя, в радианах.</summary>
+    /* Поворот относительно родителя, в радианах. */
     public float Rotation { get; set; }
 
-    /// <summary>Масштаб относительно родителя.</summary>
+    /* Масштаб относительно родителя. */
     public Vector2 Scale { get; set; } = Vector2.One;
 
     public Transform? Parent { get; private set; }
 
     public IReadOnlyList<Transform> Children => (IReadOnlyList<Transform>?)_children ?? Array.Empty<Transform>();
 
-    /// <summary>Матрица «локальные координаты → координаты родителя».</summary>
+    /* Матрица «локальные координаты → координаты родителя». */
     public Matrix3x2 LocalMatrix =>
         Matrix3x2.CreateScale(Scale) *
         Matrix3x2.CreateRotation(Rotation) *
         Matrix3x2.CreateTranslation(Position);
 
-    /// <summary>Матрица «локальные координаты → мир».</summary>
+    /* Матрица «локальные координаты → мир». */
     public Matrix3x2 WorldMatrix => Parent is null ? LocalMatrix : LocalMatrix * Parent.WorldMatrix;
 
-    /// <summary>Позиция в мире.</summary>
+    /* Позиция в мире. */
     public Vector2 WorldPosition
     {
         get => Parent is null ? Position : Vector2.Transform(Position, Parent.WorldMatrix);
         set => Position = Parent is null ? value : Vector2.Transform(value, Invert(Parent.WorldMatrix));
     }
 
-    /// <summary>Поворот в мире (сумма поворотов по цепочке родителей), в радианах.</summary>
+    /* Поворот в мире (сумма поворотов по цепочке родителей), в радианах. */
     public float WorldRotation
     {
         get => Parent is null ? Rotation : Rotation + Parent.WorldRotation;
         set => Rotation = Parent is null ? value : value - Parent.WorldRotation;
     }
 
-    /// <summary>Масштаб в мире (произведение масштабов по цепочке родителей).</summary>
+    /* Масштаб в мире (произведение масштабов по цепочке родителей). */
     public Vector2 WorldScale => Parent is null ? Scale : Scale * Parent.WorldScale;
 
-    /// <summary>Направление «вправо» объекта с учётом поворота (единичный вектор).</summary>
+    /* Направление «вправо» объекта с учётом поворота (единичный вектор). */
     public Vector2 Right
     {
         get
@@ -65,13 +65,13 @@ public sealed class Transform
         }
     }
 
-    /// <summary>Сдвинуть объект (в координатах родителя).</summary>
+    /* Сдвинуть объект (в координатах родителя). */
     public void Translate(Vector2 delta) => Position += delta;
 
-    /// <summary>
-    /// Сменить родителя. keepWorldPosition = true: объект останется там же, где был на экране.
-    /// null — отцепить от родителя.
-    /// </summary>
+    /*
+     * Сменить родителя. keepWorldPosition = true: объект останется там же, где был на экране.
+     * null — отцепить от родителя.
+     */
     public void SetParent(Transform? parent, bool keepWorldPosition = true)
     {
         if (parent == Parent)
@@ -101,7 +101,7 @@ public sealed class Transform
         }
     }
 
-    /// <summary>Переставить среди детей родителя (слой Unity: порядок отрисовки интерфейса).</summary>
+    /* Переставить среди детей родителя (слой Unity: порядок отрисовки интерфейса). */
     internal void SetSiblingIndex(int index)
     {
         var siblings = Parent?._children;

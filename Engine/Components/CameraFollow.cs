@@ -3,22 +3,22 @@ using Engine.Scenes;
 
 namespace Engine.Components;
 
-/// <summary>
-/// Камера сцены плавно следует за целью. Работает в LateUpdate — после того, как все объекты подвинулись.
-/// Bounds не даёт камере показать то, что за краем уровня.
-/// </summary>
+/*
+ * Камера сцены плавно следует за целью. Работает в LateUpdate — после того, как все объекты подвинулись.
+ * Bounds не даёт камере показать то, что за краем уровня.
+ */
 public sealed class CameraFollow : Component
 {
-    /// <summary>За кем следить. null — за объектом, на котором висит компонент.</summary>
+    /* За кем следить. null — за объектом, на котором висит компонент. */
     public Transform? Target { get; set; }
 
-    /// <summary>Плавность: больше — быстрее догоняет. 0 — мгновенно.</summary>
+    /* Плавность: больше — быстрее догоняет. 0 — мгновенно. */
     public float Smoothing { get; set; } = 8f;
 
-    /// <summary>Смещение камеры относительно цели.</summary>
+    /* Смещение камеры относительно цели. */
     public Vector2 Offset { get; set; }
 
-    /// <summary>Границы уровня в мире. Камера не покажет ничего за ними. null — без ограничений.</summary>
+    /* Границы уровня в мире. Камера не покажет ничего за ними. null — без ограничений. */
     public RectF? Bounds { get; set; }
 
     protected internal override void Start() => Scene.Camera.Position = Clamp(TargetPosition);

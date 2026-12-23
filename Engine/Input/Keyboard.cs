@@ -1,11 +1,11 @@
 namespace Engine.Input;
 
-/// <summary>
-/// Состояние клавиатуры.
-/// IsDown — клавиша зажата; WasPressed / WasReleased — нажата / отпущена именно в этом кадре.
-/// Пока в интерфейсе активно текстовое поле, игра клавиш «не слышит» (IsCapturedByUI):
-/// персонаж не бегает, пока игрок печатает.
-/// </summary>
+/*
+ * Состояние клавиатуры.
+ * IsDown — клавиша зажата; WasPressed / WasReleased — нажата / отпущена именно в этом кадре.
+ * Пока в интерфейсе активно текстовое поле, игра клавиш «не слышит» (IsCapturedByUI):
+ * персонаж не бегает, пока игрок печатает.
+ */
 public sealed class Keyboard
 {
     private const int KeyCount = 512;
@@ -16,13 +16,13 @@ public sealed class Keyboard
     private readonly bool[] _repeated = new bool[KeyCount];
     private readonly List<char> _typed = new();
 
-    /// <summary>Печатать в консоль каждое нажатие. Удобно для отладки.</summary>
+    /* Печатать в консоль каждое нажатие. Удобно для отладки. */
     public bool DebugLog { get; set; }
 
-    /// <summary>Клавиатура занята интерфейсом (активно текстовое поле): игровые проверки возвращают false.</summary>
+    /* Клавиатура занята интерфейсом (активно текстовое поле): игровые проверки возвращают false. */
     public bool IsCapturedByUI { get; private set; }
 
-    /// <summary>Символы, напечатанные за этот кадр (с учётом раскладки и Shift). Для своих полей ввода.</summary>
+    /* Символы, напечатанные за этот кадр (с учётом раскладки и Shift). Для своих полей ввода. */
     public IReadOnlyList<char> TypedCharacters => _typed;
 
     public bool IsDown(Key key) => !IsCapturedByUI && RawIsDown(key);
@@ -33,10 +33,10 @@ public sealed class Keyboard
 
     public bool WasReleased(Key key) => !IsCapturedByUI && InRange(key) && _released[(int)key];
 
-    /// <summary>Нажата в этом кадре или сработал автоповтор (клавиша зажата) — для стрелок в меню, Backspace и т. п.</summary>
+    /* Нажата в этом кадре или сработал автоповтор (клавиша зажата) — для стрелок в меню, Backspace и т. п. */
     public bool WasPressedOrRepeated(Key key) => !IsCapturedByUI && RawWasPressedOrRepeated(key);
 
-    /// <summary>Ось из пары клавиш: -1, 0 или 1. Например Axis(Key.A, Key.D).</summary>
+    /* Ось из пары клавиш: -1, 0 или 1. Например Axis(Key.A, Key.D). */
     public float Axis(Key negative, Key positive) =>
         (IsDown(positive) ? 1f : 0f) - (IsDown(negative) ? 1f : 0f);
 
@@ -47,13 +47,13 @@ public sealed class Keyboard
 
     internal bool RawWasPressedOrRepeated(Key key) => InRange(key) && (_pressed[(int)key] || _repeated[(int)key]);
 
-    /// <summary>
-    /// Интерфейс забирает клавиатуру до конца кадра. Интерфейс обновляется в начале кадра,
-    /// поэтому игра в этом же кадре уже видит захват.
-    /// </summary>
+    /*
+     * Интерфейс забирает клавиатуру до конца кадра. Интерфейс обновляется в начале кадра,
+     * поэтому игра в этом же кадре уже видит захват.
+     */
     internal void CaptureForUI() => IsCapturedByUI = true;
 
-    /// <summary>Событие от окна. Коды клавиш совпадают с GLFW (и с GlfwKey в BRUTAL).</summary>
+    /* Событие от окна. Коды клавиш совпадают с GLFW (и с GlfwKey в BRUTAL). */
     internal void OnKey(int code, bool pressed)
     {
         if (DebugLog && pressed)
@@ -98,7 +98,7 @@ public sealed class Keyboard
         }
     }
 
-    /// <summary>Сбрасывает «нажато/отпущено в этом кадре». Вызывается движком в конце кадра.</summary>
+    /* Сбрасывает «нажато/отпущено в этом кадре». Вызывается движком в конце кадра. */
     internal void EndFrame()
     {
         Array.Clear(_pressed);

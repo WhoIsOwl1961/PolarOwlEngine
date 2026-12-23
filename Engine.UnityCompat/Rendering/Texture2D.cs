@@ -3,13 +3,13 @@ using EngineTexture = Engine.Graphics.Texture;
 
 namespace UnityEngine;
 
-/// <summary>Сглаживание текстуры.</summary>
+/* Сглаживание текстуры. */
 public enum FilterMode
 {
-    /// <summary>Чёткие пиксели (пиксель-арт).</summary>
+    /* Чёткие пиксели (пиксель-арт). */
     Point = 0,
 
-    /// <summary>Сглаживание.</summary>
+    /* Сглаживание. */
     Bilinear = 1,
 
     Trilinear = 2,
@@ -31,7 +31,7 @@ public enum TextureFormat
     ARGB32 = 5,
 }
 
-/// <summary>Основа текстур.</summary>
+/* Основа текстур. */
 public abstract class Texture : Object
 {
     private FilterMode _filterMode = FilterMode.Bilinear;
@@ -40,7 +40,7 @@ public abstract class Texture : Object
 
     public abstract int height { get; }
 
-    /// <summary>Point — чёткие пиксели, Bilinear — сглаживание.</summary>
+    /* Point — чёткие пиксели, Bilinear — сглаживание. */
     public FilterMode filterMode
     {
         get => _filterMode;
@@ -51,7 +51,7 @@ public abstract class Texture : Object
         }
     }
 
-    /// <summary>Повтор за краем (здесь только хранится: текстуры движка всегда Clamp).</summary>
+    /* Повтор за краем (здесь только хранится: текстуры движка всегда Clamp). */
     public TextureWrapMode wrapMode { get; set; } = TextureWrapMode.Clamp;
 
     public int anisoLevel { get; set; } = 1;
@@ -63,10 +63,10 @@ public abstract class Texture : Object
     }
 }
 
-/// <summary>
-/// 2D-текстура как в Unity. Из Resources.Load&lt;Texture2D&gt;(...) или new Texture2D(w, h) + SetPixel + Apply().
-/// Пиксели считаются снизу вверх (y = 0 — нижняя строка), как в Unity.
-/// </summary>
+/*
+ * 2D-текстура как в Unity. Из Resources.Load<Texture2D>(...) или new Texture2D(w, h) + SetPixel + Apply().
+ * Пиксели считаются снизу вверх (y = 0 — нижняя строка), как в Unity.
+ */
 public sealed class Texture2D : Texture
 {
     private static readonly System.Collections.Generic.HashSet<Texture2D> s_ownedTextures = new();
@@ -94,7 +94,7 @@ public sealed class Texture2D : Texture
         name = "Texture2D";
     }
 
-    /// <summary>Обёртка над готовой текстурой движка (не читается на процессоре).</summary>
+    /* Обёртка над готовой текстурой движка (не читается на процессоре). */
     public Texture2D(EngineTexture native, string name = null)
     {
         _native = native ?? throw new ArgumentNullException(nameof(native));
@@ -112,12 +112,12 @@ public sealed class Texture2D : Texture
 
     public int mipmapCount => 1;
 
-    /// <summary>Можно ли читать пиксели (GetPixel) — у текстур из файла нельзя.</summary>
+    /* Можно ли читать пиксели (GetPixel) — у текстур из файла нельзя. */
     public bool isReadable => _pixels is not null;
 
     public Vector2 texelSize => new(1f / _width, 1f / _height);
 
-    /// <summary>Текстура движка (для своего рисования через SpriteBatch). Не забудь Apply() после SetPixel.</summary>
+    /* Текстура движка (для своего рисования через SpriteBatch). Не забудь Apply() после SetPixel. */
     public EngineTexture NativeTexture
     {
         get
@@ -144,7 +144,7 @@ public sealed class Texture2D : Texture
         return _pixels[y * _width + x];
     }
 
-    /// <summary>Цвет в точке (u, v в 0..1), без сглаживания.</summary>
+    /* Цвет в точке (u, v в 0..1), без сглаживания. */
     public Color GetPixelBilinear(float u, float v) =>
         GetPixel((int)(Mathf.Repeat(u, 1f) * _width), (int)(Mathf.Repeat(v, 1f) * _height));
 
@@ -191,14 +191,14 @@ public sealed class Texture2D : Texture
         return (Color32[])_pixels.Clone();
     }
 
-    /// <summary>Залить всю текстуру одним цветом (удобно для генерации).</summary>
+    /* Залить всю текстуру одним цветом (удобно для генерации). */
     public void Fill(Color color)
     {
         RequireWritable();
         Array.Fill(_pixels, (Color32)color);
     }
 
-    /// <summary>Отправить пиксели в видеокарту.</summary>
+    /* Отправить пиксели в видеокарту. */
     public void Apply(bool updateMipmaps = true, bool makeNoLongerReadable = false)
     {
         if (_pixels is null)
@@ -229,7 +229,7 @@ public sealed class Texture2D : Texture
             _pixels = null;
     }
 
-    /// <summary>Загрузить PNG/JPG из байтов (как ImageConversion.LoadImage).</summary>
+    /* Загрузить PNG/JPG из байтов (как ImageConversion.LoadImage). */
     public bool LoadImage(byte[] data, bool markNonReadable = false)
     {
         try

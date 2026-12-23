@@ -2,10 +2,10 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Engine.Scenes;
 
-/// <summary>
-/// Объект сцены: имя, тег, Transform и набор компонентов.
-/// Создаётся через scene.CreateGameObject(...), удаляется через Destroy().
-/// </summary>
+/*
+ * Объект сцены: имя, тег, Transform и набор компонентов.
+ * Создаётся через scene.CreateGameObject(...), удаляется через Destroy().
+ */
 public sealed class GameObject
 {
     private readonly List<Component> _components = new();
@@ -19,20 +19,20 @@ public sealed class GameObject
 
     public string Name { get; set; }
 
-    /// <summary>Тег для поиска групп объектов: «Enemy», «Coin» и т. п.</summary>
+    /* Тег для поиска групп объектов: «Enemy», «Coin» и т. п. */
     public string Tag { get; set; } = "";
 
     public Scene Scene { get; }
 
     public Transform Transform { get; }
 
-    /// <summary>Включён ли сам объект. Выключенный объект и его дети не обновляются и не рисуются.</summary>
+    /* Включён ли сам объект. Выключенный объект и его дети не обновляются и не рисуются. */
     public bool IsActive { get; set; } = true;
 
-    /// <summary>Объект удалён (или будет удалён в конце кадра).</summary>
+    /* Объект удалён (или будет удалён в конце кадра). */
     public bool IsDestroyed { get; internal set; }
 
-    /// <summary>Включён ли объект с учётом всех родителей.</summary>
+    /* Включён ли объект с учётом всех родителей. */
     public bool IsActiveInHierarchy
     {
         get
@@ -50,10 +50,10 @@ public sealed class GameObject
 
     internal List<Component> ComponentList => _components;
 
-    /// <summary>Добавить компонент: go.AddComponent&lt;PlayerController&gt;().</summary>
+    /* Добавить компонент: go.AddComponent<PlayerController>(). */
     public T AddComponent<T>() where T : Component, new() => AddComponent(new T());
 
-    /// <summary>Добавить готовый компонент с настройками: go.AddComponent(new SpriteRenderer { Texture = tex }).</summary>
+    /* Добавить готовый компонент с настройками: go.AddComponent(new SpriteRenderer { Texture = tex }). */
     public T AddComponent<T>(T component) where T : Component
     {
         ArgumentNullException.ThrowIfNull(component);
@@ -79,10 +79,10 @@ public sealed class GameObject
         return component;
     }
 
-    /// <summary>
-    /// Убрать компонент с объекта (вызывается его OnDestroy). Объект остаётся.
-    /// Transform убрать нельзя — он не компонент.
-    /// </summary>
+    /*
+     * Убрать компонент с объекта (вызывается его OnDestroy). Объект остаётся.
+     * Transform убрать нельзя — он не компонент.
+     */
     public bool RemoveComponent(Component component)
     {
         if (component is null || !ReferenceEquals(component.Owner, this) || component.IsDestroying
@@ -100,19 +100,19 @@ public sealed class GameObject
         return true;
     }
 
-    /// <summary>
-    /// Сохранять объект в файл сцены (редактор, SceneSerializer). Выключи для временных объектов,
-    /// которые создаёт код: подсказки, эффекты, метки.
-    /// </summary>
+    /*
+     * Сохранять объект в файл сцены (редактор, SceneSerializer). Выключи для временных объектов,
+     * которые создаёт код: подсказки, эффекты, метки.
+     */
     public bool SaveWithScene { get; set; } = true;
 
-    /// <summary>
-    /// Компоненты из файла, чьих типов сейчас нет (скрипт не скомпилировался или переименован).
-    /// Их данные хранятся как есть и записываются обратно при сохранении — ничего не теряется.
-    /// </summary>
+    /*
+     * Компоненты из файла, чьих типов сейчас нет (скрипт не скомпилировался или переименован).
+     * Их данные хранятся как есть и записываются обратно при сохранении — ничего не теряется.
+     */
     internal List<System.Text.Json.Nodes.JsonObject>? MissingComponents { get; set; }
 
-    /// <summary>Первый компонент нужного типа или null.</summary>
+    /* Первый компонент нужного типа или null. */
     public T? GetComponent<T>() where T : class
     {
         foreach (var component in _components)
@@ -129,7 +129,7 @@ public sealed class GameObject
         return component is not null;
     }
 
-    /// <summary>Все компоненты нужного типа — дописываются в список results.</summary>
+    /* Все компоненты нужного типа — дописываются в список results. */
     public void GetComponents<T>(List<T> results) where T : class
     {
         foreach (var component in _components)
@@ -139,7 +139,7 @@ public sealed class GameObject
         }
     }
 
-    /// <summary>Компонент на самом объекте или на ком-то из его потомков.</summary>
+    /* Компонент на самом объекте или на ком-то из его потомков. */
     public T? GetComponentInChildren<T>() where T : class
     {
         var own = GetComponent<T>();
@@ -155,7 +155,7 @@ public sealed class GameObject
         return null;
     }
 
-    /// <summary>Прямой потомок с таким именем.</summary>
+    /* Прямой потомок с таким именем. */
     public GameObject? FindChild(string name)
     {
         var children = Transform.Children;
@@ -168,7 +168,7 @@ public sealed class GameObject
         return null;
     }
 
-    /// <summary>Удалить объект вместе с детьми (в конце текущего шага).</summary>
+    /* Удалить объект вместе с детьми (в конце текущего шага). */
     public void Destroy() => Scene.Destroy(this);
 
     public override string ToString() => Name;

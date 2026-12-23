@@ -9,7 +9,7 @@ namespace Sandbox.UnityPort;
 // (MonoBehaviour, Sprite.Create, SpriteRenderer, корутины, OnMouseDown, AudioClip.Create, PlayerPrefs).
 // Мир в единицах Unity: Y вверх, (0,0) — центр экрана, 100 пикселей на единицу.
 
-/// <summary>Собирает сцену: камера, рамка 9-slice, карточка, звёзды-метки по углам.</summary>
+/* Собирает сцену: камера, рамка 9-slice, карточка, звёзды-метки по углам. */
 public sealed class UnityDemo : MonoBehaviour
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -90,7 +90,7 @@ public sealed class UnityDemo : MonoBehaviour
     }
 }
 
-/// <summary>Карточка: корутина водит её по прямоугольнику, клик — звук, цвет, «пульс».</summary>
+/* Карточка: корутина водит её по прямоугольнику, клик — звук, цвет, «пульс». */
 public sealed class ClickableCard : MonoBehaviour
 {
     private const string ClicksKey = "unity_demo_clicks";
@@ -180,7 +180,7 @@ public sealed class ClickableCard : MonoBehaviour
 
     private void OnApplicationQuit() => Debug.Log("[UnityDemo] OnApplicationQuit");
 
-    /// <summary>Короткий «блип»: синус с повышением тона и затуханием, сгенерирован кодом.</summary>
+    /* Короткий «блип»: синус с повышением тона и затуханием, сгенерирован кодом. */
     private static AudioClip CreateBlip()
     {
         const int frequency = 44100;
@@ -202,7 +202,7 @@ public sealed class ClickableCard : MonoBehaviour
     }
 }
 
-/// <summary>Крутит объект: положительная скорость — против часовой стрелки.</summary>
+/* Крутит объект: положительная скорость — против часовой стрелки. */
 public sealed class Spinner : MonoBehaviour
 {
     public float degreesPerSecond = 90f;

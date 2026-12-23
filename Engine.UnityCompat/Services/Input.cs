@@ -5,7 +5,7 @@ using NVector2 = System.Numerics.Vector2;
 
 namespace UnityEngine;
 
-/// <summary>Клавиши как в Unity (те же числовые значения).</summary>
+/* Клавиши как в Unity (те же числовые значения). */
 public enum KeyCode
 {
     None = 0,
@@ -84,11 +84,11 @@ public enum KeyCode
     Mouse6 = 329,
 }
 
-/// <summary>
-/// Ввод как в Unity (старый Input Manager). Координаты мыши — экранные пиксели игры,
-/// (0,0) в левом нижнем углу, Y вверх. Мышь в мире: Input.mouseWorldPosition
-/// или Camera.main.ScreenToWorldPoint(Input.mousePosition).
-/// </summary>
+/*
+ * Ввод как в Unity (старый Input Manager). Координаты мыши — экранные пиксели игры,
+ * (0,0) в левом нижнем углу, Y вверх. Мышь в мире: Input.mouseWorldPosition
+ * или Camera.main.ScreenToWorldPoint(Input.mousePosition).
+ */
 public static class Input
 {
     private static readonly Dictionary<string, KeyCode> s_names = BuildNames();
@@ -111,18 +111,18 @@ public static class Input
 
     public static bool GetKeyUp(string name) => GetKeyUp(ParseKey(name));
 
-    /// <summary>Нажата ли хоть одна клавиша или кнопка мыши.</summary>
+    /* Нажата ли хоть одна клавиша или кнопка мыши. */
     public static bool anyKey => AnyKey(held: true);
 
-    /// <summary>Нажата ли в этом кадре хоть одна клавиша или кнопка мыши.</summary>
+    /* Нажата ли в этом кадре хоть одна клавиша или кнопка мыши. */
     public static bool anyKeyDown => AnyKey(held: false);
 
     // ---------- Оси и кнопки Input Manager ----------
 
-    /// <summary>
-    /// Ось: "Horizontal" (A/D, ←/→), "Vertical" (S/W, ↓/↑), "Mouse X", "Mouse Y", "Mouse ScrollWheel".
-    /// Без сглаживания — как GetAxisRaw.
-    /// </summary>
+    /*
+     * Ось: "Horizontal" (A/D, ←/→), "Vertical" (S/W, ↓/↑), "Mouse X", "Mouse Y", "Mouse ScrollWheel".
+     * Без сглаживания — как GetAxisRaw.
+     */
     public static float GetAxis(string axisName) => GetAxisRaw(axisName);
 
     public static float GetAxisRaw(string axisName)
@@ -146,7 +146,7 @@ public static class Input
         }
     }
 
-    /// <summary>Кнопки: "Fire1" (Ctrl / ЛКМ), "Fire2" (Alt / ПКМ), "Fire3" (Shift / СКМ), "Jump", "Submit", "Cancel".</summary>
+    /* Кнопки: "Fire1" (Ctrl / ЛКМ), "Fire2" (Alt / ПКМ), "Fire3" (Shift / СКМ), "Jump", "Submit", "Cancel". */
     public static bool GetButton(string buttonName) => Button(buttonName, held: true, pressed: false, released: false);
 
     public static bool GetButtonDown(string buttonName) => Button(buttonName, held: false, pressed: true, released: false);
@@ -159,7 +159,7 @@ public static class Input
 
     // ---------- Мышь ----------
 
-    /// <summary>Курсор в пикселях экрана игры: (0,0) — левый нижний угол, Y вверх.</summary>
+    /* Курсор в пикселях экрана игры: (0,0) — левый нижний угол, Y вверх. */
     public static Vector3 mousePosition
     {
         get
@@ -171,10 +171,10 @@ public static class Input
         }
     }
 
-    /// <summary>Курсор в координатах мира Unity (Y вверх, единицы сцены) — через главную камеру.</summary>
+    /* Курсор в координатах мира Unity (Y вверх, единицы сцены) — через главную камеру. */
     public static Vector2 mouseWorldPosition => UnityRuntime.MouseWorld();
 
-    /// <summary>Прокрутка колеса за кадр (y — вверх/вниз).</summary>
+    /* Прокрутка колеса за кадр (y — вверх/вниз). */
     public static Vector2 mouseScrollDelta => new(0f, Mouse?.ScrollDelta ?? 0f);
 
     public static bool mousePresent => true;
@@ -183,7 +183,7 @@ public static class Input
 
     public static int touchCount => 0;
 
-    /// <summary>Кнопка мыши зажата: 0 — левая, 1 — правая, 2 — средняя.</summary>
+    /* Кнопка мыши зажата: 0 — левая, 1 — правая, 2 — средняя. */
     public static bool GetMouseButton(int button) => Mouse is { } m && InRange(button) && m.IsDown((MouseButton)button);
 
     public static bool GetMouseButtonDown(int button) => Mouse is { } m && InRange(button) && m.WasPressed((MouseButton)button);
@@ -264,7 +264,7 @@ public static class Input
         return false;
     }
 
-    /// <summary>Клавиша Unity → клавиша движка (коды GLFW).</summary>
+    /* Клавиша Unity → клавиша движка (коды GLFW). */
     internal static Key ToKey(KeyCode code)
     {
         if (code >= KeyCode.A && code <= KeyCode.Z)

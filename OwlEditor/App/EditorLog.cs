@@ -10,14 +10,14 @@ internal enum LogLevel
     Error,
 }
 
-/// <summary>Строка консоли. File/Line — если это ошибка компиляции с местом в файле.</summary>
+/* Строка консоли. File/Line — если это ошибка компиляции с местом в файле. */
 internal sealed record LogEntry(DateTime Time, LogLevel Level, string Text, string? File = null, int Line = 0);
 
-/// <summary>
-/// Журнал редактора: всё, что пишется в Console (движок, скрипты игры), плюс сообщения редактора и сборки.
-/// Показывается в окне «Консоль» и дублируется в файл %AppData%\OwlEngine\editor.log.
-/// Потокобезопасный: сборка пишет из своих потоков.
-/// </summary>
+/*
+ * Журнал редактора: всё, что пишется в Console (движок, скрипты игры), плюс сообщения редактора и сборки.
+ * Показывается в окне «Консоль» и дублируется в файл %AppData%\OwlEngine\editor.log.
+ * Потокобезопасный: сборка пишет из своих потоков.
+ */
 internal static partial class EditorLog
 {
     private const int MaxEntries = 5000;
@@ -26,7 +26,7 @@ internal static partial class EditorLog
     private static readonly StringBuilder s_file = new();
     private static string? s_logPath;
 
-    /// <summary>Меняется при каждой новой записи — окно консоли по нему понимает, что пора прокрутить вниз.</summary>
+    /* Меняется при каждой новой записи — окно консоли по нему понимает, что пора прокрутить вниз. */
     public static int Version { get; private set; }
 
     public static int ErrorCount { get; private set; }
@@ -79,7 +79,7 @@ internal static partial class EditorLog
         }
     }
 
-    /// <summary>Копия записей для отрисовки.</summary>
+    /* Копия записей для отрисовки. */
     public static void CopyTo(List<LogEntry> into)
     {
         lock (s_lock)
@@ -121,7 +121,7 @@ internal static partial class EditorLog
         s_file.Clear();
     }
 
-    /// <summary>Строка из вывода сборки (dotnet build) — ошибки и предупреждения с местом в файле.</summary>
+    /* Строка из вывода сборки (dotnet build) — ошибки и предупреждения с местом в файле. */
     public static void AddBuildLine(string line)
     {
         line = line.TrimEnd();
@@ -145,7 +145,7 @@ internal static partial class EditorLog
     [GeneratedRegex(@"^\s*(?<file>.+?)\((?<line>\d+),\d+\)\s*:\s*(?<kind>error|warning)\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.*?)(\s+\[[^\]]+\])?$")]
     private static partial Regex BuildMessage();
 
-    /// <summary>Перехват Console: копит символы до конца строки и отдаёт строку в журнал.</summary>
+    /* Перехват Console: копит символы до конца строки и отдаёт строку в журнал. */
     private sealed class LogWriter : TextWriter
     {
         private readonly LogLevel _level;

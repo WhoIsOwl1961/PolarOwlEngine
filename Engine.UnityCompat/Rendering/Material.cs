@@ -1,6 +1,6 @@
 namespace UnityEngine;
 
-/// <summary>Материал (шейдеров здесь нет — только для совместимости: material.color хранится, но не рисуется).</summary>
+/* Материал (шейдеров здесь нет — только для совместимости: material.color хранится, но не рисуется). */
 public class Material : Object
 {
     private readonly System.Collections.Generic.Dictionary<string, float> _floats = new();

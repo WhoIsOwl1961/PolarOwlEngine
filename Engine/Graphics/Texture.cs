@@ -4,10 +4,10 @@ using Brutal.StbApi;
 
 namespace Engine.Graphics;
 
-/// <summary>
-/// Текстура в видеопамяти (RGBA, 8 бит на канал).
-/// Создаётся только после запуска игры (в Load и позже), потому что нужен контекст OpenGL.
-/// </summary>
+/*
+ * Текстура в видеопамяти (RGBA, 8 бит на канал).
+ * Создаётся только после запуска игры (в Load и позже), потому что нужен контекст OpenGL.
+ */
 public sealed class Texture : IDisposable
 {
     private readonly GlTexture[] _handle = new GlTexture[1];
@@ -20,20 +20,20 @@ public sealed class Texture : IDisposable
         Height = height;
     }
 
-    /// <summary>
-    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
-    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
-    /// </summary>
+    /*
+     * Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+     * По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+     */
     public string? AssetKey { get; internal set; }
 
     public int Width { get; }
 
     public int Height { get; }
 
-    /// <summary>
-    /// Загрузить PNG (или JPG, BMP, TGA — всё, что понимает stb_image).
-    /// pixelArt = true: без сглаживания при увеличении (чёткие пиксели).
-    /// </summary>
+    /*
+     * Загрузить PNG (или JPG, BMP, TGA — всё, что понимает stb_image).
+     * pixelArt = true: без сглаживания при увеличении (чёткие пиксели).
+     */
     public static Texture Load(string path, bool pixelArt = false)
     {
         if (!File.Exists(path))
@@ -43,9 +43,9 @@ public sealed class Texture : IDisposable
         return FromStbImage(image, pixelArt);
     }
 
-    /// <summary>
-    /// Загрузить картинку из байтов файла (PNG, JPG...) — например, из ресурса внутри .dll или из архива.
-    /// </summary>
+    /*
+     * Загрузить картинку из байтов файла (PNG, JPG...) — например, из ресурса внутри .dll или из архива.
+     */
     public static Texture LoadFromMemory(ReadOnlySpan<byte> fileBytes, bool pixelArt = false)
     {
         using var image = DecodeMemory(fileBytes);
@@ -65,7 +65,7 @@ public sealed class Texture : IDisposable
         return Stb.LoadFromMemory(fileBytes, 0);
     }
 
-    /// <summary>Пиксели картинки RGBA без создания текстуры (например, для значка окна).</summary>
+    /* Пиксели картинки RGBA без создания текстуры (например, для значка окна). */
     internal static byte[] LoadRgba(string path, out int width, out int height)
     {
         using var image = DecodeFile(path);
@@ -102,7 +102,7 @@ public sealed class Texture : IDisposable
         return FromPixels(ToRgba(image, width, height), width, height, pixelArt);
     }
 
-    /// <summary>Создать текстуру из массива RGBA (width * height * 4 байт, строки сверху вниз).</summary>
+    /* Создать текстуру из массива RGBA (width * height * 4 байт, строки сверху вниз). */
     public static Texture FromPixels(ReadOnlySpan<byte> rgba, int width, int height, bool pixelArt = false)
     {
         int bytes = RgbaByteCount(width, height);
@@ -142,7 +142,7 @@ public sealed class Texture : IDisposable
             throw new ArgumentOutOfRangeException(nameof(width), $"Размер текстуры превышает лимит GPU ({maximum}).");
     }
 
-    /// <summary>Сплошной цвет. Белый 1×1 удобно растягивать в прямоугольники любого цвета.</summary>
+    /* Сплошной цвет. Белый 1×1 удобно растягивать в прямоугольники любого цвета. */
     public static Texture CreateSolid(Color color, int width = 1, int height = 1)
     {
         var pixels = new byte[RgbaByteCount(width, height)];
@@ -151,7 +151,7 @@ public sealed class Texture : IDisposable
         return FromPixels(pixels, width, height, pixelArt: true);
     }
 
-    /// <summary>Круг со сглаженным краем. Рисуй его белым и тонируй цветом при отрисовке.</summary>
+    /* Круг со сглаженным краем. Рисуй его белым и тонируй цветом при отрисовке. */
     public static Texture CreateCircle(int diameter, Color color)
     {
         var pixels = new byte[RgbaByteCount(diameter, diameter)];
@@ -169,10 +169,10 @@ public sealed class Texture : IDisposable
         return FromPixels(pixels, diameter, diameter);
     }
 
-    /// <summary>
-    /// Белый прямоугольник со скруглёнными углами радиусом radius пикселей (сторона 2·radius + 2).
-    /// Рисуется через SpriteBatch.DrawNineSlice с border = radius: углы не растягиваются.
-    /// </summary>
+    /*
+     * Белый прямоугольник со скруглёнными углами радиусом radius пикселей (сторона 2·radius + 2).
+     * Рисуется через SpriteBatch.DrawNineSlice с border = radius: углы не растягиваются.
+     */
     public static Texture CreateRoundedRect(int radius)
     {
         radius = Math.Max(1, radius);
@@ -196,7 +196,7 @@ public sealed class Texture : IDisposable
         return FromPixels(pixels, size, size);
     }
 
-    /// <summary>Шахматная клетка: удобна как заглушка для тайлов.</summary>
+    /* Шахматная клетка: удобна как заглушка для тайлов. */
     public static Texture CreateChecker(int size, int cells, Color a, Color b)
     {
         var pixels = new byte[RgbaByteCount(size, size)];
@@ -218,10 +218,10 @@ public sealed class Texture : IDisposable
         OpenGl.BindTexture(OpenGl.GL_TEXTURE_2D, _handle[0].Id);
     }
 
-    /// <summary>Номер текстуры OpenGL (редактор показывает её в ImGui).</summary>
+    /* Номер текстуры OpenGL (редактор показывает её в ImGui). */
     internal uint GlId => _handle[0].Id;
 
-    /// <summary>Сменить сглаживание: nearest = true — чёткие пиксели (Unity: FilterMode.Point).</summary>
+    /* Сменить сглаживание: nearest = true — чёткие пиксели (Unity: FilterMode.Point). */
     internal void SetFilter(bool nearest)
     {
         if (_disposed)

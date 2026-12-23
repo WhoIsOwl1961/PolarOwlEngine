@@ -3,10 +3,10 @@ using Engine;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Настройки игрока «ключ → значение» как в Unity, поверх Game.Prefs движка
-/// (файл preferences.cfg в папке сохранений игры). Записываются при выходе или по Save().
-/// </summary>
+/*
+ * Настройки игрока «ключ → значение» как в Unity, поверх Game.Prefs движка
+ * (файл preferences.cfg в папке сохранений игры). Записываются при выходе или по Save().
+ */
 public static class PlayerPrefs
 {
     private static Preferences s_fallback;
@@ -41,7 +41,7 @@ public static class PlayerPrefs
 
     public static void DeleteAll() => Prefs.Clear();
 
-    /// <summary>Записать на диск сейчас.</summary>
+    /* Записать на диск сейчас. */
     public static void Save()
     {
         try

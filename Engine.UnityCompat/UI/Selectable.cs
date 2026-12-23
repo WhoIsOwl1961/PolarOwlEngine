@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 
 namespace UnityEngine.UI;
 
-/// <summary>Цвета состояний кнопки.</summary>
+/* Цвета состояний кнопки. */
 [Serializable]
 public struct ColorBlock : IEquatable<ColorBlock>
 {
@@ -38,7 +38,7 @@ public struct ColorBlock : IEquatable<ColorBlock>
     public override readonly int GetHashCode() => HashCode.Combine(normalColor, highlightedColor, pressedColor, disabledColor);
 }
 
-/// <summary>Спрайты состояний (для Transition.SpriteSwap).</summary>
+/* Спрайты состояний (для Transition.SpriteSwap). */
 [Serializable]
 public struct SpriteState
 {
@@ -48,7 +48,7 @@ public struct SpriteState
     public Sprite disabledSprite { get; set; }
 }
 
-/// <summary>Навигация клавиатурой (здесь не используется).</summary>
+/* Навигация клавиатурой (здесь не используется). */
 [Serializable]
 public struct Navigation
 {
@@ -66,9 +66,9 @@ public struct Navigation
     public static Navigation defaultNavigation => new() { mode = Mode.Automatic };
 }
 
-/// <summary>
-/// Основа кликабельных элементов: interactable, подсветка при наведении и нажатии (ColorTint или SpriteSwap).
-/// </summary>
+/*
+ * Основа кликабельных элементов: interactable, подсветка при наведении и нажатии (ColorTint или SpriteSwap).
+ */
 public class Selectable : UIBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public enum Transition
@@ -112,7 +112,7 @@ public class Selectable : UIBehaviour, IPointerDownHandler, IPointerUpHandler, I
 
     public AnimationTriggers animationTriggers { get; set; } = new();
 
-    /// <summary>Что подсвечивать. Не задано — Graphic на этом же объекте (обычно Image).</summary>
+    /* Что подсвечивать. Не задано — Graphic на этом же объекте (обычно Image). */
     public Graphic targetGraphic
     {
         get => _targetGraphic ?? GetComponent<Graphic>();
@@ -127,7 +127,7 @@ public class Selectable : UIBehaviour, IPointerDownHandler, IPointerUpHandler, I
 
     public static Selectable[] allSelectablesArray => UnityRuntime.FindObjectsOfType<Selectable>(false).ToArray();
 
-    /// <summary>Можно ли нажать (учитывает CanvasGroup.interactable родителей).</summary>
+    /* Можно ли нажать (учитывает CanvasGroup.interactable родителей). */
     public virtual bool IsInteractable() => _interactable && _groupsAllow && isActiveAndEnabled;
 
     public virtual void Select() => EventSystem.current?.SetSelectedGameObject(gameObject);
@@ -158,7 +158,7 @@ public class Selectable : UIBehaviour, IPointerDownHandler, IPointerUpHandler, I
 
     public virtual void OnPointerExit(PointerEventData eventData) => _inside = false;
 
-    /// <summary>Перед отрисовкой: применить подсветку по состоянию.</summary>
+    /* Перед отрисовкой: применить подсветку по состоянию. */
     internal virtual void Refresh(bool groupsInteractable)
     {
         _groupsAllow = groupsInteractable;
@@ -205,7 +205,7 @@ public class Selectable : UIBehaviour, IPointerDownHandler, IPointerUpHandler, I
     }
 }
 
-/// <summary>Имена триггеров для Transition.Animation (здесь не используются).</summary>
+/* Имена триггеров для Transition.Animation (здесь не используются). */
 [Serializable]
 public class AnimationTriggers
 {
@@ -216,7 +216,7 @@ public class AnimationTriggers
     public string disabledTrigger { get; set; } = "Disabled";
 }
 
-/// <summary>Кнопка: onClick.AddListener(() => ...).</summary>
+/* Кнопка: onClick.AddListener(() => ...). */
 public class Button : Selectable, IPointerClickHandler
 {
     [Serializable]
@@ -239,7 +239,7 @@ public class Button : Selectable, IPointerClickHandler
     }
 }
 
-/// <summary>Переключатель: isOn, onValueChanged, graphic (галочка), group.</summary>
+/* Переключатель: isOn, onValueChanged, graphic (галочка), group. */
 public class Toggle : Selectable, IPointerClickHandler
 {
     public enum ToggleTransition
@@ -258,7 +258,7 @@ public class Toggle : Selectable, IPointerClickHandler
 
     public ToggleEvent onValueChanged { get; set; } = new();
 
-    /// <summary>Галочка: видна, когда isOn.</summary>
+    /* Галочка: видна, когда isOn. */
     public Graphic graphic { get; set; }
 
     public ToggleTransition toggleTransition { get; set; } = ToggleTransition.Fade;
@@ -311,7 +311,7 @@ public class Toggle : Selectable, IPointerClickHandler
     }
 }
 
-/// <summary>Группа переключателей: включён только один.</summary>
+/* Группа переключателей: включён только один. */
 public class ToggleGroup : UIBehaviour
 {
     private readonly List<Toggle> _toggles = new();
@@ -358,7 +358,7 @@ public class ToggleGroup : UIBehaviour
     }
 }
 
-/// <summary>Ползунок: value от minValue до maxValue, fillRect (заполнение), handleRect (ручка), onValueChanged.</summary>
+/* Ползунок: value от minValue до maxValue, fillRect (заполнение), handleRect (ручка), onValueChanged. */
 public class Slider : Selectable, IDragHandler
 {
     public enum Direction
@@ -414,7 +414,7 @@ public class Slider : Selectable, IDragHandler
         set => Set(value, true);
     }
 
-    /// <summary>Значение в долях 0..1.</summary>
+    /* Значение в долях 0..1. */
     public float normalizedValue
     {
         get => Mathf.Approximately(_minValue, _maxValue) ? 0f : Mathf.InverseLerp(_minValue, _maxValue, value);

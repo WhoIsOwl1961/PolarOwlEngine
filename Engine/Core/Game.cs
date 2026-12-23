@@ -6,11 +6,11 @@ using Engine.UI;
 
 namespace Engine;
 
-/// <summary>
-/// Базовый класс игры. Наследуйся от него и переопредели нужные методы.
-/// Порядок кадра: события ввода → смена сцены (если запрошена) → FixedUpdate игры и сцены (0..N раз)
-/// → Update игры и сцены → отрисовка сцены → Draw игры (поверх всего).
-/// </summary>
+/*
+ * Базовый класс игры. Наследуйся от него и переопредели нужные методы.
+ * Порядок кадра: события ввода → смена сцены (если запрошена) → FixedUpdate игры и сцены (0..N раз)
+ * → Update игры и сцены → отрисовка сцены → Draw игры (поверх всего).
+ */
 public abstract class Game
 {
     private Scene? _pendingScene;
@@ -27,7 +27,7 @@ public abstract class Game
         Content.Audio = Audio;
     }
 
-    /// <summary>Ограничение FPS прямо во время игры (например, из меню настроек). 0 — без ограничения.</summary>
+    /* Ограничение FPS прямо во время игры (например, из меню настроек). 0 — без ограничения. */
     public int MaxFps { get; set; }
 
     public GameConfig Config { get; }
@@ -38,68 +38,68 @@ public abstract class Game
 
     public Mouse Mouse { get; } = new();
 
-    /// <summary>Ресурсы: текстуры, шрифты, атласы. Загружать можно начиная с Load().</summary>
+    /* Ресурсы: текстуры, шрифты, атласы. Загружать можно начиная с Load(). */
     public ContentManager Content { get; } = new();
 
-    /// <summary>Звук: короткие звуки, музыка, громкости. Работает начиная с Load().</summary>
+    /* Звук: короткие звуки, музыка, громкости. Работает начиная с Load(). */
     public AudioSystem Audio { get; } = new();
 
-    /// <summary>Сохранения: свои классы в JSON-файлы (%AppData%\ИмяИгры).</summary>
+    /* Сохранения: свои классы в JSON-файлы (%AppData%\ИмяИгры). */
     public SaveSystem Saves { get; }
 
-    /// <summary>Настройки игрока «ключ → значение»: записываются при выходе.</summary>
+    /* Настройки игрока «ключ → значение»: записываются при выходе. */
     public Preferences Prefs { get; }
 
-    /// <summary>Окно: заголовок, полноэкранный режим. Доступно начиная с Load().</summary>
+    /* Окно: заголовок, полноэкранный режим. Доступно начиная с Load(). */
     public GameWindow Window { get; internal set; } = null!;
 
-    /// <summary>Как игра вписана в окно (масштаб, полосы). Доступно начиная с Load().</summary>
+    /* Как игра вписана в окно (масштаб, полосы). Доступно начиная с Load(). */
     public ScreenScaler Screen { get; internal set; } = null!;
 
-    /// <summary>Рендер спрайтов. Доступен начиная с Load().</summary>
+    /* Рендер спрайтов. Доступен начиная с Load(). */
     public SpriteBatch Sprites { get; internal set; } = null!;
 
-    /// <summary>Цвет фона игры, которым очищается экран каждый кадр.</summary>
+    /* Цвет фона игры, которым очищается экран каждый кадр. */
     public Color ClearColor { get; set; } = new(0.08f, 0.08f, 0.1f);
 
-    /// <summary>Цвет полос по краям, когда пропорции окна не совпадают с игрой.</summary>
+    /* Цвет полос по краям, когда пропорции окна не совпадают с игрой. */
     public Color LetterboxColor { get; set; } = Color.Black;
 
-    /// <summary>Ширина игры в виртуальных пикселях (не зависит от размера окна).</summary>
+    /* Ширина игры в виртуальных пикселях (не зависит от размера окна). */
     public int ScreenWidth => Config.Width;
 
-    /// <summary>Высота игры в виртуальных пикселях.</summary>
+    /* Высота игры в виртуальных пикселях. */
     public int ScreenHeight => Config.Height;
 
-    /// <summary>Текущая сцена или null.</summary>
+    /* Текущая сцена или null. */
     public Scene? Scene { get; private set; }
 
-    /// <summary>
-    /// Интерфейс поверх всех сцен (меню паузы, настройки). Не пропадает при смене сцены
-    /// и получает мышь и клавиатуру раньше интерфейса сцены.
-    /// </summary>
+    /*
+     * Интерфейс поверх всех сцен (меню паузы, настройки). Не пропадает при смене сцены
+     * и получает мышь и клавиатуру раньше интерфейса сцены.
+     */
     public UICanvas UI => _overlay ??= new UICanvas(this);
 
-    /// <summary>Пауза: сцена не обновляется (но рисуется). Игра и её интерфейс продолжают работать.</summary>
+    /* Пауза: сцена не обновляется (но рисуется). Игра и её интерфейс продолжают работать. */
     public bool Paused { get; set; }
 
     private UICanvas? _overlay;
 
-    /// <summary>Какой курсор просит интерфейс в этом кадре (верхний слой решает первым).</summary>
+    /* Какой курсор просит интерфейс в этом кадре (верхний слой решает первым). */
     internal CursorShape? UICursorRequest { get; set; }
 
     internal bool QuitRequested { get; private set; }
 
-    /// <summary>Создаёт окно и запускает игровой цикл. Возвращается, когда игра закрыта.</summary>
+    /* Создаёт окно и запускает игровой цикл. Возвращается, когда игра закрыта. */
     public void Run() => GameHost.Run(this);
 
-    /// <summary>Закрыть игру после текущего кадра.</summary>
+    /* Закрыть игру после текущего кадра. */
     public void Quit() => QuitRequested = true;
 
-    /// <summary>
-    /// Переключиться на сцену. Смена происходит в начале следующего кадра:
-    /// старая сцена выгружается (её объекты удаляются), у новой вызывается OnLoad.
-    /// </summary>
+    /*
+     * Переключиться на сцену. Смена происходит в начале следующего кадра:
+     * старая сцена выгружается (её объекты удаляются), у новой вызывается OnLoad.
+     */
     public void LoadScene(Scene scene)
     {
         ArgumentNullException.ThrowIfNull(scene);
@@ -123,15 +123,15 @@ public abstract class Game
         SceneLoaded?.Invoke(next);
     }
 
-    /// <summary>Сцена загружена (после её OnLoad). Нужно слою совместимости с Unity.</summary>
+    /* Сцена загружена (после её OnLoad). Нужно слою совместимости с Unity. */
     internal event Action<Scene>? SceneLoaded;
 
-    /// <summary>Игра закрывается (до выгрузки сцены). Нужно слою совместимости с Unity.</summary>
+    /* Игра закрывается (до выгрузки сцены). Нужно слою совместимости с Unity. */
     internal event Action? Quitting;
 
     internal event Action? RuntimeUnloading;
 
-    /// <summary>Сообщить о выходе из игры: хост — после цикла, редактор — по «Стоп».</summary>
+    /* Сообщить о выходе из игры: хост — после цикла, редактор — по «Стоп». */
     internal void RaiseQuitting()
     {
         try
@@ -154,13 +154,13 @@ public abstract class Game
         }
     }
 
-    /// <summary>Редактор сцен (F1), если включён GameConfig.EnableEditor, иначе null.</summary>
+    /* Редактор сцен (F1), если включён GameConfig.EnableEditor, иначе null. */
     public Editor.SceneEditor? Editor { get; internal set; }
 
-    /// <summary>Сцена стоит: пауза игры (Paused) или открытый редактор без «Играть».</summary>
+    /* Сцена стоит: пауза игры (Paused) или открытый редактор без «Играть». */
     internal bool SceneFrozen => Paused || (Editor?.PausesScene ?? false);
 
-    /// <summary>Перед первой сценой показать заставки (она загрузится после них).</summary>
+    /* Перед первой сценой показать заставки (она загрузится после них). */
     internal void StartSplash() => _pendingScene = new Boot.SplashScene(_pendingScene);
 
     internal void UpdateOverlayUI(float dt)
@@ -170,7 +170,7 @@ public abstract class Game
         _overlay.Update(dt);
     }
 
-    /// <summary>Общая симуляция кадра для standalone и режима Play редактора. UI и рендеринг остаются у хостов.</summary>
+    /* Общая симуляция кадра для standalone и режима Play редактора. UI и рендеринг остаются у хостов. */
     internal void AdvanceSimulation(double frameTime, ref double accumulator)
     {
         using var profile = CpuProfiler.Scope("Game.Simulation");
@@ -199,7 +199,7 @@ public abstract class Game
         using (CpuProfiler.Scope("Audio.Update")) Audio.Update(Time.DeltaTime);
     }
 
-    /// <summary>Освободить ресурсы до разрушения контекстов. Ошибка одного этапа не отменяет остальные.</summary>
+    /* Освободить ресурсы до разрушения контекстов. Ошибка одного этапа не отменяет остальные. */
     internal void CloseRuntime(Action? afterScene = null)
     {
         if (_runtimeClosed)
@@ -234,24 +234,24 @@ public abstract class Game
         _overlay.Draw(sprites);
     }
 
-    /// <summary>Загрузка ресурсов. Здесь уже есть окно и графика.</summary>
+    /* Загрузка ресурсов. Здесь уже есть окно и графика. */
     protected internal virtual void Load() { }
 
-    /// <summary>
-    /// Логика с фиксированным шагом (движение, физика). Вызывается 0..N раз за кадр.
-    /// Проверять «нажато в этом кадре» (WasPressed) лучше в Update.
-    /// </summary>
+    /*
+     * Логика с фиксированным шагом (движение, физика). Вызывается 0..N раз за кадр.
+     * Проверять «нажато в этом кадре» (WasPressed) лучше в Update.
+     */
     protected internal virtual void FixedUpdate(float dt) { }
 
-    /// <summary>Логика раз в кадр (ввод, камера, интерфейс).</summary>
+    /* Логика раз в кадр (ввод, камера, интерфейс). */
     protected internal virtual void Update(float dt) { }
 
-    /// <summary>
-    /// Отрисовка поверх сцены (отладка, общий интерфейс). Сцена рисуется сама.
-    /// Используй Sprites.Begin(...) / Sprites.End().
-    /// </summary>
+    /*
+     * Отрисовка поверх сцены (отладка, общий интерфейс). Сцена рисуется сама.
+     * Используй Sprites.Begin(...) / Sprites.End().
+     */
     protected internal virtual void Draw() { }
 
-    /// <summary>Освобождение ресурсов перед закрытием.</summary>
+    /* Освобождение ресурсов перед закрытием. */
     protected internal virtual void Unload() { }
 }

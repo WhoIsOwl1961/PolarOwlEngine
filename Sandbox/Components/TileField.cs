@@ -4,17 +4,17 @@ using Engine.Scenes;
 
 namespace Sandbox;
 
-/// <summary>
-/// Поле из тайлов вокруг объекта. Пример своего рисующего компонента:
-/// один компонент рисует сотни спрайтов, а не сотни объектов по одному.
-/// </summary>
+/*
+ * Поле из тайлов вокруг объекта. Пример своего рисующего компонента:
+ * один компонент рисует сотни спрайтов, а не сотни объектов по одному.
+ */
 public sealed class TileField : Component, IRenderable
 {
     public Texture? Texture { get; set; }
 
     public float TileSize { get; set; } = 64f;
 
-    /// <summary>Поле (2R+1)×(2R+1) тайлов.</summary>
+    /* Поле (2R+1)×(2R+1) тайлов. */
     public int Radius { get; set; } = 12;
 
     public int Layer { get; set; } = -10;

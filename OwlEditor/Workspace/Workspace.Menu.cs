@@ -8,7 +8,7 @@ internal sealed partial class Workspace
     private bool _layoutChecked;
     private bool _resetLayout;
 
-    /// <summary>Окна пристыкованы к краям главного окна. Первый запуск — раскладка как в Unity.</summary>
+    /* Окна пристыкованы к краям главного окна. Первый запуск — раскладка как в Unity. */
     private void DrawDockSpace()
     {
         var viewport = ImGui.GetMainViewport();
@@ -178,7 +178,7 @@ internal sealed partial class Workspace
         DrawEditorToolbar();
     }
 
-    /// <summary>Горячие клавиши редактора (когда не печатаем в поле и не играем в окне «Игра»).</summary>
+    /* Горячие клавиши редактора (когда не печатаем в поле и не играем в окне «Игра»). */
     private void HandleHotkeys()
     {
         var io = ImGui.GetIO();

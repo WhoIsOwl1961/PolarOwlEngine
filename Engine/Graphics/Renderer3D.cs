@@ -4,7 +4,7 @@ using static Brutal.OpenGlApi.OpenGl.Native;
 
 namespace Engine.Graphics;
 
-/// <summary>Opaque mesh pass. Create and dispose on the render thread with a current GL context.</summary>
+/* Opaque mesh pass. Create and dispose on the render thread with a current GL context. */
 public sealed unsafe class Renderer3D : IDisposable
 {
     private readonly GlShader vs, fs;

@@ -2,11 +2,11 @@ using System.Diagnostics;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Время как в Unity: Time.deltaTime, Time.time, Time.timeScale...
-/// timeScale замедляет/ускоряет время скриптов Unity и их корутин (WaitForSeconds); 0 — пауза
-/// (FixedUpdate не вызывается). Движок и его компоненты живут по своему времени.
-/// </summary>
+/*
+ * Время как в Unity: Time.deltaTime, Time.time, Time.timeScale...
+ * timeScale замедляет/ускоряет время скриптов Unity и их корутин (WaitForSeconds); 0 — пауза
+ * (FixedUpdate не вызывается). Движок и его компоненты живут по своему времени.
+ */
 public sealed class Time
 {
     private static readonly Stopwatch s_realtime = Stopwatch.StartNew();
@@ -21,10 +21,10 @@ public sealed class Time
     {
     }
 
-    /// <summary>Идёт FixedUpdate скрипта: deltaTime = fixedDeltaTime.</summary>
+    /* Идёт FixedUpdate скрипта: deltaTime = fixedDeltaTime. */
     internal static bool InFixedStep { get; set; }
 
-    /// <summary>Секунд с прошлого кадра (с учётом timeScale). Внутри FixedUpdate — fixedDeltaTime.</summary>
+    /* Секунд с прошлого кадра (с учётом timeScale). Внутри FixedUpdate — fixedDeltaTime. */
     public static float deltaTime
     {
         get
@@ -35,7 +35,7 @@ public sealed class Time
         }
     }
 
-    /// <summary>Секунд с прошлого кадра без учёта timeScale.</summary>
+    /* Секунд с прошлого кадра без учёта timeScale. */
     public static float unscaledDeltaTime
     {
         get
@@ -48,7 +48,7 @@ public sealed class Time
 
     public static float smoothDeltaTime => deltaTime;
 
-    /// <summary>Игровое время с начала (с учётом timeScale), в секундах.</summary>
+    /* Игровое время с начала (с учётом timeScale), в секундах. */
     public static float time
     {
         get
@@ -67,7 +67,7 @@ public sealed class Time
         }
     }
 
-    /// <summary>Время с начала без учёта timeScale.</summary>
+    /* Время с начала без учёта timeScale. */
     public static float unscaledTime
     {
         get
@@ -86,7 +86,7 @@ public sealed class Time
         }
     }
 
-    /// <summary>Сколько игрового времени прошло с загрузки сцены.</summary>
+    /* Сколько игрового времени прошло с загрузки сцены. */
     public static float timeSinceLevelLoad
     {
         get
@@ -96,14 +96,14 @@ public sealed class Time
         }
     }
 
-    /// <summary>Скорость времени: 1 — обычная, 0.5 — замедление, 0 — пауза.</summary>
+    /* Скорость времени: 1 — обычная, 0.5 — замедление, 0 — пауза. */
     public static float timeScale
     {
         get => s_timeScale;
         set => s_timeScale = value < 0f ? 0f : value;
     }
 
-    /// <summary>Шаг FixedUpdate (задаётся настройками игры, здесь только чтение).</summary>
+    /* Шаг FixedUpdate (задаётся настройками игры, здесь только чтение). */
     public static float fixedDeltaTime
     {
         get => UnityRuntime.Game?.Time.FixedDeltaTime ?? 0.02f;
@@ -122,14 +122,14 @@ public sealed class Time
 
     public static int frameCount => (int)(UnityRuntime.Game?.Time.FrameCount ?? 0);
 
-    /// <summary>Настоящих секунд с запуска игры.</summary>
+    /* Настоящих секунд с запуска игры. */
     public static float realtimeSinceStartup => (float)s_realtime.Elapsed.TotalSeconds;
 
     public static double realtimeSinceStartupAsDouble => s_realtime.Elapsed.TotalSeconds;
 
     public static bool inFixedTimeStep => InFixedStep;
 
-    /// <summary>Новая игра: время с нуля.</summary>
+    /* Новая игра: время с нуля. */
     internal static void Reset()
     {
         s_lastEngineTime = double.NaN;
@@ -140,14 +140,14 @@ public sealed class Time
         InFixedStep = false;
     }
 
-    /// <summary>Сцена загружена: отсчёт timeSinceLevelLoad.</summary>
+    /* Сцена загружена: отсчёт timeSinceLevelLoad. */
     internal static void MarkLevelLoaded()
     {
         Sync();
         s_levelStart = s_time;
     }
 
-    /// <summary>Догнать время движка: прибавить прошедшее с прошлого раза (раз в кадр).</summary>
+    /* Догнать время движка: прибавить прошедшее с прошлого раза (раз в кадр). */
     internal static void Sync()
     {
         var game = UnityRuntime.Game;

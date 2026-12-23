@@ -3,10 +3,10 @@ using System.Globalization;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Поворот как в Unity. Углы Эйлера — в градусах, порядок Z → X → Y.
-/// В 2D важен только поворот вокруг Z: Quaternion.Euler(0, 0, 90) — на 90° против часовой стрелки.
-/// </summary>
+/*
+ * Поворот как в Unity. Углы Эйлера — в градусах, порядок Z → X → Y.
+ * В 2D важен только поворот вокруг Z: Quaternion.Euler(0, 0, 90) — на 90° против часовой стрелки.
+ */
 [Serializable]
 public struct Quaternion : IEquatable<Quaternion>
 {
@@ -50,7 +50,7 @@ public struct Quaternion : IEquatable<Quaternion>
         }
     }
 
-    /// <summary>Углы Эйлера в градусах (0..360).</summary>
+    /* Углы Эйлера в градусах (0..360). */
     public Vector3 eulerAngles
     {
         readonly get => ToEuler(this);
@@ -69,7 +69,7 @@ public struct Quaternion : IEquatable<Quaternion>
 
     public void Normalize() => this = Normalize(this);
 
-    /// <summary>Поворот из углов Эйлера в градусах.</summary>
+    /* Поворот из углов Эйлера в градусах. */
     public static Quaternion Euler(float x, float y, float z)
     {
         float hx = x * Mathf.Deg2Rad * 0.5f;
@@ -83,7 +83,7 @@ public struct Quaternion : IEquatable<Quaternion>
 
     public static Quaternion Euler(Vector3 euler) => Euler(euler.x, euler.y, euler.z);
 
-    /// <summary>Поворот на angle градусов вокруг оси axis.</summary>
+    /* Поворот на angle градусов вокруг оси axis. */
     public static Quaternion AngleAxis(float angle, Vector3 axis)
     {
         Vector3 n = axis.normalized;
@@ -102,7 +102,7 @@ public struct Quaternion : IEquatable<Quaternion>
         axis = s < 0.0001f ? Vector3.right : new Vector3(q.x / s, q.y / s, q.z / s);
     }
 
-    /// <summary>Поворот, переводящий направление from в направление to.</summary>
+    /* Поворот, переводящий направление from в направление to. */
     public static Quaternion FromToRotation(Vector3 fromDirection, Vector3 toDirection)
     {
         Vector3 from = fromDirection.normalized;
@@ -121,10 +121,10 @@ public struct Quaternion : IEquatable<Quaternion>
         return Normalize(new Quaternion(cross.x, cross.y, cross.z, 1f + dot));
     }
 
-    /// <summary>
-    /// Поворот «смотреть в forward, верх — upwards». Для 2D обычно нужно
-    /// Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg).
-    /// </summary>
+    /*
+     * Поворот «смотреть в forward, верх — upwards». Для 2D обычно нужно
+     * Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg).
+     */
     public static Quaternion LookRotation(Vector3 forward, Vector3 upwards)
     {
         Vector3 f = forward.normalized;
@@ -174,7 +174,7 @@ public struct Quaternion : IEquatable<Quaternion>
 
     public static float Dot(Quaternion a, Quaternion b) => a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 
-    /// <summary>Угол между поворотами в градусах.</summary>
+    /* Угол между поворотами в градусах. */
     public static float Angle(Quaternion a, Quaternion b)
     {
         float dot = MathF.Min(MathF.Abs(Dot(a, b)), 1f);
@@ -228,7 +228,7 @@ public struct Quaternion : IEquatable<Quaternion>
         a.w * b.z + a.z * b.w + a.x * b.y - a.y * b.x,
         a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
 
-    /// <summary>Повернуть точку.</summary>
+    /* Повернуть точку. */
     public static Vector3 operator *(Quaternion rotation, Vector3 point)
     {
         float x2 = rotation.x * 2f, y2 = rotation.y * 2f, z2 = rotation.z * 2f;
@@ -272,7 +272,7 @@ public struct Quaternion : IEquatable<Quaternion>
         return new Vector3(Wrap(ex * Mathf.Rad2Deg), Wrap(ey * Mathf.Rad2Deg), Wrap(ez * Mathf.Rad2Deg));
     }
 
-    /// <summary>Угол в 0..360.</summary>
+    /* Угол в 0..360. */
     internal static float Wrap(float degrees)
     {
         degrees %= 360f;

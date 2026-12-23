@@ -10,7 +10,7 @@ namespace Sandbox.UnityPort;
 // Button, Slider, Toggle, VerticalLayoutGroup, IPointerClickHandler; Animator с контроллером из кода,
 // Animation (старая система) с покадровой анимацией спрайтов из Texture2D.
 
-/// <summary>Панель интерфейса справа и анимированные объекты.</summary>
+/* Панель интерфейса справа и анимированные объекты. */
 public sealed class UnityUiDemo : MonoBehaviour
 {
     private TextMeshProUGUI _counter;
@@ -278,7 +278,7 @@ public sealed class UnityUiDemo : MonoBehaviour
     }
 }
 
-/// <summary>Клик по звезде (через EventSystems тоже можно, но это спрайт мира — OnMouseDown) и событие анимации.</summary>
+/* Клик по звезде (через EventSystems тоже можно, но это спрайт мира — OnMouseDown) и событие анимации. */
 public sealed class ClickToSpin : MonoBehaviour
 {
     private void OnMouseDown() => GetComponent<Animator>().SetTrigger("Spin");

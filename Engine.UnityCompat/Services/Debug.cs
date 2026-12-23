@@ -5,7 +5,7 @@ using System.Text;
 
 namespace UnityEngine;
 
-/// <summary>Тип сообщения журнала.</summary>
+/* Тип сообщения журнала. */
 public enum LogType
 {
     Error = 0,
@@ -15,10 +15,10 @@ public enum LogType
     Exception = 4,
 }
 
-/// <summary>
-/// Журнал как в Unity. Сообщения идут в консоль (в редакторе — окно «Консоль» OwlEditor,
-/// предупреждения и ошибки подсвечиваются) и в файл player.log в Application.persistentDataPath.
-/// </summary>
+/*
+ * Журнал как в Unity. Сообщения идут в консоль (в редакторе — окно «Консоль» OwlEditor,
+ * предупреждения и ошибки подсвечиваются) и в файл player.log в Application.persistentDataPath.
+ */
 public static class Debug
 {
     private static readonly object s_lock = new();
@@ -111,7 +111,7 @@ public static class Debug
     {
     }
 
-    /// <summary>Закрыть файл журнала (новая игра — новый файл).</summary>
+    /* Закрыть файл журнала (новая игра — новый файл). */
     internal static void CloseLogFile()
     {
         lock (s_lock)

@@ -6,7 +6,7 @@ using System.Text.Json;
 
 namespace OwlEditor;
 
-/// <summary>Безопасно заменяет Windows-выпуск после сборки и проверки, не затрагивая содержимое чужих папок.</summary>
+/* Безопасно заменяет Windows-выпуск после сборки и проверки, не затрагивая содержимое чужих папок. */
 internal static class WindowsRelease
 {
     internal const string ReceiptName = ".owl-release.json";

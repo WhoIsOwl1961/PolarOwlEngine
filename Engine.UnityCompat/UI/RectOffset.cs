@@ -1,6 +1,6 @@
 namespace UnityEngine;
 
-/// <summary>Отступы: left, right, top, bottom (у раскладок — padding).</summary>
+/* Отступы: left, right, top, bottom (у раскладок — padding). */
 public class RectOffset
 {
     public RectOffset()

@@ -8,35 +8,35 @@ using EngineTransform = Engine.Scenes.Transform;
 
 namespace UnityEngine;
 
-/// <summary>
-/// Компонент в стиле Unity. Это настоящий компонент движка (Engine.Scenes.Component),
-/// поэтому его можно вешать и на объекты, созданные API движка.
-/// Свойства gameObject, transform, name, tag и методы GetComponent — как в Unity.
-/// </summary>
+/*
+ * Компонент в стиле Unity. Это настоящий компонент движка (Engine.Scenes.Component),
+ * поэтому его можно вешать и на объекты, созданные API движка.
+ * Свойства gameObject, transform, name, tag и методы GetComponent — как в Unity.
+ */
 public abstract class Component : EngineComponent
 {
-    /// <summary>Объект движка, к которому прикреплён компонент.</summary>
+    /* Объект движка, к которому прикреплён компонент. */
     internal EngineGameObject NativeGameObject => Owner;
 
-    /// <summary>Transform движка (null, если компонент снят с объекта).</summary>
+    /* Transform движка (null, если компонент снят с объекта). */
     internal EngineTransform NativeTransform => Owner?.Transform;
 
-    /// <summary>Компонент на объекте, и объект не удалён.</summary>
+    /* Компонент на объекте, и объект не удалён. */
     internal bool IsAlive => Owner is { IsDestroyed: false };
 
-    /// <summary>Объект, к которому прикреплён компонент.</summary>
+    /* Объект, к которому прикреплён компонент. */
     public GameObject gameObject => GameObject.Wrap(Owner);
 
-    /// <summary>Transform объекта.</summary>
+    /* Transform объекта. */
     public Transform transform => Owner is null ? null : GameObject.Wrap(Owner).transform;
 
-    /// <summary>То же, что gameObject (имя движка, но тип Unity: работает GameObject.Find(...)).</summary>
+    /* То же, что gameObject (имя движка, но тип Unity: работает GameObject.Find(...)). */
     public new GameObject GameObject => gameObject;
 
-    /// <summary>То же, что transform.</summary>
+    /* То же, что transform. */
     public new Transform Transform => transform;
 
-    /// <summary>Закрывает время движка: внутри компонента Time.deltaTime — это UnityEngine.Time.</summary>
+    /* Закрывает время движка: внутри компонента Time.deltaTime — это UnityEngine.Time. */
     protected new Time Time => null;
 
     [DontSave]
@@ -148,10 +148,10 @@ public abstract class Component : EngineComponent
     public override string ToString() => $"{name} ({GetType().Name})";
 }
 
-/// <summary>Компонент, который можно включать и выключать (enabled).</summary>
+/* Компонент, который можно включать и выключать (enabled). */
 public abstract class Behaviour : Component
 {
-    /// <summary>Включён ли компонент.</summary>
+    /* Включён ли компонент. */
     [DontSave]
     public bool enabled
     {
@@ -159,7 +159,7 @@ public abstract class Behaviour : Component
         set => SetEnabledState(value);
     }
 
-    /// <summary>Включён и объект активен.</summary>
+    /* Включён и объект активен. */
     public bool isActiveAndEnabled => enabled && IsAlive && Owner.IsActiveInHierarchy;
 
     internal virtual bool GetEnabledState() => Enabled;

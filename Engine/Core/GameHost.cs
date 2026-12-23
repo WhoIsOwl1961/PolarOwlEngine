@@ -4,11 +4,11 @@ using Brutal.OpenGlApi;
 
 namespace Engine;
 
-/// <summary>
-/// Связка с платформой: окно GLFW, контекст OpenGL 4.1, ввод и игровой цикл.
-/// Вместе с GameWindow и папкой Graphics это единственное место, которое знает про BRUTAL.
-/// Имена API сверены с пакетами Ahwoo.BRUTAL.Glfw 2026.10.4 и Ahwoo.BRUTAL.OpenGl 2026.10.2.
-/// </summary>
+/*
+ * Связка с платформой: окно GLFW, контекст OpenGL 4.1, ввод и игровой цикл.
+ * Вместе с GameWindow и папкой Graphics это единственное место, которое знает про BRUTAL.
+ * Имена API сверены с пакетами Ahwoo.BRUTAL.Glfw 2026.10.4 и Ahwoo.BRUTAL.OpenGl 2026.10.2.
+ */
 internal static class GameHost
 {
     public static void Run(Game game)

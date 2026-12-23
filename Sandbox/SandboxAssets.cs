@@ -4,23 +4,23 @@ using Engine.Graphics;
 
 namespace Sandbox;
 
-/// <summary>
-/// Общие ресурсы песочницы. Загружаются через менеджер ресурсов (Content) один раз,
-/// освобождаются движком автоматически при закрытии игры.
-/// </summary>
+/*
+ * Общие ресурсы песочницы. Загружаются через менеджер ресурсов (Content) один раз,
+ * освобождаются движком автоматически при закрытии игры.
+ */
 public static class SandboxAssets
 {
     public static Texture Player { get; private set; } = null!;
 
     public static Texture Tile { get; private set; } = null!;
 
-    /// <summary>Белый круг: тонируется в любой цвет.</summary>
+    /* Белый круг: тонируется в любой цвет. */
     public static Texture Circle { get; private set; } = null!;
 
-    /// <summary>Персонаж: кадры 0–3 — стоит, 4–7 — идёт (16×16).</summary>
+    /* Персонаж: кадры 0–3 — стоит, 4–7 — идёт (16×16). */
     public static SpriteSheet Hero { get; private set; } = null!;
 
-    /// <summary>Тайлы деревни 16×16: трава, цветы, тропинка, стена, вода (2 кадра), пол, куст.</summary>
+    /* Тайлы деревни 16×16: трава, цветы, тропинка, стена, вода (2 кадра), пол, куст. */
     public static SpriteSheet Tiles { get; private set; } = null!;
 
     // Звуки (Assets/Sounds, синтезированы для песочницы).

@@ -5,10 +5,10 @@ using Matrix = System.Numerics.Matrix3x2;
 
 namespace UnityEngine.UI;
 
-/// <summary>
-/// Картинка интерфейса: sprite (или белый прямоугольник без спрайта), color, type
-/// (Simple, Sliced — 9-slice по рамке спрайта, Filled — заполнение fillAmount), preserveAspect.
-/// </summary>
+/*
+ * Картинка интерфейса: sprite (или белый прямоугольник без спрайта), color, type
+ * (Simple, Sliced — 9-slice по рамке спрайта, Filled — заполнение fillAmount), preserveAspect.
+ */
 public class Image : MaskableGraphic
 {
     public enum Type
@@ -56,7 +56,7 @@ public class Image : MaskableGraphic
 
     public bool fillCenter { get; set; } = true;
 
-    /// <summary>Заполнение 0..1 (для type = Filled). Радиальные способы рисуются упрощённо — как вертикальное заполнение.</summary>
+    /* Заполнение 0..1 (для type = Filled). Радиальные способы рисуются упрощённо — как вертикальное заполнение. */
     public float fillAmount
     {
         get => _fillAmount;
@@ -65,7 +65,7 @@ public class Image : MaskableGraphic
 
     public FillMethod fillMethod { get; set; } = FillMethod.Radial360;
 
-    /// <summary>Откуда заполнять: для Horizontal 0 — слева, 1 — справа; для Vertical 0 — снизу, 1 — сверху.</summary>
+    /* Откуда заполнять: для Horizontal 0 — слева, 1 — справа; для Vertical 0 — снизу, 1 — сверху. */
     public int fillOrigin { get; set; }
 
     public bool fillClockwise { get; set; } = true;
@@ -78,7 +78,7 @@ public class Image : MaskableGraphic
 
     public bool hasBorder => sprite is { } s && s.border.sqrMagnitude > 0f;
 
-    /// <summary>Пикселей спрайта на единицу холста.</summary>
+    /* Пикселей спрайта на единицу холста. */
     public float pixelsPerUnit
     {
         get
@@ -89,7 +89,7 @@ public class Image : MaskableGraphic
         }
     }
 
-    /// <summary>Размер как у спрайта (в пикселях кадра).</summary>
+    /* Размер как у спрайта (в пикселях кадра). */
     public override void SetNativeSize()
     {
         if (sprite is null)
@@ -176,12 +176,12 @@ public class Image : MaskableGraphic
     }
 }
 
-/// <summary>Текстура целиком (или кусок по uvRect) без спрайта.</summary>
+/* Текстура целиком (или кусок по uvRect) без спрайта. */
 public class RawImage : MaskableGraphic
 {
     public Texture texture { get; set; }
 
-    /// <summary>Кусок текстуры в долях (0..1), (0,0) — левый нижний угол.</summary>
+    /* Кусок текстуры в долях (0..1), (0,0) — левый нижний угол. */
     public Rect uvRect { get; set; } = new(0f, 0f, 1f, 1f);
 
     public Texture mainTexture => texture;
@@ -215,19 +215,19 @@ public class RawImage : MaskableGraphic
     }
 }
 
-/// <summary>Элемент, который можно обрезать маской (маски здесь не обрезают — только для совместимости).</summary>
+/* Элемент, который можно обрезать маской (маски здесь не обрезают — только для совместимости). */
 public abstract class MaskableGraphic : Graphic
 {
     public bool maskable { get; set; } = true;
 }
 
-/// <summary>Маска (здесь не обрезает детей — только для совместимости).</summary>
+/* Маска (здесь не обрезает детей — только для совместимости). */
 public class Mask : EventSystems.UIBehaviour
 {
     public bool showMaskGraphic { get; set; } = true;
 }
 
-/// <summary>Обрезка прямоугольником (здесь не обрезает — только для совместимости).</summary>
+/* Обрезка прямоугольником (здесь не обрезает — только для совместимости). */
 public class RectMask2D : EventSystems.UIBehaviour
 {
     public Vector4 padding { get; set; }

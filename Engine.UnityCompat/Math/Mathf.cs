@@ -2,7 +2,7 @@ using System;
 
 namespace UnityEngine;
 
-/// <summary>Математика как в Unity (UnityEngine.Mathf): все функции на float.</summary>
+/* Математика как в Unity (UnityEngine.Mathf): все функции на float. */
 public static class Mathf
 {
     public const float PI = MathF.PI;
@@ -79,13 +79,13 @@ public static class Mathf
     public static float Ceil(float f) => MathF.Ceiling(f);
     public static float Floor(float f) => MathF.Floor(f);
 
-    /// <summary>Округление; .5 — к чётному, как в Unity.</summary>
+    /* Округление; .5 — к чётному, как в Unity. */
     public static float Round(float f) => MathF.Round(f);
     public static int CeilToInt(float f) => (int)MathF.Ceiling(f);
     public static int FloorToInt(float f) => (int)MathF.Floor(f);
     public static int RoundToInt(float f) => (int)MathF.Round(f);
 
-    /// <summary>1 для нуля и положительных, -1 для отрицательных (как в Unity).</summary>
+    /* 1 для нуля и положительных, -1 для отрицательных (как в Unity). */
     public static float Sign(float f) => f >= 0f ? 1f : -1f;
 
     public static float Clamp(float value, float min, float max) => value < min ? min : value > max ? max : value;
@@ -115,7 +115,7 @@ public static class Mathf
         return MoveTowards(current, target, maxDelta);
     }
 
-    /// <summary>Плавный переход от from к to: t в 0..1, у краёв скорость нулевая.</summary>
+    /* Плавный переход от from к to: t в 0..1, у краёв скорость нулевая. */
     public static float SmoothStep(float from, float to, float t)
     {
         t = Clamp01(t);
@@ -133,7 +133,7 @@ public static class Mathf
         return negative ? -result : result;
     }
 
-    /// <summary>Почти равны (с учётом погрешности float).</summary>
+    /* Почти равны (с учётом погрешности float). */
     public static bool Approximately(float a, float b) =>
         Abs(b - a) < Max(1E-06f * Max(Abs(a), Abs(b)), Epsilon * 8f);
 
@@ -172,10 +172,10 @@ public static class Mathf
         return SmoothDamp(current, target, ref currentVelocity, smoothTime);
     }
 
-    /// <summary>Остаток, всегда в 0..length.</summary>
+    /* Остаток, всегда в 0..length. */
     public static float Repeat(float t, float length) => Clamp(t - Floor(t / length) * length, 0f, length);
 
-    /// <summary>Туда-обратно: 0 → length → 0 → ...</summary>
+    /* Туда-обратно: 0 → length → 0 → ... */
     public static float PingPong(float t, float length)
     {
         t = Repeat(t, length * 2f);
@@ -185,7 +185,7 @@ public static class Mathf
     public static float InverseLerp(float a, float b, float value) =>
         a != b ? Clamp01((value - a) / (b - a)) : 0f;
 
-    /// <summary>Кратчайшая разница углов в градусах (-180..180).</summary>
+    /* Кратчайшая разница углов в градусах (-180..180). */
     public static float DeltaAngle(float current, float target)
     {
         float delta = Repeat(target - current, 360f);
@@ -216,7 +216,7 @@ public static class Mathf
         return value - previous < next - value ? Math.Max(previous, 1) : next;
     }
 
-    /// <summary>Шум Перлина в 0..1 (2D).</summary>
+    /* Шум Перлина в 0..1 (2D). */
     public static float PerlinNoise(float x, float y) => Clamp01(Perlin.Noise(x, y) * 0.5f + 0.5f);
 
     private static class Perlin

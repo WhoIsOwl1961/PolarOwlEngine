@@ -3,14 +3,14 @@ using Engine.Physics;
 
 namespace Engine.Scenes;
 
-/// <summary>
-/// Поведение объекта. Наследуйся и переопредели нужные методы:
-/// Awake — сразу при добавлении; Start — перед первым обновлением;
-/// FixedUpdate — с фиксированным шагом; Update — каждый кадр; LateUpdate — после всех Update (камера);
-/// OnDestroy — перед удалением.
-/// Физика: OnCollisionEnter / OnCollisionExit — столкновение началось / закончилось;
-/// OnTriggerEnter / OnTriggerExit — вошли в триггер / вышли из него (Collider.IsTrigger).
-/// </summary>
+/*
+ * Поведение объекта. Наследуйся и переопредели нужные методы:
+ * Awake — сразу при добавлении; Start — перед первым обновлением;
+ * FixedUpdate — с фиксированным шагом; Update — каждый кадр; LateUpdate — после всех Update (камера);
+ * OnDestroy — перед удалением.
+ * Физика: OnCollisionEnter / OnCollisionExit — столкновение началось / закончилось;
+ * OnTriggerEnter / OnTriggerExit — вошли в триггер / вышли из него (Collider.IsTrigger).
+ */
 public abstract class Component
 {
     private GameObject? _gameObject;
@@ -30,10 +30,10 @@ public abstract class Component
 
     public Scene Scene => GameObject.Scene;
 
-    /// <summary>Выключенный компонент не обновляется и не рисуется.</summary>
+    /* Выключенный компонент не обновляется и не рисуется. */
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Компонент включён и объект активен.</summary>
+    /* Компонент включён и объект активен. */
     public bool IsActiveAndEnabled => Enabled && _gameObject is { IsActiveInHierarchy: true };
 
     protected Game Game => Scene.Game;
@@ -90,15 +90,15 @@ public abstract class Component
 
     protected internal virtual void OnDestroy() { }
 
-    /// <summary>Коллайдер объекта коснулся другого (вызывается у всех компонентов объекта).</summary>
+    /* Коллайдер объекта коснулся другого (вызывается у всех компонентов объекта). */
     protected internal virtual void OnCollisionEnter(Collision collision) { }
 
-    /// <summary>Касание закончилось.</summary>
+    /* Касание закончилось. */
     protected internal virtual void OnCollisionExit(Collision collision) { }
 
-    /// <summary>Объект вошёл в триггер other (или other вошёл в триггер этого объекта).</summary>
+    /* Объект вошёл в триггер other (или other вошёл в триггер этого объекта). */
     protected internal virtual void OnTriggerEnter(Collider other) { }
 
-    /// <summary>Объект вышел из триггера.</summary>
+    /* Объект вышел из триггера. */
     protected internal virtual void OnTriggerExit(Collider other) { }
 }

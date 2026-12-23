@@ -1,9 +1,9 @@
 namespace Engine.Graphics;
 
-/// <summary>
-/// Атлас (спрайт-лист): одна текстура, нарезанная на кадры.
-/// Кадры нумеруются слева направо, сверху вниз, начиная с 0.
-/// </summary>
+/*
+ * Атлас (спрайт-лист): одна текстура, нарезанная на кадры.
+ * Кадры нумеруются слева направо, сверху вниз, начиная с 0.
+ */
 public sealed class SpriteSheet
 {
     private readonly RectInt[] _frames;
@@ -16,10 +16,10 @@ public sealed class SpriteSheet
             throw new ArgumentException("В атласе должен быть хотя бы один кадр.", nameof(frames));
     }
 
-    /// <summary>
-    /// Откуда ресурс: ключ в Content (например, "texture|player.png|True").
-    /// По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
-    /// </summary>
+    /*
+     * Откуда ресурс: ключ в Content (например, "texture|player.png|True").
+     * По нему сцены и префабы в JSON ссылаются на ресурс. null — создан кодом не через Content.
+     */
     public string? AssetKey { get; internal set; }
 
     public Texture Texture { get; }
@@ -30,10 +30,10 @@ public sealed class SpriteSheet
 
     public IReadOnlyList<RectInt> Frames => _frames;
 
-    /// <summary>
-    /// Нарезать текстуру сеткой одинаковых кадров.
-    /// margin — отступ от края текстуры, spacing — промежуток между кадрами (в пикселях).
-    /// </summary>
+    /*
+     * Нарезать текстуру сеткой одинаковых кадров.
+     * margin — отступ от края текстуры, spacing — промежуток между кадрами (в пикселях).
+     */
     public static SpriteSheet FromGrid(Texture texture, int frameWidth, int frameHeight, int margin = 0, int spacing = 0)
     {
         if (frameWidth <= 0 || frameHeight <= 0)
@@ -49,9 +49,9 @@ public sealed class SpriteSheet
     }
 }
 
-/// <summary>
-/// Анимация: последовательность кадров атласа с заданной скоростью.
-/// </summary>
+/*
+ * Анимация: последовательность кадров атласа с заданной скоростью.
+ */
 public sealed class SpriteAnimation
 {
     public SpriteAnimation(string name, int[] frames, float fps = 10f, bool loop = true)
@@ -68,15 +68,15 @@ public sealed class SpriteAnimation
 
     public string Name { get; }
 
-    /// <summary>Номера кадров в атласе по порядку.</summary>
+    /* Номера кадров в атласе по порядку. */
     public int[] Frames { get; }
 
-    /// <summary>Кадров в секунду.</summary>
+    /* Кадров в секунду. */
     public float Fps { get; }
 
-    /// <summary>Повторять по кругу или остановиться на последнем кадре.</summary>
+    /* Повторять по кругу или остановиться на последнем кадре. */
     public bool Loop { get; }
 
-    /// <summary>Длительность одного прохода в секундах.</summary>
+    /* Длительность одного прохода в секундах. */
     public float Duration => Frames.Length / Fps;
 }
