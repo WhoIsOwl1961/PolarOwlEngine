@@ -10,6 +10,8 @@ const string assembly = "Fixture";
 var testRoot = Directory.CreateTempSubdirectory("owl-export-qa-");
 try
 {
+    UnityMigrationTests.Run(testRoot.FullName, Check);
+    if (args.Contains("--unity-migration-only")) return;
     Check(ScriptLanguage.All.Length == 10 && ScriptLanguage.Default.Name == "C#", "десять языков, по умолчанию C#");
     foreach (var language in ScriptLanguage.All)
     {
@@ -324,7 +326,7 @@ static void PrepareLegacy(string target, string archive)
 static string? PublishedVersion(string target)
 {
     using var config = JsonDocument.Parse(File.ReadAllText(Path.Combine(target, "project.owl")));
-    return config.RootElement.GetProperty("Version").GetString();
+    return config.RootElement.GetProperty("Version"u8).GetString();
 }
 
 static string Digest(string file)

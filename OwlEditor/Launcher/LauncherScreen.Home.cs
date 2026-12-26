@@ -136,6 +136,8 @@ internal sealed partial class LauncherScreen
                 _error = null;
             }
         }
+        if (Gui.Button("Перенести из Unity…", MathF.Max(1f, width), 37f))
+            OpenMigration();
         ImGui.EndChild();
     }
 

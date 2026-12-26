@@ -97,6 +97,8 @@ internal sealed partial class LauncherScreen : IDisposable
             {
                 if (_showPreferences)
                     DrawPreferences();
+                else if (_migrating)
+                    DrawMigration();
                 else if (_creating)
                     DrawNewProject();
                 else
