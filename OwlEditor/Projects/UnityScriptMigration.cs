@@ -27,10 +27,44 @@ internal static class UnityScriptMigration
     private static IEnumerable<MetadataReference> RuntimeReferences()
     {
         string runtime=Path.GetFullPath(RuntimeEnvironment.GetRuntimeDirectory());
+        string appRoot=Path.GetFullPath(AppContext.BaseDirectory);
+        bool bundled=string.Equals(Path.TrimEndingDirectorySeparator(runtime),Path.TrimEndingDirectorySeparator(appRoot),StringComparison.OrdinalIgnoreCase);
+        // У self-contained приложения каталог runtime совпадает с каталогом редактора.
+        // TPA тогда также содержит Roslyn, UnityCompat и другие зависимости OwlEditor,
+        // которые не входят в игровой .csproj. Разрешаем только DLL из runtime pack.
+        HashSet<string>? runtimePack=bundled?BundledRuntimeAssemblies():null;
+        if(runtimePack is { Count:0 }) throw new InvalidOperationException("Не найден список системных DLL self-contained .NET в .deps.json.");
         foreach(string assembly in ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")??"").Split(Path.PathSeparator,StringSplitOptions.RemoveEmptyEntries))
-            if(assembly.StartsWith(runtime,StringComparison.OrdinalIgnoreCase))
+            if(assembly.StartsWith(runtime,StringComparison.OrdinalIgnoreCase)
+                &&(runtimePack is null||runtimePack.Contains(Path.GetFileName(assembly))))
                 yield return MetadataReference.CreateFromFile(assembly);
         yield return MetadataReference.CreateFromFile(typeof(Engine.Game).Assembly.Location);
+    }
+
+    private static HashSet<string> BundledRuntimeAssemblies()
+    {
+        var result=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        string? entry=System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name;
+        var manifests=((string?)AppContext.GetData("APP_CONTEXT_DEPS_FILES")??"")
+            .Split(Path.PathSeparator,StringSplitOptions.RemoveEmptyEntries).ToList();
+        if(entry is not null)manifests.Add(Path.Combine(AppContext.BaseDirectory,entry+".deps.json"));
+        foreach(string manifest in manifests.Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if(!File.Exists(manifest))continue;
+            using var json=System.Text.Json.JsonDocument.Parse(File.ReadAllText(manifest));
+            if(!json.RootElement.TryGetProperty("targets"u8,out var targets))continue;
+            foreach(var target in targets.EnumerateObject())
+            foreach(var library in target.Value.EnumerateObject())
+            {
+                if(!library.Name.StartsWith("runtimepack.Microsoft.NETCore.App.Runtime.",StringComparison.OrdinalIgnoreCase)
+                    &&!library.Name.StartsWith("Microsoft.NETCore.App.Runtime.",StringComparison.OrdinalIgnoreCase))continue;
+                if(!library.Value.TryGetProperty("runtime"u8,out var assets))continue;
+                foreach(var asset in assets.EnumerateObject())
+                    if(asset.Name.EndsWith(".dll",StringComparison.OrdinalIgnoreCase))
+                        result.Add(Path.GetFileName(asset.Name));
+            }
+        }
+        return result;
     }
 
     internal static IReadOnlyList<Adapted> Adapt(IReadOnlyList<Source> sources)

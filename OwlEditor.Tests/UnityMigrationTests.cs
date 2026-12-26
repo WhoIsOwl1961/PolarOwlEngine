@@ -248,6 +248,8 @@ internal static class UnityMigrationTests
         var alias=UnityScriptMigration.Adapt([new("Alias.cs","using U=UnityEngine; public class Alias : U.MonoBehaviour { public global::UnityEngine.Vector2 v; }","")]).Single();
         check(alias.Compatible&&alias.Code.Contains("using U=Engine.UnityMigration")&&alias.Code.Contains("global::Engine.UnityMigration.Vector2"),
             "Unity: Roslyn адаптирует alias и полное имя пространства");
+        var editorOnly=UnityScriptMigration.Adapt([new("RoslynOnly.cs","public class RoslynOnly { public string Parse()=>Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(\"class C{}\").ToString(); }","")]).Single();
+        check(!editorOnly.Compatible,"Unity: зависимости самого редактора не считаются игровыми ни в SDK, ни в self-contained");
         bool existingBlocked=false, nestedBlocked=false, failureClean=false;
         try { UnityMigration.Import(source,target,"Imported",info,Create); } catch (IOException) { existingBlocked=true; }
         try { UnityMigration.Import(source,source,"Imported",info,Create); } catch (IOException) { nestedBlocked=true; }
