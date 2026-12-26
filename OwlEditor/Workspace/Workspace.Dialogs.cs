@@ -113,6 +113,46 @@ internal sealed partial class Workspace
         DrawNamePopup();
         DrawDeletePopup();
         DrawBuildPopup();
+        DrawScriptHelp();
+    }
+
+    private bool _openScriptHelp;
+    private string[]? _scriptHelp;
+
+    private void DrawScriptHelp()
+    {
+        if (_openScriptHelp)
+        {
+            _openScriptHelp = false;
+            ImGui.OpenPopup("Справка по игровому API"u8);
+        }
+        CenterNextWindow();
+        var area = ImGui.GetMainViewport().WorkSize;
+        var size = new float2(MathF.Min(720f, area.X * .92f), MathF.Min(600f, area.Y * .9f));
+        ImGui.SetNextWindowSize(in size, ImGuiCond.Appearing);
+        if (!ImGui.BeginPopupModal("Справка по игровому API"u8, ImGuiWindowFlags.None)) return;
+        if (_scriptHelp == null)
+        {
+            using var stream = typeof(Workspace).Assembly.GetManifestResourceStream("OwlEditor.Scripting.md");
+            using var reader = new StreamReader(stream!);
+            _scriptHelp = reader.ReadToEnd().ReplaceLineEndings("\n").Split('\n');
+        }
+        Gui.Colored(Gui.Muted, $"Язык проекта – {Language.Name}");
+        float2? body = new float2(0, -42f);
+        if (ImGui.BeginChild("##script-help"u8, in body, ImGuiChildFlags.Borders, ImGuiWindowFlags.None))
+        {
+            ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X);
+            foreach (string line in _scriptHelp)
+            {
+                if (line.Length == 0) Gui.VSpace(4f);
+                else if (line.StartsWith('#')) Gui.Colored(Gui.Muted, line.TrimStart('#', ' '));
+                else ImGui.Text(line);
+            }
+            ImGui.PopTextWrapPos();
+        }
+        ImGui.EndChild();
+        if (Gui.AccentButton("Закрыть", 124f)) ImGui.CloseCurrentPopup();
+        ImGui.EndPopup();
     }
 
     private static void CenterNextWindow()
@@ -276,7 +316,9 @@ internal sealed partial class Workspace
         CenterNextWindow();
         if (!ImGui.BeginPopupModal("Собрать игру"u8, ImGuiWindowFlags.AlwaysAutoResize))
             return;
-        ImGui.Text($"«{Project.Name}» для Windows (x64). .NET входит в сборку — игроку ничего ставить не нужно.");
+        ImGui.Text($"«{Project.Name}» для Windows (x64). .NET входит в сборку.");
+        if (Language.PlayerRuntime is { } runtime)
+            ImGui.Text($"Для работы скриптов на компьютере игрока потребуется {runtime}.");
         Gui.VSpace(4f);
         ImGui.Text("Папка сборки:"u8);
         ImGui.SetNextItemWidth(460f);

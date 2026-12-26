@@ -148,11 +148,13 @@ public static class ComponentRegistry
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             string? name = assembly.GetName().Name;
-            if (assembly.IsDynamic || name is null || name.StartsWith("System", StringComparison.Ordinal)
+            if (assembly.IsDynamic || name is null) continue;
+            bool gameAssembly = assembly == s_scriptAssembly || assembly == Assembly.GetEntryAssembly();
+            if (!gameAssembly && (name.StartsWith("System", StringComparison.Ordinal)
                 || name.StartsWith("Microsoft", StringComparison.Ordinal) || name.StartsWith("Brutal", StringComparison.Ordinal)
                 // Встроенные компоненты слоя Unity (SpriteRenderer, Camera...) создаются кодом, а не в редакторе,
                 // и их имена совпадают с компонентами движка.
-                || name == "Engine.UnityCompat")
+                || name == "Engine.UnityCompat"))
                 continue;
             // Старые версии скриптов, которые редактор уже заменил, — пропускаем.
             if (!ReferenceEquals(assembly, s_scriptAssembly) && AssemblyLoadContext.GetLoadContext(assembly) is { IsCollectible: true })

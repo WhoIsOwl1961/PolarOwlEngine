@@ -27,6 +27,7 @@ internal sealed partial class LauncherScreen : IDisposable
     private readonly ImInputString _company = new(128);
     private bool _creating;
     private int _resolution, _template;
+    private ScriptLanguage _language = ScriptLanguage.Default;
     private string? _error;
     private string? _formError;
 
@@ -262,6 +263,7 @@ internal sealed partial class LauncherScreen : IDisposable
         _location.SetValue(location.AsSpan());
         _company.SetValue((_app.Settings.DefaultStudio ?? _app.Settings.LastCompany ?? "One Owl Step").AsSpan());
         _template = _resolution = 0;
+        _language = ScriptLanguage.Default;
         _formError = null;
     }
 
@@ -298,6 +300,32 @@ internal sealed partial class LauncherScreen : IDisposable
 
         float formWidth = MathF.Min(640f, ImGui.GetContentRegionAvail().X);
 
+        Field("Язык программирования");
+        bool android = ProjectTemplates.All[_template].Id.StartsWith("android-");
+        if (android)
+        {
+            Wrapped("C# · общий код предпросмотра и APK", Gui.Muted, formWidth);
+        }
+        else
+        {
+            ImGui.SetNextItemWidth(formWidth);
+            if (ImGui.BeginCombo("##script-language"u8, _language.Name))
+            {
+                foreach (var language in ScriptLanguage.All)
+                {
+                    bool selected = language == _language;
+                    if (ImGui.Selectable(language.Name, selected))
+                    {
+                        _language = language;
+                        _formError = null;
+                    }
+                    if (selected) ImGui.SetItemDefaultFocus();
+                }
+                ImGui.EndCombo();
+            }
+            Wrapped(_language.Hint, Gui.Muted, formWidth);
+        }
+        Gui.VSpace(6f);
         Field("Название");
         ImGui.SetNextItemWidth(formWidth);
         ImGui.InputText("##name"u8, _name);
@@ -387,7 +415,7 @@ internal sealed partial class LauncherScreen : IDisposable
             _location.ToString().Trim(),
             _company.ToString().Trim(),
             ProjectTemplates.All[_template],
-            width, height, pixelArt);
+            width, height, pixelArt, _template >= 2 ? "C#" : _language.Name);
         _formError = ProjectCreator.Validate(request);
         if (_formError is not null)
             return;
@@ -409,7 +437,7 @@ internal sealed partial class LauncherScreen : IDisposable
 
     private void OpenExisting()
     {
-        string start = _app.Settings.LastLocation ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        string start = _app.Settings.ProjectFolderForOpen;
         string? folder = NativeDialogs.PickFolder("Папка проекта (где лежит project.owl или .csproj)", start, 0);
         if (folder is null)
             return;

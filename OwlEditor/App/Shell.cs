@@ -10,6 +10,19 @@ internal static class Shell
     {
         try
         {
+            // Ассоциации .py и .js в Windows могут выполнить скрипт при открытии.
+            if (ScriptLanguage.ForExtension(Path.GetExtension(path)) is { } language &&
+                language != ScriptLanguage.Default && File.Exists(path))
+            {
+                string[] editors =
+                [
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Microsoft VS Code", "Code.exe"),
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft VS Code", "Code.exe")
+                ];
+                string editor = editors.FirstOrDefault(File.Exists) ?? Path.Combine(Environment.SystemDirectory, "notepad.exe");
+                Process.Start(new ProcessStartInfo(editor) { UseShellExecute = false, ArgumentList = { Path.GetFullPath(path) } });
+                return;
+            }
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception exception)

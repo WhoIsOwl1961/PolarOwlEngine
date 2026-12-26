@@ -63,6 +63,7 @@ internal sealed partial class Workspace : IDisposable
         CsprojPath = ProjectFiles.FindCsproj(ProjectDir)
             ?? throw new InvalidOperationException("в папке нет .csproj — это не проект Polar Owl Engine");
         Project = ProjectSettings.Load(SettingsPath);
+        Language = ScriptLanguage.Find(Project.ScriptLanguage);
         _mode3D = Project.Template == "3d";
         if (!File.Exists(SettingsPath))
         {
@@ -103,6 +104,8 @@ internal sealed partial class Workspace : IDisposable
     public string AssetsDir { get; }
 
     public string ScriptsDir { get; }
+
+    private ScriptLanguage Language { get; }
 
     public string AssemblyName { get; }
 
@@ -333,7 +336,7 @@ internal sealed partial class Workspace : IDisposable
             _stepOnce = false;
             return;
         }
-        if (_scripts.IsBuilding)
+        if (_scriptsChanged || _scriptsPending || _scripts.IsBuilding)
         {
             EditorLog.Warning("Подожди: скрипты ещё компилируются.");
             return;
@@ -628,11 +631,15 @@ internal sealed partial class Workspace : IDisposable
     {
         try
         {
-            var watcher = new FileSystemWatcher(ProjectDir, "*.cs")
+            var watcher = new FileSystemWatcher(ProjectDir)
             {
                 IncludeSubdirectories = true,
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.DirectoryName,
             };
+            watcher.Filters.Add("*.cs");
+            if (Language != ScriptLanguage.Default) watcher.Filters.Add("*" + Language.Extension);
+            if (Language.Extension is ".c" or ".cpp") watcher.Filters.Add("*.h");
+            if (Language.Extension == ".cpp") watcher.Filters.Add("*.hpp");
             FileSystemEventHandler changed = (_, e) => OnScriptFileChanged(e.FullPath);
             watcher.Changed += changed;
             watcher.Created += changed;

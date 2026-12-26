@@ -9,18 +9,23 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        if (args is ["--compile-scripts", var output])
+            return ScriptBuilder.Run(output);
         if (args is ["--build-apk", var project])
         {
             Console.WriteLine(GameBuilder.AndroidPackage(Path.GetFullPath(project)).GetAwaiter().GetResult());
             return 0;
         }
-        if (args is ["--check-templates", var root])
+        if (args.Length is 2 or 3 && args[0] == "--check-templates")
         {
+            var root = args[1];
+            string language = args.Length == 3 ? args[2] : "C#";
             foreach (var template in ProjectTemplates.All)
             {
                 bool mobile = template.Id.StartsWith("android-");
+                if (mobile && language != "C#") continue;
                 var request = new NewProjectRequest("Тест " + template.Id, Path.GetFullPath(root), "Test", template,
-                    mobile ? 720 : 1280, mobile ? 1280 : 720, false);
+                    mobile ? 720 : 1280, mobile ? 1280 : 720, false, language);
                 if (ProjectCreator.Validate(request) is { } error) throw new InvalidOperationException(error);
                 Console.WriteLine(ProjectCreator.Create(request));
             }

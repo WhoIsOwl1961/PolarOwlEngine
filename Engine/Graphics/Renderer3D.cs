@@ -150,7 +150,7 @@ public sealed unsafe class Renderer3D : IDisposable
             data = new Instance[size];
             meshes = new Mesh3D?[size];
         }
-        if (objects.Count >= 4096 && ParallelPreparation && Environment.ProcessorCount > 1)
+        if (objects.Count >= 16384 && ParallelPreparation && Environment.ProcessorCount > 1)
             PrepareParallel(objects, camera);
         else PrepareRange(objects, camera, 0, objects.Count);
     }

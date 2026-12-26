@@ -131,6 +131,8 @@ internal sealed partial class Workspace
             ImGui.Separator();
             if (ImGui.MenuItem("Открыть проект в Visual Studio"u8))
                 OpenInVisualStudio();
+            if (!IsMobileProject && ImGui.MenuItem("Справка по игровому API"u8))
+                _openScriptHelp = true;
             if (ImGui.MenuItem("Открыть папку Scripts"u8))
                 Shell.Open(ScriptsDir);
             ImGui.EndMenu();

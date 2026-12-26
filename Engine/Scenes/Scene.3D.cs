@@ -42,9 +42,14 @@ public sealed class Model3D : Component
     {
         get
         {
-            var r = Rotation * (MathF.PI / 180);
-            return Matrix4x4.CreateScale(Scale) * Matrix4x4.CreateFromYawPitchRoll(r.Y,r.X,r.Z)
-                * Matrix4x4.CreateTranslation(Position) * ParentMatrix;
+            var world = Matrix4x4.CreateScale(Scale);
+            if (Rotation != Vector3.Zero)
+            {
+                var r = Rotation * (MathF.PI / 180);
+                world *= Matrix4x4.CreateFromYawPitchRoll(r.Y, r.X, r.Z);
+            }
+            world.Translation = Position;
+            return Transform.Parent == null ? world : world * ParentMatrix;
         }
     }
     internal readonly MeshRenderer Instance = new(Mesh3D.Cube);
@@ -103,14 +108,19 @@ public partial class Scene
 {
     private readonly List<Model3D> _models = [];
     private readonly List<SceneCamera3D> _cameras = [];
+    private Predicate<Component>? _stale3D;
     private Renderer3D? _gpu3D;
     private readonly Scene3D _world3D = new();
 
     internal void Draw3D(float aspect, Camera3D? view = null, List<MeshRenderer>? grid = null)
     {
         using var profile = CpuProfiler.Scope("Render.3D.Scene");
-        _models.RemoveAll(m => m.Owner is null || m.Owner.IsDestroyed || m.Owner.Scene != this);
-        _cameras.RemoveAll(c => c.Owner is null || c.Owner.IsDestroyed || c.Owner.Scene != this);
+        if (_models.Count != 0 || _cameras.Count != 0)
+        {
+            _stale3D ??= c => c.Owner is null || c.Owner.IsDestroyed || c.Owner.Scene != this;
+            _models.RemoveAll(_stale3D);
+            _cameras.RemoveAll(_stale3D);
+        }
         if (_models.Count == 0 && grid == null)
         {
             _world3D.Objects.Clear();

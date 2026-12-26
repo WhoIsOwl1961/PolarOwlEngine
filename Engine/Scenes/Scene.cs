@@ -2,6 +2,7 @@ using System.Numerics;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Physics;
+using Engine.Project;
 using Engine.Serialization;
 using Engine.UI;
 
@@ -14,6 +15,26 @@ namespace Engine.Scenes;
  */
 public partial class Scene
 {
+    private int _lastScriptId;
+    private Dictionary<Type, ScriptBatch>? _scriptBatches;
+    internal int NextScriptId() => _lastScriptId < 16_777_216 ? ++_lastScriptId : throw new InvalidOperationException("Лимит идентификаторов скриптов в сцене.");
+
+    internal void AddScript(ExternalScript script)
+    {
+        _scriptBatches ??= new();
+        if (!_scriptBatches.TryGetValue(script.GetType(), out var batch))
+            _scriptBatches.Add(script.GetType(), batch = new ScriptBatch(script));
+        batch.Add(script);
+    }
+
+    internal void RemoveScript(ExternalScript script)
+    {
+        if (_scriptBatches == null || !_scriptBatches.TryGetValue(script.GetType(), out var batch)) return;
+        if (!batch.Remove(script)) return;
+        _scriptBatches.Remove(script.GetType());
+        batch.Dispose();
+    }
+
     private readonly List<GameObject> _objects = new();
     private readonly List<Component> _pendingStart = new();
     private readonly List<GameObject> _destroyQueue = new();
@@ -210,6 +231,11 @@ public partial class Scene
             foreach (var gameObject in objects)
                 gameObject.Transform.DetachFromParent();
 
+            if (_scriptBatches != null)
+            {
+                foreach (var batch in _scriptBatches.Values) Cleanup(batch.Dispose);
+                _scriptBatches.Clear();
+            }
             Cleanup(() => _gpu3D?.Dispose());
             _gpu3D = null;
             _models.Clear();
@@ -278,6 +304,12 @@ public partial class Scene
             using (CpuProfiler.Scope("Physics.Interpolate")) _physics.Interpolate(Game.Time.Alpha);
         RunStarts();
         RunPhase(_updaters, Phase.Update, dt);
+        if (_scriptBatches is { Count: > 0 })
+        {
+            using var batchProfile = CpuProfiler.Scope("Scripts.Batch");
+            var inputs = ScriptFrame.Inputs(Game);
+            foreach (var batch in _scriptBatches.Values) batch.Update(inputs, dt);
+        }
         using (CpuProfiler.Scope(this, "OnUpdate", "Scene")) OnUpdate(dt);
         RunPhase(_lateUpdaters, Phase.LateUpdate, dt);
 

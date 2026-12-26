@@ -45,10 +45,21 @@ internal sealed class EditorSettings
     public string? DefaultStudio { get; set; }
     public EditorTheme Theme { get; set; }
 
+    private static string DocumentsFolder(string name) =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), name);
+
+    public static string LegacyFolder => DocumentsFolder("NightOwl Engine");
+    public static string DefaultFolder => DocumentsFolder("Polar Owl Engine");
+
     [JsonIgnore]
     public string ProjectFolderForNewProject =>
-        DefaultProjectFolder ?? LastLocation ??
-        System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "NightOwl Engine");
+        DefaultProjectFolder ?? (string.Equals(LastLocation, LegacyFolder, StringComparison.OrdinalIgnoreCase)
+            ? DefaultFolder : LastLocation ?? DefaultFolder);
+
+    [JsonIgnore]
+    public string ProjectFolderForOpen =>
+        new[] { LastLocation, DefaultProjectFolder, DefaultFolder, LegacyFolder }
+            .FirstOrDefault(Directory.Exists) ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 
     public int WindowWidth { get; set; } = 1600;
 

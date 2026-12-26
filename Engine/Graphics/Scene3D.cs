@@ -8,9 +8,17 @@ public sealed class Transform3D
     public Vector3 Position { get; set; }
     public Quaternion Rotation { get; set; } = Quaternion.Identity;
     public Vector3 Scale { get; set; } = Vector3.One;
-    public Matrix4x4 Matrix => Matrix4x4.CreateScale(Scale) *
-        Matrix4x4.CreateFromQuaternion(Quaternion.Normalize(Rotation)) *
-        Matrix4x4.CreateTranslation(Position);
+    public Matrix4x4 Matrix
+    {
+        get
+        {
+            var matrix = Matrix4x4.CreateScale(Scale);
+            if (Rotation != Quaternion.Identity)
+                matrix *= Matrix4x4.CreateFromQuaternion(Quaternion.Normalize(Rotation));
+            matrix.Translation = Position;
+            return matrix;
+        }
+    }
 }
 
 public sealed class Camera3D

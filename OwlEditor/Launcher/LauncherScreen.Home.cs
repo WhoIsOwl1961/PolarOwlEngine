@@ -31,6 +31,11 @@ internal sealed partial class LauncherScreen
         Gui.Title("Выбор проекта", width >= 600f ? 34f : 28f);
         Wrapped("Продолжи работу или начни новый проект.", Gui.Muted, width);
         Gui.VSpace(12f);
+        if (Directory.Exists(EditorSettings.LegacyFolder) && Gui.Button("Проекты NightOwl…", 210f))
+        {
+            string? existing = NativeDialogs.PickFolder("Выбери проект", EditorSettings.LegacyFolder, 0);
+            if (existing != null) QueueProject(existing);
+        }
         if (_error is not null)
         {
             if (BeginCard("##launcher-error", width))

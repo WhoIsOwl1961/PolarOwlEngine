@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Tests", "Engine.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sandbox3D", "Sandbox3D\Sandbox3D.csproj", "{BD8B8587-A198-4F29-A73C-BB1868B2AB9E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OwlEditor.Tests", "OwlEditor.Tests\OwlEditor.Tests.csproj", "{966222F8-765C-4DE3-94EA-018EE4DA7038}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -97,6 +99,18 @@ Global
 		{BD8B8587-A198-4F29-A73C-BB1868B2AB9E}.Release|x64.Build.0 = Release|Any CPU
 		{BD8B8587-A198-4F29-A73C-BB1868B2AB9E}.Release|x86.ActiveCfg = Release|Any CPU
 		{BD8B8587-A198-4F29-A73C-BB1868B2AB9E}.Release|x86.Build.0 = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|x64.Build.0 = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Debug|x86.Build.0 = Debug|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|Any CPU.Build.0 = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|x64.ActiveCfg = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|x64.Build.0 = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|x86.ActiveCfg = Release|Any CPU
+		{966222F8-765C-4DE3-94EA-018EE4DA7038}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

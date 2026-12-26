@@ -309,7 +309,7 @@ internal sealed partial class Workspace
                 ImGui.CloseCurrentPopup();
             }
         }
-        Gui.Tooltip("Создаст Scripts/Имя.cs, откроет его и добавит на объект после компиляции.");
+        Gui.Tooltip($"Создаст Scripts/Имя{Language.Extension}, откроет его и добавит на объект после компиляции.");
         ImGui.EndPopup();
 
         static bool Matches(Type type, string filter) =>
@@ -692,6 +692,9 @@ internal sealed partial class Workspace
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
+            if (Language != ScriptLanguage.Default)
+                foreach (string script in Directory.EnumerateFiles(ScriptsDir, "*" + Language.Extension, SearchOption.AllDirectories))
+                    result.TryAdd(Path.GetFileNameWithoutExtension(script), script);
             foreach (string file in Directory.EnumerateFiles(ProjectDir, "*.cs", SearchOption.AllDirectories))
             {
                 string relative = Path.GetRelativePath(ProjectDir, file);
@@ -718,44 +721,18 @@ internal sealed partial class Workspace
             return false;
         }
         folder ??= ScriptsDir;
-        string path = Path.Combine(folder, name + ".cs");
-        if (File.Exists(path))
+        string path = Path.Combine(folder, name + Language.Extension);
+        if (File.Exists(path) || (Language != ScriptLanguage.Default && Directory.EnumerateFiles(ScriptsDir, name + Language.Extension, SearchOption.AllDirectories).Any()))
         {
-            EditorLog.Warning($"Скрипт {name}.cs уже есть.");
+            EditorLog.Warning($"Скрипт {name}{Language.Extension} уже есть.");
             return false;
         }
         Directory.CreateDirectory(folder);
-        string text = $$"""
-            using System.Numerics;
-            using Engine;
-            using Engine.Components;
-            using Engine.Input;
-            using Engine.Scenes;
-
-            namespace {{AssemblyName}};
-
-            /*
-             * {{name}}. Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
-             */
-            public sealed class {{name}} : Component
-            {
-                /* Пример настройки: скорость. */
-                public float Speed { get; set; } = 100f;
-
-                // Один раз — перед первым кадром.
-                protected override void Start()
-                {
-                }
-
-                // Каждый кадр. dt — секунды с прошлого кадра.
-                protected override void Update(float dt)
-                {
-                }
-            }
-
-            """;
-        File.WriteAllText(path, text.Replace("\n", "\r\n"), new System.Text.UTF8Encoding(true));
-        EditorLog.Info($"Создан скрипт Scripts/{name}.cs — компилирую…");
+        string text = Language == ScriptLanguage.Default
+            ? ScriptLanguage.NativeScript(AssemblyName, name, 90, rotate: false)
+            : Language.NewScript(name);
+        File.WriteAllText(path, text.ReplaceLineEndings("\r\n"), new System.Text.UTF8Encoding(Language == ScriptLanguage.Default));
+        EditorLog.Info($"Создан скрипт Scripts/{name}{Language.Extension} — компилирую…");
         RefreshBrowser();
         _scriptsChanged = true;
         _scriptsChangedAt = 0;

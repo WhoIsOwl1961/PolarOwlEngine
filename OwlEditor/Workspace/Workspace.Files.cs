@@ -311,7 +311,7 @@ internal sealed partial class Workspace
         {
             ".scene" => ("СЦЕНА", (Gui.IsLightTheme ? new float4(.10f,.34f,.52f,1f) : new float4(.55f,.8f,1f,1f))),
             ".prefab" => ("ПРЕФАБ", (Gui.IsLightTheme ? new float4(.12f,.41f,.30f,1f) : new float4(.55f,.95f,.75f,1f))),
-            ".cs" => ("C#", (Gui.IsLightTheme ? new float4(.33f,.24f,.56f,1f) : new float4(.7f,.6f,1f,1f))),
+            _ when ScriptLanguage.ForExtension(extension) is { } language => (language.Name, (Gui.IsLightTheme ? new float4(.33f,.24f,.56f,1f) : new float4(.7f,.6f,1f,1f))),
             ".wav" or ".ogg" or ".mp3" => ("ЗВУК", (Gui.IsLightTheme ? new float4(.55f,.24f,.12f,1f) : new float4(1f,.65f,.5f,1f))),
             ".json" => ("JSON", Gui.Muted),
             ".ttf" or ".otf" => ("ШРИФТ", Gui.Muted),
@@ -604,7 +604,7 @@ internal sealed partial class Workspace
             return;
         string relative = ToAssetPath(oldPath);
         string extension = Path.GetExtension(oldPath).ToLowerInvariant();
-        if (extension is ".scene" or ".cs" or "")
+        if (extension is ".scene" or "" || ScriptLanguage.ForExtension(extension) != null)
             return;
         EditorLog.Warning($"Если «{relative}» использовался в сценах или префабах, там его нужно выбрать заново.");
     }

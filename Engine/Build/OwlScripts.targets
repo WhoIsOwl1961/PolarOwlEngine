@@ -1,0 +1,21 @@
+<Project>
+  <Target Name="BuildOwlScripts" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_OwlStage>$(IntermediateOutputPath)OwlGenerated</_OwlStage>
+    </PropertyGroup>
+    <Exec StdOutEncoding="UTF-8" StdErrEncoding="UTF-8" WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="dotnet &quot;$(OwlEngineDir)OwlEditor.dll&quot; --compile-scripts &quot;$(_OwlStage)&quot;" />
+    <ReadLinesFromFile File="$(_OwlStage)/files.txt">
+      <Output TaskParameter="Lines" ItemName="_OwlPayload" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <Compile Include="$(_OwlStage)/Components.g.cs" />
+      <Content Include="$(_OwlStage)/%(_OwlPayload.Identity)">
+        <Link>OwlScripts/%(_OwlPayload.Identity)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </Content>
+    </ItemGroup>
+  </Target>
+</Project>

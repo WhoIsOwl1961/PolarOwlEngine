@@ -10,6 +10,21 @@ const string assembly = "Fixture";
 var testRoot = Directory.CreateTempSubdirectory("owl-export-qa-");
 try
 {
+    Check(ScriptLanguage.All.Length == 10 && ScriptLanguage.Default.Name == "C#", "десять языков, по умолчанию C#");
+    foreach (var language in ScriptLanguage.All)
+    {
+        Check(ScriptLanguage.Find(language.Name) == language &&
+            ScriptLanguage.ForExtension(language.Extension.ToUpperInvariant()) == language &&
+            (language == ScriptLanguage.Default || !string.IsNullOrWhiteSpace(language.NewScript("Demo"))),
+            "шаблон и распознавание расширения " + language.Name);
+    }
+    foreach (var language in ScriptLanguage.All.Skip(1))
+    {
+        string body = language.NewScript("Move");
+        Check(ScriptLanguage.UsesFrameApi(body.Split('\n')[0]) && body.Contains("tick(") && body.Contains("jumpPressed") && body.Contains("scaleX"),
+            "контракт кадра " + language.Name);
+    }
+    Check(!ScriptLanguage.UsesFrameApi(null) && !ScriptLanguage.UsesFrameApi("import sys"), "сохранение прежнего протокола");
     var warnings = new List<string>();
     string project = Path.Combine(testRoot.FullName, "Пробный проект");
     Directory.CreateDirectory(project);

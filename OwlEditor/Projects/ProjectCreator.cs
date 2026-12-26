@@ -6,7 +6,7 @@ using Engine.Serialization;
 namespace OwlEditor;
 
 /* Что указал человек в окне «Новый проект». */
-internal sealed record NewProjectRequest(string Name, string Location, string Company, ProjectTemplate Template, int Width, int Height, bool PixelArt);
+internal sealed record NewProjectRequest(string Name, string Location, string Company, ProjectTemplate Template, int Width, int Height, bool PixelArt, string ScriptLanguage = "C#");
 
 /*
  * Создание проекта игры: папка с .csproj и .sln (открывается в Visual Studio), project.owl,
@@ -60,6 +60,10 @@ internal static class ProjectCreator
     /* Проверить запрос: null — всё хорошо, иначе текст ошибки. */
     public static string? Validate(NewProjectRequest request)
     {
+        if (!ScriptLanguage.All.Any(language => language.Name == request.ScriptLanguage))
+            return "Неизвестный язык программирования.";
+        if (request.Template.Id.StartsWith("android-") && request.ScriptLanguage != "C#")
+            return "Шаблоны Android используют C#.";
         if (string.IsNullOrWhiteSpace(request.Name))
             return "Впиши название игры.";
         if (string.IsNullOrWhiteSpace(request.Location))
@@ -78,6 +82,9 @@ internal static class ProjectCreator
     public static string Create(NewProjectRequest request)
     {
         string folder = Path.Combine(request.Location, ToFolderName(request.Name));
+        var language = ScriptLanguage.Find(request.ScriptLanguage);
+        if (request.Template.Id.StartsWith("android-") && language != ScriptLanguage.Default)
+            throw new ArgumentException("Для Android требуется C#.");
         string code = ToCodeName(request.Name);
         Directory.CreateDirectory(folder);
         Directory.CreateDirectory(Path.Combine(folder, "Assets", "Scenes"));
@@ -87,12 +94,13 @@ internal static class ProjectCreator
         Directory.CreateDirectory(Path.Combine(folder, "Scripts"));
 
         // Значок: сова редактора (поменяй на свой — Assets/icon.png и icon.ico).
-        string owl = Path.Combine(AppContext.BaseDirectory, "Resources", "owl.png");
+        string owl = Path.Combine(AppContext.BaseDirectory, "Resources", "PolarOwl.png");
         bool hasIcon = File.Exists(owl);
         if (hasIcon)
         {
             File.Copy(owl, Path.Combine(folder, "Assets", "icon.png"), overwrite: true);
-            WriteIco(owl, Path.Combine(folder, "icon.ico"));
+            string icon = Path.Combine(AppContext.BaseDirectory, "PolarOwl.ico");
+            if (File.Exists(icon)) File.Copy(icon, Path.Combine(folder, "icon.ico"));
         }
 
         var settings = new ProjectSettings
@@ -105,17 +113,22 @@ internal static class ProjectCreator
             Icon = hasIcon ? "icon.png" : null,
             StudioName = string.IsNullOrWhiteSpace(request.Company) ? null : request.Company.Trim(),
             Template = request.Template.Id,
+            ScriptLanguage = language.Name,
         };
         settings.Save(Path.Combine(folder, ProjectSettings.FileName));
 
-        Write(Path.Combine(folder, code + ".csproj"), Csproj(code, settings, hasIcon));
+        Write(Path.Combine(folder, code + ".csproj"), Csproj(code, settings, File.Exists(Path.Combine(folder, "icon.ico"))));
         Write(Path.Combine(folder, code + ".sln"), Solution(code));
         Write(Path.Combine(folder, "Program.cs"), ProgramCs());
         Write(Path.Combine(folder, ".gitignore"), "bin/\nobj/\nBuild/\n.vs/\n.owl/\n*.user\nbuild-errors.txt\n");
         ProjectFiles.EnsureBuildScripts(folder);
 
         foreach (var (file, text) in request.Template.Scripts(code))
-            Write(Path.Combine(folder, "Scripts", file), text);
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            Write(Path.Combine(folder, "Scripts", name + language.Extension),
+                language == ScriptLanguage.Default ? text : language.NewScript(name));
+        }
 
         if (settings.Template is "android-app" or "android-game")
             MobileTemplates.WriteProject(folder, settings);
@@ -127,7 +140,7 @@ internal static class ProjectCreator
     }
 
     private static void Write(string path, string text) =>
-        File.WriteAllText(path, text.Replace("\r\n", "\n").Replace("\n", "\r\n"), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        File.WriteAllText(path, text.Replace("\r\n", "\n").Replace("\n", "\r\n"), new UTF8Encoding(encoderShouldEmitUTF8Identifier: !path.EndsWith(".go") && !path.EndsWith(".lua") && !path.EndsWith(".java")));
 
     private static string Csproj(string code, ProjectSettings settings, bool hasIcon) => $"""
         <Project Sdk="Microsoft.NET.Sdk">
@@ -151,8 +164,10 @@ internal static class ProjectCreator
             <DefaultItemExcludes>$(DefaultItemExcludes);Build\**;.owl\**;Android\**</DefaultItemExcludes>
           </PropertyGroup>
 
-          <!-- Движок NightOwl Engine. Путь редактор обновляет сам при открытии проекта. -->
+          <!-- Движок Polar Owl Engine. Путь редактор обновляет сам при открытии проекта. -->
           <Import Project="{SecurityElement.Escape(ProjectFiles.EnginePropsPath)}" />
+
+          {(settings.ScriptLanguage == "C#" ? "" : """<Import Project="$(OwlEngineDir)OwlScripts.targets" />""")}
 
           <!-- Ресурсы и настройки игры — рядом с .exe. -->
           <ItemGroup>
@@ -201,37 +216,6 @@ internal static class ProjectCreator
         ProjectGame.Launch();
 
         """;
-
-    /* Значок .ico из PNG (Windows понимает PNG внутри .ico, если сторона ≤ 256). */
-    private static void WriteIco(string pngPath, string icoPath)
-    {
-        try
-        {
-            byte[] png = File.ReadAllBytes(pngPath);
-            int width = (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19];
-            int height = (png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23];
-            if (width > 256 || height > 256)
-                return;
-            using var stream = File.Create(icoPath);
-            using var writer = new BinaryWriter(stream);
-            writer.Write((ushort)0); // зарезервировано
-            writer.Write((ushort)1); // тип: значок
-            writer.Write((ushort)1); // одна картинка
-            writer.Write((byte)(width == 256 ? 0 : width));
-            writer.Write((byte)(height == 256 ? 0 : height));
-            writer.Write((byte)0); // палитра
-            writer.Write((byte)0);
-            writer.Write((ushort)1); // плоскости
-            writer.Write((ushort)32); // бит на пиксель
-            writer.Write(png.Length);
-            writer.Write(6 + 16); // данные сразу за заголовком
-            writer.Write(png);
-        }
-        catch (Exception exception)
-        {
-            EditorLog.Warning("Не удалось сделать icon.ico: " + exception.Message);
-        }
-    }
 
     private static string Transliterate(char c)
     {

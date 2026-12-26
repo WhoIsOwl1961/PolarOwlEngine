@@ -3,3 +3,5 @@ obj/
 .vs/
 *.user
 Build/
+
+!Engine/Build/

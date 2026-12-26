@@ -30,7 +30,7 @@ internal static class ProjectTemplates
             Title = "2D",
             Description = "Пустая сцена и пример скрипта. Дальше всё — в редакторе.",
             Scene = _ => EmptyScene("#1B1F2AFF"),
-            Scripts = ns => new Dictionary<string, string> { ["Rotator.cs"] = RotatorScript(ns) },
+            Scripts = ns => new Dictionary<string, string> { ["Rotator.cs"] = ScriptLanguage.NativeScript(ns, "Rotator", 90) },
         },
         new ProjectTemplate
         {
@@ -50,19 +50,7 @@ internal static class ProjectTemplates
                 data["objects"]![2]!["components"]!.AsArray().Add(new JsonObject { ["type"] = ns + ".Spin3D" });
                 return data;
             },
-            Scripts = ns => new Dictionary<string,string> { ["Spin3D.cs"] = $$"""
-                using Engine.Scenes;
-                namespace {{ns}};
-                public sealed class Spin3D : Component
-                {
-                    public float Speed { get; set; } = 45;
-                    protected override void Update(float dt)
-                    {
-                        if (GetComponent<Model3D>() is { } model)
-                            model.Rotation += System.Numerics.Vector3.UnitY * Speed * dt;
-                    }
-                }
-                """ }
+            Scripts = ns => new Dictionary<string,string> { ["Spin3D.cs"] = ScriptLanguage.NativeScript(ns, "Spin3D", 45) }
         },
         MobileTemplates.Create(false),
         MobileTemplates.Create(true),
@@ -79,28 +67,4 @@ internal static class ProjectTemplates
         ["objects"] = new JsonArray(),
     };
 
-    // ---------- Скрипты ----------
-
-    private static string RotatorScript(string ns) => $$"""
-        using Engine.Scenes;
-
-        namespace {{ns}};
-
-        /*
-         * Пример скрипта: крутит объект. Повесь его на любой объект в редакторе
-         * (Инспектор → «Добавить компонент» → Rotator) и нажми «Играть».
-         * Публичные свойства с get и set видны в инспекторе и сохраняются в сцене.
-         */
-        public sealed class Rotator : Component
-        {
-            /* Скорость вращения, градусов в секунду. */
-            public float DegreesPerSecond { get; set; } = 90f;
-
-            protected override void Update(float dt)
-            {
-                Transform.Rotation += DegreesPerSecond * MathF.PI / 180f * dt;
-            }
-        }
-
-        """;
 }

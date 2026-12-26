@@ -8,7 +8,7 @@ new Gallery(args.Contains("--smoke")).Run();
 
 sealed class Gallery(bool smoke) : Game(new GameConfig
 {
-    Title = "NightOwl 3D   |   WASD orbit   Q/E zoom   Tab projection   Space pause   Esc exit",
+    Title = "Polar Owl Engine 3D   |   WASD orbit   Q/E zoom   Tab projection   Space pause   Esc exit",
     Width = 960, Height = 540, MaxFps = 60, SaveFolder = "OneOwlStep/Sandbox3D"
 })
 {

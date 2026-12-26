@@ -24,7 +24,7 @@ internal sealed class ScriptCompiler
     }
 
     /* Сейчас идёт сборка. */
-    public bool IsBuilding => _build is { IsCompleted: false };
+    public bool IsBuilding => _build != null;
 
     /* Подгруженная сборка со скриптами или null. */
     public Assembly? Assembly { get; private set; }

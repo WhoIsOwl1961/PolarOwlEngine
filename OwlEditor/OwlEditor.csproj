@@ -29,7 +29,9 @@
     <None Include="..\Engine\Build\OwlEngine.props" Link="OwlEngine.props" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Engine\Build\Brutal.props" Link="Brutal.props" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\Engine\Build\owl-build.ps1" Link="owl-build.ps1" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Resources\owl.png" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\Scripting.md" LogicalName="OwlEditor.Scripting.md" />
+    <None Include="..\Engine\Build\OwlScripts.targets" Link="OwlScripts.targets" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="PolarOwl.ico" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Resources\PolarOwl.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

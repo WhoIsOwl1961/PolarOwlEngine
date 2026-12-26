@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../OwlEditor/Projects/ScriptLanguage.cs" Link="ScriptLanguage.cs" />
     <Compile Include="../OwlEditor/Projects/WindowsRelease.cs" Link="WindowsRelease.cs" />
     <Compile Include="../OwlEditor/Projects/GameBuilder.cs" Link="GameBuilder.cs" />
     <Compile Include="../OwlEditor/Projects/DotnetRunner.cs" Link="DotnetRunner.cs" />

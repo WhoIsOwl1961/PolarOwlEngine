@@ -68,6 +68,8 @@ public sealed class ProjectSettings
     /* Каким шаблоном создан проект (для справки). */
     public string? Template { get; set; }
 
+    public string ScriptLanguage { get; set; } = "C#";
+
     /* Прочитать настройки из файла. Файла нет или он испорчен — настройки по умолчанию. */
     public static ProjectSettings Load(string path)
     {
