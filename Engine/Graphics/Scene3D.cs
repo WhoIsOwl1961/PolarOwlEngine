@@ -60,6 +60,7 @@ public sealed class Scene3D
         if (!Objects.Remove(item)) return false;
         item.Mesh = Mesh3D.Cube;
         item.LowDetailMesh = null;
+        item.AdaptiveLod = false;
         item.LodThreshold = .025f;
         item.WorldOverride = null;
         item.Visible = true;
@@ -84,6 +85,9 @@ public sealed class MeshRenderer(Mesh3D mesh)
 {
     internal Matrix4x4? WorldOverride;
     public Mesh3D? LowDetailMesh { get; set; }
+    /// <summary>For a unit-diameter sphere at the origin, select shared meshes by pixel height.
+    /// Takes precedence over <see cref="LowDetailMesh"/>.</summary>
+    public bool AdaptiveLod { get; set; }
     // Projected bounding box height as a fraction of the viewport.
     public float LodThreshold { get; set; } = .025f;
     public Mesh3D Mesh { get; set; } = mesh;

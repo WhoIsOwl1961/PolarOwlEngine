@@ -52,6 +52,8 @@ internal sealed class EditorApp : IDisposable
         try
         {
             Glfw.WindowHint(GlfwWindowHint.ContextVersionMajor, 4);
+            if (projectToOpen is "--compare-lod" or "--check-performance" or "--check-3d")
+                Glfw.WindowHint(GlfwWindowHint.Visible, Glfw.Constants.GLFW_FALSE);
             Glfw.WindowHint(GlfwWindowHint.ContextVersionMinor, 1);
             Glfw.WindowHint(GlfwWindowHint.OpenGlProfile, Glfw.Constants.GLFW_OPENGL_CORE_PROFILE);
             Glfw.WindowHint(GlfwWindowHint.Resizable, Glfw.Constants.GLFW_TRUE);
@@ -86,14 +88,16 @@ internal sealed class EditorApp : IDisposable
 
             Sprites = new SpriteBatch(1280, 720);
             InitImGui();
-            if (projectToOpen == "--benchmark")
+            if (projectToOpen is "--benchmark" or "--compare-lod")
             {
+                bool compare = projectToOpen == "--compare-lod";
                 Window.VSync = false;
                 using var buffer = new RenderTarget();
                 Console.WriteLine(StressScene.Header);
                 for (int r = 0; r < StressScene.Widths.Length; r++)
-                for (int i = 0; i < StressScene.Labels.Length; i++)
+                for (int i = compare ? StressScene.ClassicMillion : 0; i < StressScene.Labels.Length; i++)
                 {
+                    if (compare && StressScene.Widths[r] != 1920) continue;
                     using var test = new StressScene(i,r);
                     while (!test.Done)
                     {

@@ -35,6 +35,13 @@ internal sealed partial class Workspace
         }
         ImGui.NewLine();
         int selectedWidth = _selectedRun.Width;
+        var baseline = _runs.Find(x => x.Width == selectedWidth && x.Kind == StressScene.ClassicMillion);
+        var adaptive = _runs.Find(x => x.Width == selectedWidth && x.Kind == StressScene.AdaptiveMillion);
+        if (baseline != null && adaptive != null && baseline.History.Fps > 0)
+        {
+            ImGui.Text($"1 млн сфер   ·   {baseline.History.Fps:F1} → {adaptive.History.Fps:F1} FPS   ·   ×{adaptive.History.Fps / baseline.History.Fps:F2}");
+            Gui.Colored(Gui.Muted, "Авто: детализация по размеру на экране и кеш статических объектов.");
+        }
         double max = Math.Max(60, _runs.Where(x => x.Width == selectedWidth).Max(x => x.History.Fps));
         var draw = ImGui.GetWindowDrawList();
         foreach (var run in _runs)

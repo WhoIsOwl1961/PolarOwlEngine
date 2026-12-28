@@ -32,7 +32,7 @@ internal static class Program
             return 0;
         }
         Directory.SetCurrentDirectory(AppContext.BaseDirectory); // imgui.ini и относительные пути — рядом с редактором
-        bool check = args.Length > 0 && args[0] is "--check-3d" or "--check-performance" or "--benchmark";
+        bool check = args.Length > 0 && args[0] is "--check-3d" or "--check-performance" or "--benchmark" or "--compare-lod";
         if (!check) EditorLog.Install();
         try
         {

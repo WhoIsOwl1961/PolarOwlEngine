@@ -13,7 +13,7 @@
     <ApplicationIcon>PolarOwl.ico</ApplicationIcon>
     <Product>Polar Owl Engine Editor</Product>
     <Company>One Owl Step</Company>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
   </PropertyGroup>
 
   <ItemGroup>

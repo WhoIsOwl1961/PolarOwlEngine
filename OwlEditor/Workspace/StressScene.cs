@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Numerics;
 using Engine;
 using Engine.Graphics;
@@ -12,9 +13,20 @@ namespace OwlEditor;
 // Independent of the project, including its RNG, physics world, assets and time scale.
 internal sealed class StressScene : IDisposable
 {
+    private const int BaseLodCount = 8_192;
+    private static readonly int[] LodCounts = [BaseLodCount, BaseLodCount * 3 / 2, BaseLodCount * 2,
+        BaseLodCount * 5, BaseLodCount * 8, BaseLodCount * 10, 1_000_000];
+    private static readonly NumberFormatInfo CountFormat = new() { NumberGroupSeparator = " " };
     internal static readonly string[] Labels = ["1 000 спрайтов", "10 000 спрайтов", "50 000 спрайтов", "100 000 спрайтов",
         "2 000 тел Box2D", "20 000 частиц", "3D · 120 кубов", "3D · 120 сфер", "3D · 480 сфер и свет",
-        "20 000 частиц GPU", "3D · 8 192 LOD"];
+        "20 000 частиц GPU", .. LodCounts.Select(n => $"3D · {n.ToString("N0", CountFormat)} LOD"),
+        "3D · 1 млн · авто"];
+    internal static readonly int AdaptiveMillion = Labels.Length - 1;
+    internal static readonly int ClassicMillion = AdaptiveMillion - 1;
+    internal static readonly int FirstLod = AdaptiveMillion - LodCounts.Length;
+    internal static readonly string[] Choices = Labels.Select((label, i) => i == AdaptiveMillion ?
+        "3D · 1 000 000 · адаптивный LOD и кеш" : i < FirstLod ? label :
+        $"{label}   ×{LodCounts[i - FirstLod] / (double)BaseLodCount:0.#}").ToArray();
     internal static readonly int[] Widths = [1280,1920,2560,3840];
     internal const int Warmup = 20, Samples = 180;
     private readonly GpuTimer timer = new();
@@ -33,6 +45,8 @@ internal sealed class StressScene : IDisposable
     public int Kind { get; }
     public int Width { get; }
     public int Height => Width * 9 / 16;
+    internal int ReducedObjects => renderer?.Reduced ?? 0;
+    internal int CulledObjects => renderer?.Culled ?? 0;
     public PerfHistory History { get; } = new();
     public bool Warming => frame <= Warmup;
     public bool SamplingDone => History.Count >= Samples ||
@@ -45,25 +59,37 @@ internal sealed class StressScene : IDisposable
     {
         Kind = kind;
         Width = Widths[resolution];
-        int count = kind switch {0=>1000,1=>10000,2=>50000,3=>100000,4=>2000,5=>20000,9=>20000,10=>8192,8=>480,_=>120};
-        positions = new Vector2[count];
-        speeds = new Vector2[count];
-        var random = new Random(73);
+        bool lod = kind >= FirstLod;
+        int count = kind == AdaptiveMillion ? LodCounts[^1] : lod ? LodCounts[kind - FirstLod] :
+            kind switch {0=>1000,1=>10000,2=>50000,3=>100000,4=>2000,5=>20000,9=>20000,8=>480,_=>120};
+        bool threeD = lod || kind is >= 6 and <= 8;
+        positions = threeD ? [] : new Vector2[count];
+        speeds = threeD ? [] : new Vector2[count];
         try
         {
-            if (kind == 10)
+            if (lod)
             {
                 renderer = new Renderer3D();
                 world.Camera.Orthographic = true;
                 world.Camera.Position = new(0,0,10);
-                world.Camera.Height = 64;
+                // Fit every sphere, including the outer columns, at each load level.
+                float aspect = Width / (float)Height;
+                int columns = (int)MathF.Ceiling(MathF.Sqrt(count * aspect));
+                int rows = (count + columns - 1) / columns;
+                world.Camera.Height = MathF.Max(rows, columns / aspect);
+                world.Objects.EnsureCapacity(count);
                 var ball = Mesh3D.Sphere();
                 var low = Mesh3D.Sphere(12,6);
                 for (int i=0; i<count; i++)
-                    world.Add(ball,new(i%128-63.5f,i/128-31.5f,0),new(.65f),Color.Gold).LowDetailMesh = low;
+                {
+                    var sphere = world.Add(ball, new(i%columns - (columns-1)*.5f, i/columns - (rows-1)*.5f, 0),
+                        new(.65f), Color.Gold);
+                    sphere.LowDetailMesh = low;
+                    sphere.AdaptiveLod = kind == AdaptiveMillion;
+                }
                 return;
             }
-            if (kind is >= 6 and <= 8)
+            if (threeD)
             {
                 renderer = new Renderer3D();
                 Mesh3D mesh = kind == 6 ? Mesh3D.Cube : Mesh3D.Sphere();
@@ -77,6 +103,7 @@ internal sealed class StressScene : IDisposable
                         new(.65f), i%3 == 0 ? Color.Gold : Color.Blue);
                 return;
             }
+            var random = new Random(73);
             dot = Texture.CreateCircle(16, Color.White);
             if (kind == 4) physics.Physics.Gravity = Vector2.Zero;
             for (int i=0; i<count; i++)
@@ -108,7 +135,7 @@ internal sealed class StressScene : IDisposable
 
     private void Advance()
     {
-        if (particles != null || Kind == 10) return;
+        if (particles != null || Kind >= FirstLod) return;
         if (renderer != null)
         {
             float t = frame * .025f;
@@ -182,7 +209,11 @@ internal sealed class StressScene : IDisposable
             OpenGl.BlendFuncSeparate(OpenGl.GL_SRC_ALPHA,OpenGl.GL_ONE_MINUS_SRC_ALPHA,OpenGl.GL_ONE,OpenGl.GL_ONE_MINUS_SRC_ALPHA);
             OpenGl.ClearColor(float4.Rgb(.022f,.036f,.07f));
             OpenGl.Clear(GlClearBit.Color);
-            if (renderer != null) renderer.Draw(world, Width/(float)Height);
+            if (renderer != null)
+            {
+                if (Kind == AdaptiveMillion) renderer.DrawStatic(world, Width/(float)Height, Height);
+                else renderer.Draw(world, Width/(float)Height, Height);
+            }
             else
             {
                 batch.SetScreenSize(1280,720);
@@ -216,10 +247,11 @@ internal sealed class StressScene : IDisposable
         if (!Warming)
             pendingFrame = new(0, update, render, null, bytes,
                 batch.DrawCalls + Renderer3D.SubmittedDraws - calls, batch.SpritesDrawn,
-                batch.SpritesDrawn * 2L + Renderer3D.SubmittedTriangles - triangles, positions.Length, bodies.Count,
+                batch.SpritesDrawn * 2L + Renderer3D.SubmittedTriangles - triangles,
+                renderer != null ? world.Objects.Count : positions.Length, bodies.Count,
                 Kind == 4 ? physics.Physics.StepMs : 0, ram, PerfFrame.EstimatedBytes,
                 frame, Epoch, Scope: deferCompletion ? "stress-editor-loop" : "stress-isolated",
-                Width: Width, Height: Height);
+                Width: Width, Height: Height, Geometry: RenderStats.Capture(renderer));
         if (!deferCompletion)
         {
             long swapStart = Stopwatch.GetTimestamp();
@@ -241,14 +273,14 @@ internal sealed class StressScene : IDisposable
         timer.Poll(History, Epoch);
         if (SamplingDone && drainStart == 0) drainStart = Stopwatch.GetTimestamp();
     }
-    public const string Header = "mode,scenario,width,height,frames,fps,low_1pct,mean_ms,worst_ms,cpu_mean_ms,gpu_mean_ms,alloc_mean_bytes,draw_calls,sprites,triangles,bodies,working_set_bytes,texture_target_bytes,gpu_samples,gpu_coverage_pct,swap_mean_ms,background_wait_mean_ms,p95_ms,p99_ms,capture_scope";
+    public const string Header = "mode,scenario,width,height,frames,fps,low_1pct,mean_ms,worst_ms,cpu_mean_ms,gpu_mean_ms,alloc_mean_bytes,draw_calls,sprites,triangles,bodies,working_set_bytes,texture_target_bytes,gpu_samples,gpu_coverage_pct,swap_mean_ms,background_wait_mean_ms,p95_ms,p99_ms,capture_scope," + RenderStats.Header;
     public string Result(string mode)
     {
         var h = History;
         h.Summarize();
         var f = h[0];
         string low = h.Count >= 100 ? h.Low.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) : "";
-        return FormattableString.Invariant($"{mode},{Labels[Kind]},{Width},{Height},{h.Count},{h.Fps:F2},{low},{h.Mean:F3},{h.Worst:F3},{h.Cpu:F3},{h.Gpu:F3},{h.Alloc:F0},{f.Calls},{f.Sprites},{f.Triangles},{f.Bodies},{f.Ram},{f.Graphics},{h.GpuSamples},{100.0*h.GpuSamples/h.Count:F2},{h.Swap:F3},{h.BackgroundWait:F3},{h.P95:F3},{h.P99:F3},{f.Scope}");
+        return FormattableString.Invariant($"{mode},{Labels[Kind]},{Width},{Height},{h.Count},{h.Fps:F2},{low},{h.Mean:F3},{h.Worst:F3},{h.Cpu:F3},{h.Gpu:F3},{h.Alloc:F0},{f.Calls},{f.Sprites},{f.Triangles},{f.Bodies},{f.Ram},{f.Graphics},{h.GpuSamples},{100.0*h.GpuSamples/h.Count:F2},{h.Swap:F3},{h.BackgroundWait:F3},{h.P95:F3},{h.P99:F3},{f.Scope},{RenderStats.Csv(f.Geometry)}");
     }
 
     public void Dispose()

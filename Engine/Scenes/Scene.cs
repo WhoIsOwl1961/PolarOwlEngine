@@ -326,7 +326,8 @@ public partial class Scene
         using var profile = CpuProfiler.Scope("Render.Scene");
         if (BeforeDraw is not null)
             using (CpuProfiler.Scope("Render.BeforeDraw")) BeforeDraw.Invoke();
-        Draw3D((float)sprites.ScreenWidth / sprites.ScreenHeight);
+        Draw3D((float)sprites.ScreenWidth / sprites.ScreenHeight,
+            viewportHeight: _game?.Screen?.ViewportHeight ?? sprites.ScreenHeight);
         using (CpuProfiler.Scope("Render.2D.BuildQueue"))
         {
             _worldQueue.Clear();

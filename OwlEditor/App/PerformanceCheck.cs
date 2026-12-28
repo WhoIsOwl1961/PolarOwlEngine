@@ -20,6 +20,9 @@ internal static class PerformanceCheck
         CheckHistory();
         CheckQueryRing();
         CheckCpuDetailHistory();
+        int[] lodCounts = [8_192, 12_288, 16_384, 40_960, 65_536, 81_920, 1_000_000];
+        Require(StressScene.AdaptiveMillion - StressScene.FirstLod == lodCounts.Length &&
+            StressScene.Labels[StressScene.ClassicMillion] == "3D · 1 000 000 LOD", "original LOD loads plus adaptive million");
         long before = PerfFrame.EstimatedBytes;
         using (var target = new RenderTarget())
         {
@@ -34,15 +37,32 @@ internal static class PerformanceCheck
                     scene.CompleteFrame(10 + i, 2, 0, detail ? CpuProfiler.EndFrame() : null);
                 }
                 var h = scene.History;
-                if ((kind is >= 6 and <= 10 && h[0].Calls != 1) ||
+                if (kind == StressScene.AdaptiveMillion)
+                {
+                    Require(h[0].Geometry is { Visible: 1_000_000, Culled: 0, Lod4: 1_000_000, CacheHit: true,
+                        UploadBytes: 0, SourceTriangles: 960_000_000, DrawnTriangles: 2_000_000 } &&
+                        h[0].Triangles == 2_000_000 && h[0].Objects == 1_000_000, "one million cached sphere impostors");
+                }
+                else if (kind >= StressScene.FirstLod)
+                {
+                    int count = lodCounts[kind - StressScene.FirstLod];
+                    // Sphere(12,6) has 120 triangles. A clipped grid or wrong LOD breaks this invariant.
+                    Require(h[0].Objects == count && h[0].Sprites == 0 && h[0].Triangles == 120L * count &&
+                        scene.ReducedObjects == count && scene.CulledObjects == 0 &&
+                        h[0].Geometry is { CacheHit: false } g && g.Lod1 == count && g.UploadBytes == count*80L &&
+                        StressScene.Labels[kind].Replace(" ", "") == $"3D·{count}LOD", $"{count} visible LOD spheres");
+                }
+                if ((kind >= 6 && h[0].Calls != 1) ||
                     (kind == 9 && h[0].Sprites != 20000) ||
-                    (kind == 10 && h[0].Triangles != 114 * 64 * 120) ||
                     h.Count != 3 || h[0].FrameId != StressScene.Warmup + 3 || h[0].Ms != 32 || h[2].Ms != 30 || h[0].Swap != 2 ||
                     h[0].Scope != "stress-editor-loop" || h[0].Calls < 1 || h[0].Triangles <= 0 ||
                     (kind==4 && h[0].Bodies != 2000) || (kind==3 && h[0].Sprites != 100000))
                     throw new Exception("Invalid counters: "+StressScene.Labels[kind]);
                 if (kind == 0) Require(h.CpuDetailSamples == 1 && h[0].Detail is { } captured &&
                     captured.Entries.Any(e => e.Name == "Editor.Stress.Update"), "same stress frame CPU snapshot");
+                if (scene.Result("check").Split(',').Length != StressScene.Header.Split(',').Length ||
+                    h.Rows().Select(row => row.Split(',').Length).Distinct().Count() != 1)
+                    throw new Exception($"Stress CSV column count: {kind}");
                 Console.WriteLine($"PASS {kind}  {h[0].Csv}");
             }
         }

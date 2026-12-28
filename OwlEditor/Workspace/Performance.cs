@@ -4,11 +4,31 @@ using Engine.Graphics;
 
 namespace OwlEditor;
 
+// Snapshot values, not the renderer or its reusable counters. Selected frames survive scene unload.
+internal readonly record struct RenderStats(int Full, int Lod1, int Lod2, int Lod3, int Lod4,
+    int Culled, long SourceTriangles, long DrawnTriangles, long UploadBytes, bool CacheHit)
+{
+    public int Visible => Full + Lod1 + Lod2 + Lod3 + Lod4;
+    public static RenderStats? Capture(Renderer3D? renderer)
+    {
+        if (renderer == null) return null;
+        var counts = renderer.LodCounts;
+        return new(counts[0], counts[1], counts[2], counts[3], counts[4], renderer.Culled,
+            renderer.SourceTriangles, renderer.LastTriangles, renderer.LastUploadBytes, renderer.StaticCacheHit);
+    }
+
+    public const string Header = "visible_3d,culled_3d,lod0,lod1,lod2,lod3,lod4,source_triangles_3d,drawn_triangles_3d,instance_upload_bytes,static_cache_hit";
+    public static string Csv(RenderStats? stats) => stats is { } s ?
+        FormattableString.Invariant($"{s.Visible},{s.Culled},{s.Full},{s.Lod1},{s.Lod2},{s.Lod3},{s.Lod4},{s.SourceTriangles},{s.DrawnTriangles},{s.UploadBytes},{(s.CacheHit ? 1 : 0)}") :
+        ",,,,,,,,,,";
+}
+
 // Preserve the original CSV columns in their original order; append the capture metadata.
 internal readonly record struct PerfFrame(double Ms, double? Update, double? Render, double? Gpu,
     long? Alloc, long? Calls, int? Sprites, long? Triangles, int? Objects, int? Bodies, double? Physics,
     long? Ram, long? Graphics, long FrameId = 0, long Epoch = 0, double? Swap = null,
-    double? BackgroundWait = null, string Scope = "", int Width = 0, int Height = 0, CpuProfileFrame? Detail = null, long? DetailAllocated = null)
+    double? BackgroundWait = null, string Scope = "", int Width = 0, int Height = 0, CpuProfileFrame? Detail = null,
+    long? DetailAllocated = null, RenderStats? Geometry = null)
 {
     internal static long EstimatedBytes => Texture.LiveBytes + RenderTarget.LiveBytes;
     internal static string Header => "frame_ms,update_ms,render_cpu_ms,gpu_ms,allocated_bytes,draw_calls,sprites,triangles,objects,bodies,physics_last_ms,working_set_bytes,texture_target_bytes,frame_id,epoch,swap_ms,background_wait_ms,capture_scope,width,height,gpu_measured";
@@ -219,9 +239,9 @@ internal sealed class PerfHistory
 
     public IEnumerable<string> Rows()
     {
-        yield return PerfFrame.Header + ",capture_gpu_samples,capture_frames," + PerfFrame.DetailHeader;
+        yield return PerfFrame.Header + ",capture_gpu_samples,capture_frames," + PerfFrame.DetailHeader + "," + RenderStats.Header;
         for (int i = Count - 1; i >= 0; i--)
-            yield return FormattableString.Invariant($"{this[i].Csv},{GpuSamples},{Count},{this[i].DetailCsv}");
+            yield return FormattableString.Invariant($"{this[i].Csv},{GpuSamples},{Count},{this[i].DetailCsv},{RenderStats.Csv(this[i].Geometry)}");
     }
 
     public IEnumerable<string> CpuRows()

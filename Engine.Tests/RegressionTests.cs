@@ -18,6 +18,7 @@ internal static class RegressionTests
         DestroyCallbacks(check);
         UnityLifecycle(check);
         CpuProfilerTests.Run(check);
+        Lod3DTests.Run(check);
         ColdLoadProfileTests.Run(check);
     }
 

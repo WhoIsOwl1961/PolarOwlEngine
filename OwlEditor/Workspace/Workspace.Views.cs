@@ -530,7 +530,7 @@ internal sealed partial class Workspace
         sprites.SetScreenSize(_sceneWidth, _sceneHeight);
         if (_mode3D)
         {
-            scene.Draw3D((float)_sceneWidth/_sceneHeight, _eye, _grid3D ? _lines3D : null);
+            scene.Draw3D((float)_sceneWidth/_sceneHeight, _eye, _grid3D ? _lines3D : null, _sceneHeight);
             Handles3D(sprites);
             return;
         }
@@ -600,7 +600,7 @@ internal sealed partial class Workspace
         }
         else if (game.Scene is { } scene)
         {
-            scene.Draw3D((float)game.ScreenWidth/game.ScreenHeight);
+            scene.Draw3D((float)game.ScreenWidth/game.ScreenHeight, viewportHeight: screen.ViewportHeight);
             scene.DrawEditor(sprites, scene.Camera.GetViewMatrix(game.ScreenWidth, game.ScreenHeight), Matrix3x2.Identity);
         }
         OpenGl.Disable(GlCapability.ScissorTest);

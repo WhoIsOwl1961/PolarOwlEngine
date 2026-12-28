@@ -13,12 +13,13 @@ public sealed class Model3D : Component
     public Vector3 Rotation { get; set; }
     public Vector3 Scale { get; set; } = Vector3.One;
     public Color Tint { get; set; } = new(.22f,.72f,.87f);
+    /// <summary>Adjust sphere detail to the projected size in pixels. Other shapes keep their usual meshes.</summary>
+    public bool AdaptiveLod { get; set; }
 
-    private static readonly Mesh3D SmallBall = Mesh3D.Sphere(16, 8),
-        SmallCapsule = Round(true, 16), SmallCylinder = Round(false, 16);
+    private static readonly Mesh3D SmallCapsule = Round(true, 16), SmallCylinder = Round(false, 16);
     internal Mesh3D? LowDetail => Shape switch
     {
-        Primitive3D.Sphere => SmallBall, Primitive3D.Capsule => SmallCapsule,
+        Primitive3D.Sphere => Lod3D.MediumSphere, Primitive3D.Capsule => SmallCapsule,
         Primitive3D.Cylinder => SmallCylinder, _ => null
     };
     private static readonly Mesh3D Ball = Mesh3D.Sphere();
@@ -111,8 +112,10 @@ public partial class Scene
     private Predicate<Component>? _stale3D;
     private Renderer3D? _gpu3D;
     private readonly Scene3D _world3D = new();
+    internal Renderer3D? FrameRenderer => _world3D.Objects.Count == 0 ? null : _gpu3D;
 
-    internal void Draw3D(float aspect, Camera3D? view = null, List<MeshRenderer>? grid = null)
+    internal void Draw3D(float aspect, Camera3D? view = null, List<MeshRenderer>? grid = null,
+        int viewportHeight = 0)
     {
         using var profile = CpuProfiler.Scope("Render.3D.Scene");
         if (_models.Count != 0 || _cameras.Count != 0)
@@ -123,6 +126,7 @@ public partial class Scene
         }
         if (_models.Count == 0 && grid == null)
         {
+            _gpu3D?.InvalidateStatic();
             _world3D.Objects.Clear();
             return;
         }
@@ -135,18 +139,45 @@ public partial class Scene
         var direction = camera.Target-camera.Position;
         if (direction.LengthSquared()<1e-8f) camera.Target = camera.Position-Vector3.UnitZ;
         camera.Up = Vector3.Cross(direction,Vector3.UnitY).LengthSquared()<1e-8f ? Vector3.UnitZ : Vector3.UnitY;
-        _world3D.Objects.Clear();
-        if (grid != null) _world3D.Objects.AddRange(grid);
+        // Keep the previous order and compare values while synchronising the scene.
+        // A parent may have moved even if this model's local properties did not.
+        var items = _world3D.Objects;
+        if (grid != null)
+        {
+            items.Clear();
+            items.AddRange(grid);
+        }
+        bool changed = grid != null;
+        int next = grid?.Count ?? 0;
         foreach (var m in _models)
         {
             if (!m.IsActiveAndEnabled) continue;
-            m.Instance.Mesh = m.Geometry;
-            m.Instance.LowDetailMesh = m.LowDetail;
-            m.Instance.Color = m.Tint;
-            m.Instance.WorldOverride = m.World;
-            _world3D.Objects.Add(m.Instance);
+            var item = m.Instance;
+            var world = m.World;
+            var mesh = m.Geometry;
+            var low = m.LowDetail;
+            bool adaptive = m.AdaptiveLod && m.Shape == Primitive3D.Sphere;
+            if (next == items.Count) { items.Add(item); changed = true; }
+            else if (items[next] != item) { items[next] = item; changed = true; }
+            next++;
+            if (item.Mesh == mesh && item.LowDetailMesh == low && item.AdaptiveLod == adaptive &&
+                item.Color == m.Tint && item.WorldOverride == world) continue;
+            changed = true;
+            item.Mesh = mesh;
+            item.LowDetailMesh = low;
+            item.AdaptiveLod = adaptive;
+            item.Color = m.Tint;
+            item.WorldOverride = world;
         }
-        if (_world3D.Objects.Count != 0)
-            (_gpu3D ??= new Renderer3D()).Draw(_world3D, aspect);
+        if (next < items.Count)
+        {
+            items.RemoveRange(next, items.Count - next);
+            changed = true;
+        }
+        if (changed) _gpu3D?.InvalidateStatic();
+        if (next == 0) return;
+        _gpu3D ??= new Renderer3D();
+        if (grid != null) _gpu3D.Draw(_world3D, aspect, viewportHeight);
+        else _gpu3D.DrawStatic(_world3D, aspect, viewportHeight);
     }
 }

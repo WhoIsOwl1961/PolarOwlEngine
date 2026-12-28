@@ -355,6 +355,14 @@ internal sealed partial class Workspace
         var type = property.Type;
         var underlying = Nullable.GetUnderlyingType(type);
         string label = property.Name;
+        if (component is Model3D model && label == nameof(Model3D.AdaptiveLod))
+        {
+            if (model.Shape != Primitive3D.Sphere) return;
+            bool adaptive = model.AdaptiveLod;
+            if (ImGui.Checkbox("Адаптивный LOD"u8, ref adaptive)) model.AdaptiveLod = adaptive;
+            Gui.Tooltip("Пять уровней по размеру на экране. При диаметре меньше 3 пикселей круглая сфера рисуется двумя треугольниками.");
+            return;
+        }
         object? value = property.GetValue(component);
 
         if (underlying is not null && (underlying == typeof(RectInt) || underlying == typeof(RectF) || underlying == typeof(Color)

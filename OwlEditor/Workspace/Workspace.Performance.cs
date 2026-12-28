@@ -111,7 +111,7 @@ internal sealed partial class Workspace
             _ramBytes, PerfFrame.EstimatedBytes, frameId, _profileEpoch, Scope:
             _profileTransitionFrame ? "editor-scene-transition" :
                 IsPlaying ? (_profileStepThisFrame ? "editor-step" : "editor-play") : "editor-edit",
-            Width: _gameWidth, Height: _gameHeight);
+            Width: _gameWidth, Height: _gameHeight, Geometry: RenderStats.Capture(scene?.FrameRenderer));
     }
 
     // Called at the end of the SAME editor loop, after swap/idle time has been measured.
@@ -247,6 +247,15 @@ internal sealed partial class Workspace
         ImGui.Text($"Swap {TimeText(f.Swap)} мс · фоновая пауза {TimeText(f.BackgroundWait)} мс · Box2D {TimeText(f.Physics)} мс (последний шаг)");
         ImGui.Text($"Объекты {NumberText(f.Objects)}   ·   тела {NumberText(f.Bodies)}   ·   спрайты {NumberText(f.Sprites)}");
         ImGui.Text($"Draw calls {NumberText(f.Calls)}   ·   треугольники {NumberText(f.Triangles)}");
+        if (f.Geometry is { } g && ImGui.CollapsingHeader("Статистика 3D"u8, ImGuiTreeNodeFlags.DefaultOpen))
+        {
+            ImGui.Text($"Видно {g.Visible:N0} из {g.Visible + g.Culled:N0}   ·   скрыто {g.Culled:N0}");
+            ImGui.Text($"LOD 0   {g.Full:N0}     LOD 1   {g.Lod1:N0}     LOD 2   {g.Lod2:N0}");
+            ImGui.Text($"LOD 3   {g.Lod3:N0}     LOD 4   {g.Lod4:N0}");
+            ImGui.Text($"Треугольники до LOD   {g.SourceTriangles:N0}   ·   после   {g.DrawnTriangles:N0}");
+            ImGui.Text($"Данные экземпляров на GPU   {g.UploadBytes:N0} байт");
+            if (g.CacheHit) Gui.Colored(Gui.GoodColor, "Повторно использован буфер статических объектов");
+        }
         ImGui.Text($"RAM процесса {(f.Ram/1048576.0)?.ToString("F1") ?? "—"} МБ   ·   GC Alloc игры {NumberText(f.Alloc)} Б");
         ImGui.Text($"VRAM, оценка текстур и буферов кадра {(f.Graphics/1048576.0)?.ToString("F1") ?? "—"} МБ");
         DrawCpuDetail(f, history);
@@ -345,8 +354,11 @@ internal sealed partial class Workspace
             else
             {
                 ImGui.SeparatorText("Нагрузка"u8);
-                for (int i=0;i<StressScene.Labels.Length;i++)
-                    if (ImGui.Selectable(StressScene.Labels[i],_scenario==i)) _scenario=i;
+                for (int i=0;i<StressScene.Choices.Length;i++)
+                {
+                    if (i == StressScene.FirstLod) ImGui.SeparatorText("3D · Сферы с LOD"u8);
+                    if (ImGui.Selectable(StressScene.Choices[i],_scenario==i)) _scenario=i;
+                }
                 ImGui.SeparatorText("Разрешение рендера"u8);
                 for (int i=0;i<StressScene.Widths.Length;i++)
                 {
@@ -357,11 +369,16 @@ internal sealed partial class Workspace
                 if (IsPlaying) ImGui.Text("Для запуска остановите игру."u8);
                 else
                 {
-                    if (ImGui.Button("Запустить"u8)) StartStress(false,false);
+                    int end = StressScene.Labels.Length;
+                    if (ImGui.Button("Запустить"u8)) StartStress(_scenario, _scenario+1);
                     ImGui.SameLine();
-                    if (ImGui.Button("Все сценарии"u8)) StartStress(true,false);
+                    if (ImGui.Button("Сравнить 1 млн"u8)) StartStress(StressScene.ClassicMillion, end);
+                    Gui.Tooltip("Два прогона при выбранном разрешении. Сначала обычный LOD, затем адаптивный LOD с кешем.");
                     ImGui.SameLine();
-                    if (ImGui.Button($"Все {StressScene.Labels.Length * StressScene.Widths.Length} тестов")) StartStress(true,true);
+                    if (ImGui.Button("Серия 3D LOD"u8)) StartStress(StressScene.FirstLod, end);
+                    if (ImGui.Button("Все сценарии"u8)) StartStress(0, end);
+                    ImGui.SameLine();
+                    if (ImGui.Button($"Все тесты ({end * StressScene.Widths.Length})")) StartStress(0, end, allSizes: true);
                     Gui.Colored(Gui.Muted,"После прогона здесь откроется отчёт.");
                 }
                 if (!Testing && _runs.Count > 0 && ImGui.Button("Открыть последний отчёт"u8)) _showSummary = true;
@@ -372,7 +389,7 @@ internal sealed partial class Workspace
         ImGui.End();
     }
 
-    private void StartStress(bool all, bool allSizes)
+    private void StartStress(int firstKind, int endKind, bool allSizes = false)
     {
         _savedVsync = _app.Window.VSync;
         _app.Window.VSync = false;
@@ -385,8 +402,8 @@ internal sealed partial class Workspace
         _results.Add(StressScene.Header);
         for (int r=0;r<StressScene.Widths.Length;r++)
             if (allSizes || r==_resolution)
-                for (int i=0;i<StressScene.Labels.Length;i++)
-                    if (all || i==_scenario) _pendingRuns.Enqueue((i,r));
+                for (int i=firstKind;i<endKind;i++)
+                    _pendingRuns.Enqueue((i,r));
         _runCount = _pendingRuns.Count;
     }
 
