@@ -16,7 +16,7 @@ internal static class UnityMigrationTests
         {
             string file = Path.Combine(source,path);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllText(file, body.Replace("\n","\r\n"), new UTF8Encoding(false));
+            File.WriteAllText(file, body.ReplaceLineEndings("\r\n"), new UTF8Encoding(false));
         }
         Put("ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 2022.3.20f1\n");
         Put("ProjectSettings/ProjectSettings.asset", "PlayerSettings:\n  productName: \"Пробная игра\"\n  companyName: Owl\n  defaultScreenWidth: 960\n  defaultScreenHeight: 540\n  resizableWindow: 0\n");
